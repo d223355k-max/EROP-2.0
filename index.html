@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#6750a4">
+  <meta name="theme-color" content="#a9430c">
   <meta name="description" content="Расширенный локальный демонстрационный прототип школьного портала">
   <meta name="color-scheme" content="light dark">
   <title>Школьный портал — единая система</title>
@@ -139,6 +139,21 @@
     .intro-point span:first-child { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.16); }
     .auth-footnote { color: rgba(255,255,255,.72); font-size: 11px; position: relative; z-index: 1; }
     .auth-card { background: var(--surface); padding: 34px; }
+    .auth-card-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:22px; }
+    .auth-card-heading h2 { margin:0 0 6px; font-size:25px; letter-spacing:-.04em; }
+    .auth-card-heading p { margin:0; color:var(--muted); }
+    .codes-help-button { flex:0 0 auto; border:0; background:var(--primary-soft); color:var(--primary-strong); border-radius:999px; padding:9px 13px; font-size:11px; font-weight:850; cursor:pointer; transition:transform .2s ease,background .2s ease; }
+    .codes-help-button:hover { transform:translateY(-2px); background:var(--surface-3); }
+    .role-selection-hint { margin-top:17px; color:var(--muted); font-size:11px; text-align:center; }
+    .codes-info-dialog { width:min(480px,calc(100vw - 32px)); border:1px solid var(--outline); border-radius:28px; padding:25px; color:var(--text); background:var(--surface); box-shadow:0 24px 80px rgba(30,18,10,.25); }
+    .codes-info-dialog::backdrop { background:rgba(35,19,10,.48); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
+    .codes-dialog-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .codes-dialog-kicker { color:var(--primary-strong); background:var(--primary-soft); border-radius:999px; padding:6px 10px; font-size:9px; font-weight:900; letter-spacing:.09em; }
+    .codes-dialog-close { width:34px; height:34px; border:0; border-radius:50%; background:var(--surface-2); color:var(--text); font-size:22px; line-height:1; cursor:pointer; }
+    .codes-info-dialog h2 { margin:18px 0 9px; font-size:23px; letter-spacing:-.04em; }
+    .codes-info-dialog p { margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.65; }
+    .codes-dialog-ok { display:block; margin:18px 0 0 auto; }
+    @media (max-width:620px) { .auth-card-heading { flex-wrap:wrap; } .codes-help-button { margin-left:auto; } .codes-info-dialog { padding:21px; border-radius:24px; } }
     .auth-card h2 { margin: 0 0 6px; font-size: 25px; letter-spacing: -.04em; }
     .auth-card > p { margin: 0 0 23px; color: var(--muted); }
     .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -545,8 +560,33 @@
     .quick-action:hover { transform: translateY(-3px) scale(1.012); border-color: var(--primary); box-shadow: 0 8px 18px rgba(48, 34, 72, .08); }
     .status-btn { min-height: 38px; padding-inline: 12px; }
     .status-btn:hover { transform: translateY(-2px) scale(1.025); border-color: var(--primary); }
-    .grade-chip { min-width: 32px; height: 32px; }
-    button.grade-chip:hover { transform: translateY(-3px) scale(1.10) rotate(-3deg); box-shadow: 0 5px 12px rgba(40, 30, 55, .12); }
+    .grade-chip { min-width: 32px; height: 32px; display:inline-grid; place-items:center; }
+    .grade-entry { display:inline-flex; align-items:center; gap:3px; padding:3px; border:1px solid var(--outline); border-radius:13px; background:var(--surface-2); }
+    .grade-delete-btn { width:30px; height:30px; flex:0 0 30px; display:inline-grid; place-items:center; border:0; border-radius:9px; background:var(--danger-soft); color:var(--danger); font-size:17px; line-height:1; font-weight:900; cursor:pointer; transition:transform .28s var(--spring), background-color .2s ease, box-shadow .2s ease; }
+    .grade-delete-btn:hover { transform:rotate(90deg) scale(1.12); background:var(--danger); color:#fff; box-shadow:0 4px 11px color-mix(in srgb,var(--danger) 24%,transparent); }
+    .grade-delete-btn:active { transform:scale(.88); }
+    .journal-delete-hint { margin-top:10px; padding:10px 12px; border-radius:13px; background:var(--surface-2); color:var(--muted); font-size:10px; }
+
+    .project-credits { margin:28px 30px 28px; padding:24px; border:1px solid var(--outline); border-radius:28px; background:var(--surface); box-shadow:var(--shadow); }
+    .credits-heading { margin:0 0 17px; }
+    .credits-kicker { display:inline-flex; padding:5px 9px; border-radius:999px; background:var(--primary-soft); color:var(--primary-strong); font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+    .credits-heading h2 { margin:9px 0 4px; font-size:clamp(20px,2.4vw,27px); letter-spacing:-.045em; }
+    .credits-heading p { margin:0; color:var(--muted); font-size:11px; }
+    .credits-row { display:grid; gap:12px; }
+    .credits-leads { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:12px; }
+    .credits-team { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .credit-card { min-width:0; padding:17px 18px; border-radius:19px; transition:transform .35s var(--spring),box-shadow .3s var(--spring-soft); }
+    .credit-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+    .credit-card.lead { color:#f8fafc; background:linear-gradient(145deg,#111827,#17243b); border:1.5px solid #24477f; box-shadow:inset 0 0 0 1px rgba(93,143,218,.08),0 8px 20px rgba(9,20,42,.14); }
+    .credit-card.lead .credit-role { color:#bdcce6; }
+    .credit-card.support { color:#242132; background:#fff; border:1px solid #e1dfeb; }
+    .credit-badge { display:inline-flex; margin-bottom:9px; padding:4px 8px; border-radius:999px; font-size:9px; font-weight:850; letter-spacing:.02em; }
+    .credit-card.lead .credit-badge { color:#dce9ff; background:rgba(60,106,177,.25); border:1px solid rgba(115,158,221,.35); }
+    .credit-card.support .credit-badge { color:#625b71; background:#f0edf5; border:1px solid #e5e0ed; }
+    .credit-name { margin:0; font-size:clamp(11px,1.1vw,14px); font-weight:900; line-height:1.35; overflow-wrap:anywhere; }
+    .credit-role { margin:6px 0 0; font-size:10px; line-height:1.45; color:#655f70; }
+    @media (max-width:900px) { .project-credits { margin:22px 20px; } .credits-team { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:620px) { .project-credits { margin:18px 12px 22px; padding:17px; border-radius:22px; } .credits-leads,.credits-team { grid-template-columns:1fr; } .credit-card { padding:15px; } }
 
     .password-control { position: relative; display: flex; align-items: center; }
     .password-control input { padding-right: 54px !important; }
@@ -630,6 +670,435 @@
     @media(max-width:850px) { .summary-strip { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media(max-width:620px) { .summary-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
+
+    /* MATERIAL 3 EXPRESSIVE · тёплая персиково-оранжевая палитра */
+    :root {
+      --bg:#fff8f3;
+      --surface:#fffbf7;
+      --surface-2:#f7eee7;
+      --surface-3:#f0e2d7;
+      --surface-strong:#ead6c8;
+      --text:#2b1d16;
+      --muted:#78655a;
+      --outline:#e2cfc0;
+      --primary:#a9430c;
+      --primary-strong:#843509;
+      --on-primary:#fffaf7;
+      --primary-soft:#ffdcc7;
+      --secondary:#785847;
+      --tertiary:#8b4e56;
+      --shadow:0 2px 6px rgba(67,36,17,.06),0 12px 30px rgba(67,36,17,.06);
+      --shadow-hover:0 7px 18px rgba(78,39,13,.10),0 20px 46px rgba(78,39,13,.08);
+    }
+    html[data-theme="dark"] {
+      --bg:#1b120d;
+      --surface:#241912;
+      --surface-2:#302219;
+      --surface-3:#3d2c20;
+      --surface-strong:#50392a;
+      --text:#f7e9df;
+      --muted:#d0b8a8;
+      --outline:#5c4537;
+      --primary:#ffb68f;
+      --primary-strong:#ffd0b6;
+      --on-primary:#57220a;
+      --primary-soft:#6d3b24;
+      --secondary:#e4c2ae;
+      --tertiary:#f0b8bd;
+      --success:#8ed6ac;
+      --success-soft:#1d4431;
+      --warning:#f2c56f;
+      --warning-soft:#4a351b;
+      --danger:#ffb4a9;
+      --danger-soft:#592823;
+      --shadow:0 2px 8px rgba(0,0,0,.24),0 14px 34px rgba(0,0,0,.20);
+      --shadow-hover:0 7px 18px rgba(0,0,0,.22),0 20px 46px rgba(0,0,0,.18);
+    }
+    .auth-screen {
+      background:radial-gradient(ellipse at 10% 12%,rgba(255,190,151,.40),transparent 34%),
+                 radial-gradient(ellipse at 90% 85%,rgba(255,220,199,.58),transparent 32%),var(--bg);
+    }
+    .auth-intro { background:linear-gradient(145deg,#8f390d,#b95018 58%,#d9824c); }
+    .hero-card { background:linear-gradient(118deg,#943b0d 0%,#b9571d 57%,#d9824d 100%); box-shadow:0 16px 35px rgba(145,62,18,.18); }
+    .hero-card::after { border-color:rgba(255,245,237,.18); }
+    .sidebar { background:var(--surface-2); }
+    .sidebar-brand .brand-mark { background:var(--primary); color:var(--on-primary); }
+    .nav-link.active { background:var(--primary-soft); color:var(--primary-strong); }
+    .nav-link.active { box-shadow:inset 3px 0 0 var(--primary); }
+    .project-credits { margin:18px 0 0; padding:0; border:0; box-shadow:none; background:transparent; }
+    .authors-intro { margin-bottom:16px; background:linear-gradient(135deg,var(--surface),var(--primary-soft)); }
+    .authors-intro h3 { margin:10px 0 4px; font-size:clamp(17px,2vw,22px); letter-spacing:-.04em; }
+    .authors-intro p { margin:0; color:var(--muted); font-size:12px; }
+    .credit-card.lead { color:#fff8f2; background:linear-gradient(145deg,#71300f,#994314); border:1px solid #c16a36; box-shadow:inset 0 0 0 1px rgba(255,220,196,.12),0 8px 20px rgba(93,39,11,.16); }
+    .credit-card.lead .credit-role { color:#ffddc6; }
+    .credit-card.lead .credit-badge { color:#fff0e5; background:rgba(255,218,191,.16); border:1px solid rgba(255,224,201,.28); }
+    .credit-card.support { color:var(--text); background:var(--surface); border:1px solid var(--outline); }
+    .credit-card.support .credit-badge { color:var(--primary-strong); background:var(--primary-soft); border:1px solid color-mix(in srgb,var(--primary) 18%,var(--outline)); }
+    .credit-card.support .credit-role { color:var(--muted); }
+    .journal-toolbar { align-items:end; }
+    .journal-toolbar .field { min-width:190px; max-width:260px; }
+    .journal-toolbar .field select { min-height:40px; }
+    .task-card, .day-card, .mini-item, .quick-action, .setting-card, .attendance-row,
+    .event-item, .material-item, .class-item, .notification-item, .announcement {
+      border-radius:20px;
+    }
+    .chat-shell { border-radius:26px; background:var(--surface-2); }
+    .chat-compose { padding:13px; }
+    .chat-compose input { min-height:44px; }
+    .message { border-radius:20px 20px 20px 7px; }
+    .message.mine { border-radius:20px 20px 7px 20px; }
+    .content { padding-bottom:40px; }
+    .scrim { background:rgba(35,19,10,.48); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); touch-action:none; }
+    @media (max-width:850px) {
+      body.drawer-open { position:fixed; width:100%; overflow:hidden; overscroll-behavior:none; }
+      .sidebar { height:100vh; height:100dvh; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+      .sidebar-menu { overflow-y:visible; flex:0 0 auto; }
+      .sidebar-spacer { min-height:12px; }
+      .scrim.show { display:block; }
+    }
+    @media (max-width:620px) {
+      .project-credits { margin:15px 0 0; padding:0; }
+      .credits-leads,.credits-team { grid-template-columns:1fr; }
+      .journal-toolbar .field { min-width:100%; max-width:none; }
+      .table-wrap { border-radius:16px; }
+      .chat-shell { height:calc(100dvh - 220px); min-height:360px; }
+      .chat-compose { gap:7px; }
+      .chat-compose .primary-btn { padding-inline:13px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .view-panel.active { animation:none !important; }
+    }
+
+    /* Навигация: скрываем полосу прокрутки, сохраняя прокрутку меню. */
+    .sidebar-menu, .sidebar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .sidebar-menu::-webkit-scrollbar, .sidebar::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* У «Настроек» нет сдвига и бокового индикатора при наведении/выборе. */
+    .nav-link[data-menu-id="settings"]:hover,
+    .nav-link[data-menu-id="settings"]:focus-visible {
+      transform: none !important;
+    }
+    .nav-link[data-menu-id="settings"].active {
+      box-shadow: none !important;
+    }
+
+
+    /* Большие экраны и интерактивные доски: крупнее элементы, больше полезной ширины. */
+    @media (min-width: 1600px) {
+      :root { --sidebar-width: clamp(286px, 15vw, 320px); }
+      body { font-size: 15px; }
+      .sidebar {
+        position: sticky; top: 0; align-self: flex-start;
+        height: 100vh; min-height: 100vh; overflow-y: auto;
+        padding: 26px 18px 22px; overscroll-behavior: contain;
+      }
+      .sidebar-brand { gap: 14px; padding: 5px 12px 26px; }
+      .sidebar-brand .brand-mark { width: 52px; height: 52px; flex-basis: 52px; font-size: 21px; }
+      .sidebar-brand strong { font-size: 16px; }
+      .sidebar-brand small { font-size: 12px; }
+      .sidebar-caption { font-size: 11px; padding: 13px 15px 9px; }
+      .sidebar-menu { gap: 6px; }
+      .nav-link { min-height: 54px; gap: 14px; padding: 11px 17px; font-size: 14px; }
+      .nav-icon { width: 25px; font-size: 19px; }
+      .account-card { padding: 16px; border-radius: 22px; margin: 14px 3px; }
+      .account-card strong { font-size: 14px; }
+      .account-card small { font-size: 12px; }
+      .sidebar-logout { min-height: 48px; font-size: 13px; }
+
+      .topbar { min-height: 88px; padding: 17px clamp(26px, 2vw, 42px); gap: 18px; }
+      .topbar-title h1 { font-size: 25px; }
+      .topbar-title small { font-size: 13px; }
+      .topbar-actions { gap: 12px; }
+      .search-wrap { width: min(320px, 24vw); }
+      .search-input { height: 48px; font-size: 14px; padding-left: 44px; }
+      .search-symbol { left: 16px; }
+      .local-chip { padding: 10px 14px; font-size: 12px; }
+      .icon-btn { width: 48px; height: 48px; flex-basis: 48px; font-size: 20px; }
+
+      .content { max-width: 1800px; padding: 36px clamp(28px, 2vw, 44px) 64px; }
+      .page-heading { gap: 20px; margin-bottom: 24px; }
+      .page-heading h2 { font-size: 27px; }
+      .page-heading p { font-size: 14px; }
+      .card { padding: 26px; border-radius: 27px; }
+      .card + .card { margin-top: 20px; }
+      .card-head { gap: 18px; margin-bottom: 19px; }
+      .card-head h3 { font-size: 18px; }
+      .card-head p { font-size: 13px; }
+      .hero-card { min-height: 240px; padding: 38px; border-radius: 34px; }
+      .hero-copy { max-width: 760px; }
+      .hero-copy h2 { font-size: clamp(34px, 2.2vw, 43px); }
+      .hero-copy p { font-size: 15px; }
+      .hero-mark { width: 124px; height: 124px; flex-basis: 124px; font-size: 49px; }
+
+      .stats-grid { gap: 16px; margin: 22px 0; }
+      .stat-card { padding: 21px; border-radius: 25px; }
+      .stat-top { font-size: 12px; }
+      .stat-icon { width: 39px; height: 39px; border-radius: 14px; font-size: 19px; }
+      .stat-value { font-size: 34px; }
+      .stat-hint { font-size: 12px; }
+      .dashboard-grid { gap: 20px; }
+      .quick-grid { gap: 12px; }
+      .quick-action { min-height: 78px; padding: 15px; gap: 13px; font-size: 13px; border-radius: 20px; }
+      .quick-action span:first-child { width: 40px; height: 40px; font-size: 19px; }
+      .list-stack { gap: 11px; }
+      .mini-item { padding: 15px 17px; }
+      .mini-item strong { font-size: 13px; }
+      .mini-item small { font-size: 12px; }
+
+      .field { gap: 8px; }
+      .field label { font-size: 13px; }
+      .field input, .field select, .field textarea, .search-input { font-size: 14px; }
+      .field input, .field select { min-height: 48px; padding: 11px 14px; }
+      .field textarea { min-height: 112px; padding: 13px 15px; }
+      .primary-btn, .tonal-btn, .outline-btn, .danger-btn { min-height: 48px; padding: 12px 19px; font-size: 13px; }
+      .small-btn { min-height: 40px; padding: 10px 15px; font-size: 12px; }
+      .text-button { font-size: 13px; }
+      .toolbar { gap: 12px; margin-bottom: 16px; }
+      .toolbar .field { min-width: 210px; }
+      .toolbar .field input, .toolbar .field select { min-height: 46px; padding: 10px 13px; font-size: 13px; }
+
+      .table-wrap { border-radius: 21px; }
+      table { min-width: 820px; }
+      th { padding: 16px 18px; font-size: 12px; }
+      td { padding: 17px 18px; font-size: 13px; }
+      .student-name { font-size: 14px; }
+      .student-meta { font-size: 12px; }
+      .grade-list { max-width: 440px; gap: 7px; }
+      .grade-chip { min-width: 36px; height: 36px; font-size: 13px; border-radius: 12px; }
+      .small-select { min-height: 40px; font-size: 13px; }
+      .subject-pill { padding: 9px 14px; font-size: 12px; }
+      .inline-note { font-size: 12px; }
+      .journal-delete-hint { font-size: 12px; }
+
+      .schedule-grid { gap: 16px; }
+      .day-card { padding: 21px; border-radius: 24px; }
+      .day-head strong { font-size: 15px; }
+      .today-tag { font-size: 11px; padding: 6px 10px; }
+      .lesson-row { grid-template-columns: 58px minmax(0,1fr) auto; gap: 13px; padding: 13px 11px; font-size: 13px; }
+      .task-list { gap: 13px; }
+      .task-card { padding: 19px; gap: 14px; border-radius: 23px; }
+      .task-title { font-size: 15px; }
+      .task-meta { font-size: 12px; gap: 8px 15px; }
+      .task-status { padding: 6px 10px; font-size: 11px; }
+      .announcement { padding: 20px; }
+      .announcement-head strong { font-size: 14px; }
+      .announcement-role, .announcement-date { font-size: 11px; }
+      .announcement-text { font-size: 14px; }
+
+      .chat-shell { height: min(68vh, 820px); min-height: 480px; }
+      .chat-info { padding: 15px 19px; font-size: 12px; }
+      .chat-messages { gap: 12px; padding: 22px; }
+      .message { max-width: min(78%, 680px); padding: 14px 17px; font-size: 13px; border-radius: 22px 22px 22px 7px; }
+      .message.mine { border-radius: 22px 22px 7px 22px; }
+      .message-author { font-size: 11px; }
+      .message-time { font-size: 10px; }
+      .chat-compose { padding: 15px; gap: 11px; }
+      .chat-compose input { min-height: 50px; padding: 12px 17px; font-size: 14px; }
+
+      .settings-grid { gap: 16px; }
+      .setting-card { padding: 20px; border-radius: 22px; }
+      .setting-card strong { font-size: 14px; }
+      .setting-card small { font-size: 12px; }
+      .event-item, .material-item, .notification-item, .class-item { padding: 19px 21px; }
+      .event-item p, .material-item p { font-size: 13px; }
+      .notification-item p { font-size: 12px; }
+      .notification-item time { font-size: 11px; }
+      .toast { bottom: 30px; padding: 15px 22px; font-size: 13px; max-width: min(92vw, 620px); }
+    }
+
+    @media (min-width: 2200px) {
+      :root { --sidebar-width: 340px; }
+      .sidebar { padding: 30px 21px 24px; }
+      .nav-link { min-height: 58px; font-size: 15px; }
+      .nav-icon { font-size: 21px; }
+      .topbar { min-height: 96px; padding-inline: 46px; }
+      .topbar-title h1 { font-size: 28px; }
+      .content { max-width: 2300px; padding: 44px 50px 72px; }
+      .page-heading h2 { font-size: 30px; }
+      .page-heading p { font-size: 15px; }
+      .card { padding: 30px; }
+      .hero-card { min-height: 265px; padding: 45px; }
+      .hero-copy h2 { font-size: 47px; }
+      .hero-copy p { font-size: 16px; }
+      .stats-grid { gap: 19px; }
+      .stat-card { padding: 24px; }
+      .stat-top { font-size: 13px; }
+      .stat-value { font-size: 38px; }
+      .dashboard-grid { gap: 22px; }
+      .quick-action { min-height: 84px; font-size: 14px; }
+      .table-wrap { overflow-x: auto; }
+      th { font-size: 13px; }
+      td { font-size: 14px; }
+      .student-name { font-size: 15px; }
+      .chat-shell { height: min(70vh, 940px); min-height: 540px; }
+      .message { max-width: min(78%, 760px); font-size: 14px; }
+    }
+
+    @media (min-width: 3000px) {
+      :root { --sidebar-width: 380px; }
+      body { font-size: 17px; }
+      .sidebar { padding: 34px 24px 28px; }
+      .sidebar-brand { gap: 17px; padding: 7px 14px 30px; }
+      .sidebar-brand .brand-mark { width: 60px; height: 60px; flex-basis: 60px; font-size: 24px; }
+      .sidebar-brand strong { font-size: 18px; }
+      .sidebar-brand small { font-size: 13px; }
+      .sidebar-caption { font-size: 12px; padding: 15px 17px 10px; }
+      .nav-link { min-height: 64px; gap: 17px; padding: 14px 20px; font-size: 16px; }
+      .nav-icon { width: 29px; font-size: 23px; }
+      .account-card { padding: 19px; }
+      .account-card strong { font-size: 16px; }
+      .account-card small { font-size: 13px; }
+      .sidebar-logout { min-height: 54px; font-size: 14px; }
+      .topbar { min-height: 106px; padding: 20px 58px; }
+      .topbar-title h1 { font-size: 31px; }
+      .topbar-title small { font-size: 15px; }
+      .search-wrap { width: min(390px, 22vw); }
+      .search-input { height: 54px; font-size: 16px; }
+      .icon-btn { width: 54px; height: 54px; flex-basis: 54px; font-size: 22px; }
+      .local-chip { font-size: 13px; padding: 12px 16px; }
+      .content { max-width: 3000px; padding: 52px 68px 84px; }
+      .page-heading { margin-bottom: 29px; }
+      .page-heading h2 { font-size: 34px; }
+      .page-heading p { font-size: 17px; }
+      .card { padding: 34px; border-radius: 31px; }
+      .card-head { margin-bottom: 23px; }
+      .card-head h3 { font-size: 21px; }
+      .card-head p { font-size: 15px; }
+      .hero-card { min-height: 300px; padding: 54px; border-radius: 38px; }
+      .hero-copy { max-width: 900px; }
+      .hero-copy h2 { font-size: 54px; }
+      .hero-copy p { font-size: 18px; }
+      .hero-mark { width: 148px; height: 148px; flex-basis: 148px; font-size: 57px; }
+      .stats-grid { gap: 22px; margin: 26px 0; }
+      .stat-card { padding: 28px; border-radius: 28px; }
+      .stat-top { font-size: 14px; }
+      .stat-icon { width: 46px; height: 46px; font-size: 21px; }
+      .stat-value { font-size: 43px; }
+      .stat-hint { font-size: 14px; }
+      .dashboard-grid { gap: 26px; }
+      .quick-grid { gap: 15px; }
+      .quick-action { min-height: 92px; padding: 18px; gap: 15px; font-size: 15px; }
+      .quick-action span:first-child { width: 46px; height: 46px; font-size: 22px; }
+      .mini-item { padding: 18px 21px; }
+      .mini-item strong { font-size: 15px; }
+      .mini-item small { font-size: 14px; }
+      .field label { font-size: 15px; }
+      .field input, .field select, .field textarea, .search-input { font-size: 16px; }
+      .field input, .field select { min-height: 56px; padding: 14px 17px; }
+      .field textarea { min-height: 132px; padding: 16px 18px; }
+      .primary-btn, .tonal-btn, .outline-btn, .danger-btn { min-height: 56px; padding: 14px 23px; font-size: 15px; }
+      .small-btn { min-height: 46px; font-size: 14px; padding: 12px 17px; }
+      .text-button { font-size: 15px; }
+      .toolbar .field input, .toolbar .field select { min-height: 52px; font-size: 15px; }
+      table { min-width: 1000px; }
+      th { padding: 19px 22px; font-size: 14px; }
+      td { padding: 20px 22px; font-size: 15px; }
+      .student-name { font-size: 16px; }
+      .student-meta { font-size: 13px; }
+      .grade-chip { min-width: 42px; height: 42px; font-size: 15px; }
+      .schedule-grid { gap: 20px; }
+      .day-card { padding: 25px; }
+      .day-head strong { font-size: 17px; }
+      .lesson-row { grid-template-columns: 70px minmax(0,1fr) auto; gap: 16px; padding: 16px 14px; font-size: 15px; }
+      .task-card { padding: 23px; }
+      .task-title { font-size: 17px; }
+      .task-meta { font-size: 14px; }
+      .task-status { font-size: 13px; }
+      .announcement { padding: 24px; }
+      .announcement-head strong { font-size: 16px; }
+      .announcement-text { font-size: 16px; }
+      .chat-shell { height: min(72vh, 1100px); min-height: 650px; }
+      .chat-info { padding: 18px 23px; font-size: 14px; }
+      .chat-messages { padding: 28px; gap: 15px; }
+      .message { max-width: min(76%, 880px); padding: 17px 21px; font-size: 16px; }
+      .message-author { font-size: 13px; }
+      .message-time { font-size: 12px; }
+      .chat-compose { padding: 19px; }
+      .chat-compose input { min-height: 58px; font-size: 16px; }
+      .setting-card { padding: 24px; }
+      .setting-card strong { font-size: 16px; }
+      .setting-card small { font-size: 14px; }
+      .event-item, .material-item, .notification-item, .class-item { padding: 23px 25px; }
+      .event-item p, .material-item p, .notification-item p { font-size: 15px; }
+      .toast { font-size: 15px; padding: 18px 26px; max-width: 760px; }
+    }
+
+    /* Экран выбора роли тоже должен выглядеть крупно на проекторе/доске. */
+    @media (min-width: 1600px) {
+      .auth-layout { width: min(1900px, calc(100vw - 10vw)); max-width: none; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 24px; }
+      .auth-intro, .auth-card { border-radius: 42px; }
+      .auth-intro { min-height: min(72vh, 760px); padding: clamp(42px, 3vw, 64px); }
+      .auth-intro .brand-mark { width: 64px; height: 64px; font-size: 24px; }
+      .auth-intro h1 { max-width: 600px; font-size: clamp(42px, 2.5vw, 58px); }
+      .auth-intro p { max-width: 520px; font-size: 18px; }
+      .intro-points { gap: 15px; margin-top: 38px; }
+      .intro-point { gap: 14px; font-size: 15px; }
+      .intro-point span:first-child { width: 34px; height: 34px; }
+      .auth-card { padding: clamp(38px, 2.5vw, 58px); }
+      .auth-card-heading { gap: 20px; margin-bottom: 28px; }
+      .auth-card-heading h2 { font-size: 32px; }
+      .auth-card-heading p { font-size: 15px; }
+      .codes-help-button { padding: 12px 17px; font-size: 13px; }
+      .role-grid { gap: 14px; }
+      .role-option { min-height: 88px; padding: 16px 18px; gap: 14px; border-radius: 22px; }
+      .role-icon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 16px; font-size: 22px; }
+      .role-name { font-size: 15px; }
+      .role-selection-hint { margin-top: 22px; font-size: 13px; }
+      .codes-info-dialog { max-width: min(620px, calc(100vw - 48px)); padding: 36px; }
+      .codes-info-dialog h2 { font-size: 27px; }
+      .codes-info-dialog p { font-size: 15px; }
+    }
+    @media (min-width: 3000px) {
+      .auth-layout { width: min(2050px, calc(100vw - 12vw)); gap: 30px; }
+      .auth-intro { min-height: min(74vh, 850px); padding: 72px; }
+      .auth-intro h1 { font-size: 62px; }
+      .auth-intro p { font-size: 20px; }
+      .intro-point { font-size: 17px; }
+      .auth-card { padding: 64px; }
+      .auth-card-heading h2 { font-size: 36px; }
+      .auth-card-heading p { font-size: 17px; }
+      .role-option { min-height: 100px; padding: 18px 21px; }
+      .role-icon { width: 54px; height: 54px; flex-basis: 54px; font-size: 25px; }
+      .role-name { font-size: 17px; }
+      .role-selection-hint { font-size: 15px; }
+    }
+
+    /* Финальная адаптация под 4K-панели и широкоформатные проекторы 16:9. */
+    @media (min-width: 3000px) {
+      .content { max-width: 3440px; padding-inline: clamp(64px, 2.4vw, 100px); }
+      .app-main { min-width: 0; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.45fr) minmax(520px, .85fr); gap: 30px; }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .quick-grid { gap: 18px; }
+      .card, .stat-card, .day-card, .task-card { min-width: 0; }
+      .table-wrap { max-width: 100%; overflow-x: auto; }
+      .chat-shell { height: min(72vh, 1320px); min-height: 680px; }
+      .message { max-width: min(72%, 980px); }
+    }
+    @media (min-width: 1600px) and (max-width: 2199px) {
+      .content { max-width: 1900px; }
+    }
+    @media (min-width: 2200px) and (max-width: 2999px) {
+      .content { max-width: 2500px; }
+    }
+
+    /* Доски часто используют перо и касание: увеличиваем зоны нажатия. */
+    @media (min-width: 1600px) and (pointer: coarse) {
+      .nav-link, .primary-btn, .tonal-btn, .outline-btn, .danger-btn,
+      .small-btn, .role-option, .quick-action, .icon-btn, .grade-chip,
+      .status-btn, .password-toggle { min-height: 52px; }
+      .role-option { min-height: 92px; }
+      .grade-chip { min-width: 42px; height: 42px; }
+      input, select, textarea { min-height: 50px; }
+    }
+
   </style>
 </head>
 <body>
@@ -647,12 +1116,16 @@
             <div class="intro-point"><span>✓</span><span>Объявления и школьные чаты</span></div>
           </div>
         </div>
-        <div class="auth-footnote">Учебный проект · Локальная демонстрационная версия</div>
       </div>
 
       <div class="auth-card">
-        <h2>Вход в портал</h2>
-        <p>Сначала выберите, в каком кабинете хотите посмотреть систему.</p>
+        <div class="auth-card-heading">
+          <div>
+            <h2>Вход в портал</h2>
+            <p>Выберите, в каком кабинете хотите посмотреть систему.</p>
+          </div>
+          <button type="button" class="codes-help-button" id="codesHelpBtn">А где коды входа?</button>
+        </div>
         <div id="roleGrid" class="role-grid" aria-label="Выбор роли">
           <button type="button" class="role-option" data-role="student"><span class="role-icon">🎓</span><span class="role-name">Ученик</span></button>
           <button type="button" class="role-option" data-role="parent"><span class="role-icon">👨‍👩‍👧</span><span class="role-name">Родитель</span></button>
@@ -661,37 +1134,21 @@
           <button type="button" class="role-option" data-role="admin"><span class="role-icon">🛠️</span><span class="role-name">Администратор</span></button>
           <button type="button" class="role-option" data-role="director"><span class="role-icon">🏫</span><span class="role-name">Директор</span></button>
         </div>
-        <form id="loginForm" class="auth-form hidden">
-          <div class="auth-form-head"><strong id="selectedRoleLabel">Выбранная роль</strong><button class="text-button" type="button" id="changeRoleBtn">Изменить</button></div>
-          <div id="subjectField" class="field hidden">
-            <label for="loginSubject">Предмет преподавания</label>
-            <select id="loginSubject"></select>
-          </div>
-          <div class="field">
-            <label for="loginCode">Демонстрационный код доступа</label>
-            <div class="password-control">
-              <input id="loginCode" type="password" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="Введите код" required>
-              <button id="toggleCodeVisibility" class="password-toggle" type="button" aria-label="Показать код" aria-pressed="false" title="Показать или скрыть код">◉</button>
-            </div>
-          </div>
-          <div id="loginError" class="auth-error" aria-live="polite"></div>
-          <button class="primary-btn" type="submit">Войти в кабинет →</button>
-        </form>
-        <details class="demo-details">
-          <summary>Демо-коды для проверки прототипа</summary>
-          <div class="demo-code-list">
-            <span>Ученик — <code>STUDENT123</code></span>
-            <span>Родитель — <code>PARENT2025</code></span>
-            <span>Классный учитель — <code>KLASSTEACH</code></span>
-            <span>Предметный учитель — <code>SUBJECT101</code></span>
-            <span>Администратор — <code>ADMIN12345</code></span>
-            <span>Директор — <code>DIRECTOR00</code></span>
-          </div>
-        </details>
-        <div class="privacy-note">Это демонстрационный вход, а не настоящая защита аккаунтов. Не вводите реальные пароли или персональные данные.</div>
+        <div class="role-selection-hint">Нажмите на карточку роли, чтобы сразу открыть соответствующий кабинет.</div>
       </div>
     </div>
   </section>
+
+  <dialog id="codesInfoDialog" class="codes-info-dialog" aria-labelledby="codesInfoTitle">
+    <div class="codes-dialog-top">
+      <span class="codes-dialog-kicker">ИНФОРМАЦИЯ О ДОСТУПЕ</span>
+      <button type="button" class="codes-dialog-close" id="closeCodesInfo" aria-label="Закрыть">×</button>
+    </div>
+    <h2 id="codesInfoTitle">А где коды входа?</h2>
+    <p>Сейчас портал работает в демонстрационном режиме, поэтому для просмотра кабинета достаточно выбрать нужную роль.</p>
+    <p>Когда проект будет размещён на сервере, появятся индивидуальные коды входа. Их проверка будет выполняться на сервере, чтобы ограничивать доступ к кабинетам.</p>
+    <button type="button" class="primary-btn codes-dialog-ok" id="closeCodesInfoOk">Понятно</button>
+  </dialog>
 
   <div id="app" class="app-shell hidden">
     <aside id="sidebar" class="sidebar" aria-label="Основная навигация">
@@ -713,7 +1170,7 @@
 
     <main class="app-main">
       <header class="topbar">
-        <button id="menuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Открыть меню">☰</button>
+        <button id="menuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">☰</button>
         <div class="topbar-title"><h1 id="viewTitle">Обзор</h1><small id="dateLabel">Школьное пространство</small></div>
         <div class="topbar-actions">
           <div class="search-wrap"><span class="search-symbol">⌕</span><input id="globalSearch" class="search-input" type="search" placeholder="Поиск по разделу…" autocomplete="off" aria-label="Поиск по разделу" title="Поиск по текущему разделу · Ctrl+K"></div>
@@ -765,9 +1222,11 @@
             <form id="addStudentForm" class="toolbar"><div class="field" style="flex:1"><label for="newStudentName">ФИО ученика</label><input id="newStudentName" maxlength="120" placeholder="Например, Иванов Иван Иванович" required></div><button class="primary-btn" type="submit">＋ Добавить ученика</button></form>
           </div>
           <div class="card">
-            <div class="card-head"><div><h3 id="journalTitle">Классный журнал</h3><p>Нажатие на отметку удаляет только её — после подтверждения.</p></div></div>
+            <div class="card-head"><div><h3 id="journalTitle">Классный журнал</h3><p>Выставляйте оценки и управляйте отдельными отметками.</p></div></div>
+            <div class="toolbar journal-toolbar"><div class="field"><label for="journalClassFilter">Показать класс</label><select id="journalClassFilter"><option value="all">Все классы</option></select></div><span class="inline-note" id="journalCountLabel">Все ученики</span></div>
             <div class="table-wrap"><table><thead><tr><th>Ученик</th><th>Оценки</th><th>Действия</th></tr></thead><tbody id="teacherTableBody"></tbody></table></div>
             <div id="journalEmpty" class="empty-state hidden">В журнале пока нет учеников.</div>
+            <div class="journal-delete-hint">Чтобы удалить ошибочную отметку, нажмите на маленький крестик рядом с ней. Удаление запрашивает подтверждение и записывается в историю изменений.</div>
           </div>
         </section>
 
@@ -784,7 +1243,7 @@
           <div class="page-heading"><div><h2>Расписание уроков</h2><p>Текущий день подсвечивается автоматически по календарю устройства.</p></div></div>
           <div class="card"><div class="schedule-grid" id="scheduleContent"></div></div>
           <div class="card" id="timetableEditorCard">
-            <div class="card-head"><div><h3>Конструктор расписания</h3><p>Добавляйте уроки, удаляйте лишнее и перетаскивайте строки для изменения порядка.</p></div><span class="subject-pill">Локальный редактор</span></div>
+            <div class="card-head"><div><h3>Конструктор расписания</h3><p>Добавляйте и удаляйте уроки, меняйте предметы местами перетаскиванием или стрелками.</p></div><span class="subject-pill">Локальный редактор</span></div>
             <form id="lessonForm" class="form-grid no-print">
               <div class="field"><label for="lessonDay">День недели</label><select id="lessonDay"></select></div>
               <div class="field"><label for="lessonTime">Начало урока</label><input id="lessonTime" type="time" value="13:10" required></div>
@@ -938,8 +1397,55 @@
           <div class="card"><div class="card-head"><div><h3>Сведения о сессии</h3><p>Это информация текущего локального демо-входа.</p></div></div><div class="settings-grid"><div class="setting-card"><div><strong>Текущая роль</strong><small id="profileRoleDetail">—</small></div><span class="stat-icon">◎</span></div><div class="setting-card"><div><strong>Режим работы</strong><small>Один браузер · локальная база</small></div><span class="stat-icon">▣</span></div></div><div class="privacy-note">Имя профиля не проверяется сервером и не является настоящей учётной записью. Не сохраняйте здесь личные или конфиденциальные данные.</div></div>
         </section>
 
+        <!-- Авторы проекта -->
+        <section id="view-authors" class="view-panel">
+          <div class="page-heading"><div><h2>Команда проекта</h2><p>Люди, которые внесли вклад в создание и подготовку школьного портала.</p></div><span class="subject-pill">Команда · 5 участников</span></div>
+          <div class="authors-intro card">
+            <span class="credits-kicker">Создано вместе</span>
+            <h3>Один проект — несколько важных вкладов</h3>
+            <p>Здесь собраны авторы, защитники и помощники проекта.</p>
+          </div>
+          <footer class="project-credits" aria-label="Участники проекта">
+        <div class="credits-heading">
+          <span class="credits-kicker">Команда проекта</span>
+          <h2>В проекте участвовали</h2>
+          <p>Люди, которые внесли вклад в создание и подготовку школьного портала.</p>
+        </div>
+        <div class="credits-row credits-leads">
+          <article class="credit-card lead">
+            <span class="credit-badge">Владелец проекта</span>
+            <h3 class="credit-name">Кузнецов Даниил Александрович</h3>
+            <p class="credit-role">Владелец проекта, защитник проекта.</p>
+          </article>
+          <article class="credit-card lead">
+            <span class="credit-badge">Защитник проекта</span>
+            <h3 class="credit-name">Илюшин Фёдор Алексеевич</h3>
+            <p class="credit-role">Защитник проекта.</p>
+          </article>
+        </div>
+        <div class="credits-row credits-team">
+          <article class="credit-card support">
+            <span class="credit-badge">Помощник</span>
+            <h3 class="credit-name">Горбушина Александра Павловна</h3>
+            <p class="credit-role">Помощник проекта.</p>
+          </article>
+          <article class="credit-card support">
+            <span class="credit-badge">Помощник</span>
+            <h3 class="credit-name">Илюшина Варвара Матвеевна</h3>
+            <p class="credit-role">Помощник проекта.</p>
+          </article>
+          <article class="credit-card support">
+            <span class="credit-badge">Помощник</span>
+            <h3 class="credit-name">Бернштейн Лилия Андреевна</h3>
+            <p class="credit-role">Помощник проекта.</p>
+          </article>
+        </div>
+          </footer>
+        </section>
+
         <div id="searchEmptyState" class="search-empty hidden" role="status" aria-live="polite">По вашему запросу ничего не найдено.</div>
       </div>
+
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -949,10 +1455,6 @@
 
     const STORAGE_KEY = 'schoolPortalExpressive.v3';
     const LEGACY_STORAGE_KEY = 'schoolPortalExpressive.v2';
-    const ACCESS_CODES = {
-      classTeacher: 'KLASSTEACH', subjectTeacher: 'SUBJECT101', student: 'STUDENT123',
-      parent: 'PARENT2025', admin: 'ADMIN12345', director: 'DIRECTOR00'
-    };
     const ROLE_NAMES = {
       classTeacher: 'Классный учитель', subjectTeacher: 'Предметный учитель',
       student: 'Ученик', parent: 'Родитель', admin: 'Администратор', director: 'Директор'
@@ -975,9 +1477,9 @@
       gradeLog: [],
       announcements: [{id:1,role:'director',name:'Директор',date:'01.12.2026, 09:00',text:'Добро пожаловать в новый учебный год! Желаю всем успешной учёбы.'}],
       homework: [
-        {id:1,subject:'Математика',text:'№ 432 и № 434 — решить алгебраические уравнения.',due:'2026-12-04',author:'Предметный учитель',done:false},
-        {id:2,subject:'Русский язык',text:'Упражнение 124. Повторить правила постановки запятых.',due:'2026-12-05',author:'Предметный учитель',done:false},
-        {id:3,subject:'Физика',text:'Повторить тему «Электрический ток», подготовиться к опросу.',due:'2026-12-07',author:'Предметный учитель',done:true}
+        {id:1,subject:'Математика',text:'№ 432 и № 434 — решить алгебраические уравнения.',due:'2026-12-18',author:'Предметный учитель',done:false},
+        {id:2,subject:'Русский язык',text:'Упражнение 124. Повторить правила постановки запятых.',due:'2026-12-19',author:'Предметный учитель',done:false},
+        {id:3,subject:'Физика',text:'Повторить тему «Электрический ток», подготовиться к опросу.',due:'2026-12-21',author:'Предметный учитель',done:true}
       ],
       chatHistory: {
         teacher: [{role:'parent',text:'Здравствуйте! Каковы успехи Дмитрия на этой неделе?',time:'09:12'},{role:'classTeacher',text:'Мы подтянули уравнения, но нужно обратить внимание на домашние работы.',time:'09:14'}],
@@ -1003,37 +1505,47 @@
 
     const MENU = {
       classTeacher: [
-        ['dashboard','⌂','Обзор'],['teacher-students','▦','Журнал и ученики'],['teacher-analytics','▤','Аналитика'],['schedule','▦','Расписание'],
-        ['gradelog','↻','История оценок'],['student-homework','✓','Домашние задания'],['announcements','▤','Объявления'],
-        ['chat-teacher','✉','Чат с родителями','teacher'],['chat-class','☏','Чат класса','class'],['attendance','◷','Посещаемость'],['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['dashboard','⌂','Обзор'],['teacher-students','▦','Журнал и ученики'],['teacher-analytics','▤','Аналитика'],
+        ['student-homework','✓','Домашние задания'],['schedule','▦','Расписание'],['announcements','▤','Объявления'],
+        ['chat-teacher','✉','Чат с родителями','teacher'],['chat-class','☏','Чат класса','class'],
+        ['gradelog','↻','История оценок'],['notifications','♧','Уведомления'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       subjectTeacher: [
-        ['dashboard','⌂','Обзор'],['teacher-students','▦','Журнал по предмету'],['teacher-analytics','▤','Аналитика'],['schedule','▦','Расписание'],
-        ['student-homework','✓','Домашние задания'],['announcements','▤','Объявления'],['chat-class','☏','Чат класса','class'],['attendance','◷','Посещаемость'],['calendar','▦','Календарь'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['dashboard','⌂','Обзор'],['teacher-students','▦','Журнал по предмету'],['teacher-analytics','▤','Аналитика'],
+        ['student-homework','✓','Домашние задания'],['schedule','▦','Расписание'],['announcements','▤','Объявления'],
+        ['chat-class','☏','Чат класса','class'],['notifications','♧','Уведомления'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       student: [
-        ['dashboard','⌂','Обзор'],['student-diary','▤','Электронный дневник'],['student-homework','✓','Домашние задания'],
-        ['schedule','▦','Расписание'],['announcements','▤','Объявления'],['chat-class','☏','Чат класса','class'],['attendance','◷','Посещаемость'],['calendar','▦','Календарь'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['dashboard','⌂','Обзор'],['student-diary','▤','Оценки и дневник'],['student-homework','✓','Домашние задания'],
+        ['schedule','▦','Расписание'],['announcements','▤','Объявления'],['chat-class','☏','Чат класса','class'],
+        ['calendar','▦','Календарь'],['notifications','♧','Уведомления'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       parent: [
-        ['dashboard','⌂','Обзор'],['parent-control','◉','Успеваемость ребёнка'],['student-homework','✓','Домашние задания'],
+        ['dashboard','⌂','Обзор'],['parent-control','◉','Оценки ребёнка'],['student-homework','✓','Домашние задания'],
         ['schedule','▦','Расписание'],['announcements','▤','Объявления'],['chat-teacher','✉','Чат с учителем','teacher'],
-        ['chat-parent','☏','Чат родителей','parent'],['attendance','◷','Посещаемость'],['calendar','▦','Календарь'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['chat-parent','☏','Чат родителей','parent'],['calendar','▦','Календарь'],['notifications','♧','Уведомления'],
+        ['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       admin: [
-        ['dashboard','⌂','Обзор'],['teacher-students','▦','Список учеников'],['teacher-analytics','▤','Аналитика'],['schedule','▦','Расписание'],
-        ['student-homework','✓','Домашние задания'],['announcements','▤','Объявления'],['chat-staff','✉','Чат персонала','staff'],['attendance','◷','Посещаемость'],['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['dashboard','⌂','Обзор'],['teacher-students','▦','Ученики и оценки'],['teacher-analytics','▤','Аналитика'],
+        ['gradelog','↻','История оценок'],['student-homework','✓','Домашние задания'],['schedule','▦','Расписание'],
+        ['announcements','▤','Объявления'],['chat-staff','✉','Чат персонала','staff'],['attendance','◷','Посещаемость'],
+        ['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],
+        ['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       director: [
-        ['dashboard','⌂','Обзор'],['teacher-analytics','▤','Отчёты успеваемости'],['teacher-students','▦','Список учеников'],['schedule','▦','Расписание'],
-        ['student-homework','✓','Домашние задания'],['announcements','▤','Объявления'],['chat-staff','✉','Чат персонала','staff'],['attendance','◷','Посещаемость'],['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['dashboard','⌂','Обзор'],['teacher-analytics','▤','Отчёты успеваемости'],['teacher-students','▦','Список учеников'],
+        ['gradelog','↻','История оценок'],['schedule','▦','Расписание'],['student-homework','✓','Домашние задания'],
+        ['announcements','▤','Объявления'],['chat-staff','✉','Чат персонала','staff'],['attendance','◷','Посещаемость'],
+        ['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],
+        ['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ]
     };
     const VIEW_TITLES = {
       dashboard:'Обзор', 'teacher-students':'Журнал и ученики', 'teacher-analytics':'Аналитика и отчёты',
       schedule:'Расписание', gradelog:'История оценок', announcements:'Объявления школы',
       'student-homework':'Домашние задания', 'student-diary':'Электронный дневник',
-      'parent-control':'Успеваемость ребёнка', 'common-chat':'Школьный чат', attendance:'Посещаемость', calendar:'Календарь событий', classes:'Управление классами', library:'Учебная библиотека', notifications:'Центр уведомлений', profile:'Мой профиль', settings:'Настройки'
+      'parent-control':'Оценки ребёнка', authors:'Авторы проекта', 'common-chat':'Школьный чат', attendance:'Посещаемость', calendar:'Календарь событий', classes:'Управление классами', library:'Учебная библиотека', notifications:'Центр уведомлений', profile:'Мой профиль', settings:'Настройки'
     };
     const CHAT_TITLES = { teacher:'Чат с учителем', class:'Общий чат класса', parent:'Чат родителей', staff:'Чат персонала' };
 
@@ -1103,7 +1615,7 @@
     function showToast(message, type='info') {
       const toast = $('#toast');
       toast.textContent = message;
-      toast.style.background = type === 'error' ? 'var(--danger)' : type === 'success' ? '#226b4f' : '#30283a';
+      toast.style.background = type === 'error' ? 'var(--danger)' : type === 'success' ? '#286446' : '#472719';
       toast.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
@@ -1111,11 +1623,10 @@
 
     // Инициализация справочников и сохранённой темы
     function fillSubjects() {
-      const loginSelect = $('#loginSubject');
       const homeworkSelect = $('#homeworkSubject');
       const materialSelect = $('#materialSubject');
       const lessonSubjectSelect = $('#lessonSubject');
-      [loginSelect, homeworkSelect, materialSelect, lessonSubjectSelect].forEach(select => {
+      [homeworkSelect, materialSelect, lessonSubjectSelect].forEach(select => {
         select.innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       });
     }
@@ -1130,31 +1641,10 @@
       applyTheme(); persist();
     }
 
-    // Вход: один экран вместо шести почти одинаковых форм
-    let selectedRole = null;
-    function chooseRole(role) {
-      selectedRole = role;
-      $$('.role-option').forEach(button => button.classList.toggle('selected', button.dataset.role === role));
-      $('#loginForm').classList.remove('hidden');
-      $('#selectedRoleLabel').textContent = ROLE_NAMES[role];
-      $('#subjectField').classList.toggle('hidden', role !== 'subjectTeacher');
-      $('#loginError').textContent = '';
-      $('#loginCode').value = '';
-      $('#loginCode').type = 'password';
-      $('#toggleCodeVisibility').textContent = '◉';
-      $('#toggleCodeVisibility').setAttribute('aria-pressed','false');
-      $('#toggleCodeVisibility').setAttribute('aria-label','Показать код');
-      $('#loginCode').focus();
-    }
-    function clearRoleChoice() {
-      selectedRole = null;
-      $$('.role-option').forEach(button => button.classList.remove('selected'));
-      $('#loginForm').classList.add('hidden');
-      $('#loginError').textContent = '';
-    }
+    // Демонстрационный вход: выбор роли сразу открывает соответствующий кабинет.
     function enterSystem(role) {
       state.currentRole = role;
-      state.currentSubject = role === 'subjectTeacher' ? $('#loginSubject').value : 'Математика';
+      state.currentSubject = 'Математика';
       $('#authScreen').classList.add('hidden');
       $('#app').classList.remove('hidden');
       document.activeElement?.blur();
@@ -1169,62 +1659,15 @@
     }
     $('#roleGrid').addEventListener('click', event => {
       const button = event.target.closest('[data-role]');
-      if (button) chooseRole(button.dataset.role);
+      if (button) enterSystem(button.dataset.role);
     });
-    $('#changeRoleBtn').addEventListener('click', clearRoleChoice);
-    // Сравниваем нормализованные значения: пробелы и дефисы при вставке не мешают входу.
-    function normalizeAccessCode(value) {
-      return String(value ?? '').toLocaleUpperCase('en-US').replace(/[\s-]+/g, '');
-    }
-    $('#loginForm').addEventListener('submit', event => {
-      event.preventDefault();
-      if (!selectedRole || !Object.prototype.hasOwnProperty.call(ACCESS_CODES, selectedRole)) {
-        $('#loginError').textContent = 'Сначала выберите тип кабинета.';
-        return;
-      }
-      const code = normalizeAccessCode($('#loginCode').value);
-      if (!code) {
-        $('#loginError').textContent = 'Введите демонстрационный код.';
-        $('#loginCode').focus();
-        return;
-      }
-      if (code !== normalizeAccessCode(ACCESS_CODES[selectedRole])) {
-        $('#loginError').textContent = 'Код не подошёл. Проверьте выбранную роль и раскладку клавиатуры.';
-        $('#loginCode').focus();
-        $('#loginCode').select();
-        return;
-      }
-      $('#loginError').textContent = '';
-      enterSystem(selectedRole);
+    const codesInfoDialog = $('#codesInfoDialog');
+    $('#codesHelpBtn').addEventListener('click', () => codesInfoDialog.showModal());
+    $('#closeCodesInfo').addEventListener('click', () => codesInfoDialog.close());
+    $('#closeCodesInfoOk').addEventListener('click', () => codesInfoDialog.close());
+    codesInfoDialog.addEventListener('click', event => {
+      if (event.target === codesInfoDialog) codesInfoDialog.close();
     });
-    $('#loginCode').addEventListener('input', event => {
-      const start = event.target.selectionStart;
-      event.target.value = event.target.value.toLocaleUpperCase('en-US');
-      try { event.target.setSelectionRange(start, start); } catch (_) {}
-      $('#loginError').textContent = '';
-    });
-    $('#toggleCodeVisibility').addEventListener('click', () => {
-      const input = $('#loginCode');
-      const visible = input.type === 'password';
-      input.type = visible ? 'text' : 'password';
-      $('#toggleCodeVisibility').textContent = visible ? '◎' : '◉';
-      $('#toggleCodeVisibility').setAttribute('aria-pressed', String(visible));
-      $('#toggleCodeVisibility').setAttribute('aria-label', visible ? 'Скрыть код' : 'Показать код');
-      input.focus({preventScroll:true});
-    });
-    $('#logoutBtn').addEventListener('click', () => {
-      state.currentRole = null;
-      $('#app').classList.add('hidden');
-      $('#authScreen').classList.remove('hidden');
-      $('#loginCode').value = '';
-      $('#loginCode').type = 'password';
-      $('#toggleCodeVisibility').setAttribute('aria-pressed','false');
-      $('#toggleCodeVisibility').setAttribute('aria-label','Показать код');
-      $('#toggleCodeVisibility').textContent = '◉';
-      clearRoleChoice(); closeSidebar();
-      window.scrollTo({top:0, left:0, behavior:'instant'});
-    });
-
     // Навигация
     function buildSidebar() {
       const menu = MENU[state.currentRole] || [];
@@ -1241,7 +1684,7 @@
       if (button.dataset.chat) state.currentChatType = button.dataset.chat;
       switchView(button.dataset.view);
       markActiveMenu(button.dataset.menuId);
-      closeSidebar();
+      closeSidebar(true);
     }
     function markActiveMenu(id) {
       $$('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.menuId === id || (id === 'dashboard' && button.dataset.view === 'dashboard')));
@@ -1250,7 +1693,7 @@
       const previousView = state.currentView;
       state.currentView = view;
       $$('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === `view-${view}`));
-      if (previousView !== view) window.scrollTo({top:0, left:0, behavior:'smooth'});
+      if (previousView !== view && !document.body.classList.contains('drawer-open')) window.scrollTo({top:0, left:0, behavior:'smooth'});
       $('#viewTitle').textContent = view === 'common-chat' ? (CHAT_TITLES[state.currentChatType] || 'Школьный чат') : (VIEW_TITLES[view] || 'Школьный портал');
       $('#globalSearch').value = '';
       $('#searchEmptyState').classList.add('hidden');
@@ -1260,9 +1703,44 @@
         if (link) markActiveMenu(link.dataset.menuId);
       }
     }
-    function closeSidebar() { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('show'); }
-    $('#menuBtn').addEventListener('click', () => { $('#sidebar').classList.toggle('open'); $('#scrim').classList.toggle('show'); });
+    let drawerScrollY = 0;
+    function openSidebar() {
+      if (!window.matchMedia('(max-width: 850px)').matches) return;
+      if ($('#sidebar').classList.contains('open')) return;
+      drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      document.body.style.top = `-${drawerScrollY}px`;
+      document.body.classList.add('drawer-open');
+      $('#sidebar').classList.add('open');
+      $('#scrim').classList.add('show');
+      $('#menuBtn').setAttribute('aria-expanded','true');
+    }
+    function closeSidebar(resetToTop=false) {
+      const wasOpen = $('#sidebar').classList.contains('open');
+      $('#sidebar').classList.remove('open');
+      $('#scrim').classList.remove('show');
+      $('#menuBtn').setAttribute('aria-expanded','false');
+      if (document.body.classList.contains('drawer-open')) {
+        document.body.classList.remove('drawer-open');
+        document.body.style.top = '';
+        if (wasOpen) window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
+      }
+    }
+    $('#menuBtn').addEventListener('click', () => {
+      if ($('#sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
+    });
     $('#scrim').addEventListener('click', closeSidebar);
+
+    // Выход из кабинета возвращает к выбору роли, не затрагивая сохранённые данные.
+    $('#logoutBtn').addEventListener('click', () => {
+      closeSidebar(true);
+      state.currentRole = null;
+      state.currentView = 'dashboard';
+      state.currentChatType = 'class';
+      $('#globalSearch').value = '';
+      $('#app').classList.add('hidden');
+      $('#authScreen').classList.remove('hidden');
+      window.scrollTo({top:0, left:0, behavior:'instant'});
+    });
 
     // Переходы с кнопок быстрого доступа
     document.addEventListener('click', event => {
@@ -1338,7 +1816,7 @@
       $('#dashboardEvents').innerHTML = nextEvents.length ? nextEvents.map(item=>`<div class="mini-item"><strong>${escapeHtml(item.title)}</strong><small>${formatDate(item.date)} · ${escapeHtml(item.category)}</small></div>`).join('') : '<div class="empty-state">Нет запланированных событий.</div>';
     }
 
-    function canEditGrades() { return ['classTeacher','subjectTeacher'].includes(state.currentRole); }
+    function canEditGrades() { return ['classTeacher','subjectTeacher','admin'].includes(state.currentRole); }
     function renderJournal() {
       const tbody = $('#teacherTableBody');
       if (!tbody) return;
@@ -1347,17 +1825,25 @@
       const canAddStudents = ['classTeacher','admin'].includes(state.currentRole);
       $('#addStudentCard').classList.toggle('hidden', !canAddStudents);
       $('#journalTitle').textContent = state.currentRole === 'subjectTeacher' ? `Журнал по предмету: ${state.currentSubject}` : 'Классный журнал';
-      $('#journalEmpty').classList.toggle('hidden', state.students.length > 0);
-      tbody.innerHTML = state.students.map(student => {
+      const classFilter = $('#journalClassFilter');
+      const previousClass = classFilter.value || 'all';
+      classFilter.innerHTML = '<option value="all">Все классы</option>' + state.classes.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      classFilter.value = state.classes.includes(previousClass) ? previousClass : 'all';
+      const visibleStudents = state.students.filter(student => classFilter.value === 'all' || (student.className || state.classes[0]) === classFilter.value);
+      $('#journalCountLabel').textContent = `${visibleStudents.length} ${visibleStudents.length === 1 ? 'ученик' : 'учеников'}`;
+      $('#journalEmpty').classList.toggle('hidden', visibleStudents.length > 0);
+      tbody.innerHTML = visibleStudents.map(student => {
         const grades = student.grades.map((grade,index) => ({...grade,index})).filter(grade => state.currentRole !== 'subjectTeacher' || grade.subject === state.currentSubject);
         const gradesHtml = grades.length ? grades.map(grade => editable
-          ? `<button type="button" class="grade-chip ${gradeClass(grade.v)}" data-action="remove-grade" data-student="${student.id}" data-index="${grade.index}" title="Удалить оценку ${grade.v} по предмету ${escapeHtml(grade.subject)}">${grade.v}</button>`
-          : `<span class="grade-chip ${gradeClass(grade.v)}" title="${escapeHtml(grade.subject)}">${grade.v}</span>`).join('') : '<span class="muted">Нет оценок</span>';
-        const controls = editable ? `<div class="inline-controls"><select class="small-select" id="grade-sel-${student.id}" aria-label="Выбрать оценку"><option>5</option><option>4</option><option>3</option><option>2</option></select>${classTeacher ? `<select class="small-select" id="subject-sel-${student.id}" aria-label="Выбрать предмет">${SUBJECTS.map(subject=>`<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join('')}</select>`:''}<button type="button" class="small-btn" data-action="add-grade" data-student="${student.id}">＋ Оценка</button></div>` : '<span class="muted">Только просмотр</span>';
+          ? `<span class="grade-entry"><span class="grade-chip ${gradeClass(grade.v)}" title="${escapeHtml(grade.subject)} · ${formatDate(grade.date)}">${grade.v}</span><button type="button" class="grade-delete-btn" data-action="remove-grade" data-student="${student.id}" data-index="${grade.index}" aria-label="Удалить оценку ${grade.v} по предмету ${escapeHtml(grade.subject)}" title="Удалить эту оценку">×</button></span>`
+          : `<span class="grade-chip ${gradeClass(grade.v)}" title="${escapeHtml(grade.subject)} · ${formatDate(grade.date)}">${grade.v}</span>`).join('') : '<span class="muted">Нет оценок</span>';
+        const canChooseSubject = state.currentRole !== 'subjectTeacher';
+        const controls = editable ? `<div class="inline-controls"><select class="small-select" id="grade-sel-${student.id}" aria-label="Выбрать оценку"><option>5</option><option>4</option><option>3</option><option>2</option></select>${canChooseSubject ? `<select class="small-select" id="subject-sel-${student.id}" aria-label="Выбрать предмет">${SUBJECTS.map(subject=>`<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join('')}</select>`:''}<button type="button" class="small-btn" data-action="add-grade" data-student="${student.id}">＋ Оценка</button></div>` : '<span class="muted">Только просмотр</span>';
         const meta = `${grades.length} отметок · средний ${averageText(grades)}`;
         return `<tr data-search="${escapeHtml(normalized(student.name+' '+grades.map(g=>g.subject).join(' ')))}"><td><span class="student-name">${escapeHtml(student.name)}</span><span class="student-meta">${meta}</span></td><td><div class="grade-list">${gradesHtml}</div></td><td>${controls}</td></tr>`;
       }).join('');
     }
+    $('#journalClassFilter').addEventListener('change', renderJournal);
     $('#teacherTableBody').addEventListener('click', event => {
       const button = event.target.closest('[data-action]');
       if (!button) return;
@@ -1371,20 +1857,29 @@
       const gradeSelect = $(`#grade-sel-${studentId}`);
       if (!student || !gradeSelect) return;
       const value = Number(gradeSelect.value);
-      const subject = state.currentRole === 'subjectTeacher' ? state.currentSubject : $(`#subject-sel-${studentId}`).value;
+      const subjectSelect = $(`#subject-sel-${studentId}`);
+      const subject = state.currentRole === 'subjectTeacher' ? state.currentSubject : subjectSelect?.value;
+      if (!subject || !SUBJECTS.includes(subject)) { showToast('Выберите учебный предмет', 'error'); return; }
       student.grades.push({v:value,subject,date:todayISO()});
       logGrade('add', student, subject, value);
       persist(); renderCurrentView(); showToast(`Оценка ${value} добавлена · ${student.name}`, 'success');
     }
     function removeGrade(studentId, index) {
-      if (!canEditGrades()) return;
+      if (!canEditGrades() || !Number.isInteger(index) || index < 0) return;
       const student = getStudent(studentId);
-      if (!student || !student.grades[index]) return;
+      if (!student || !Array.isArray(student.grades) || !student.grades[index]) return;
       const grade = student.grades[index];
-      if (!confirm(`Удалить оценку ${grade.v} по предмету «${grade.subject}» у ученика ${student.name}?`)) return;
+      if (state.currentRole === 'subjectTeacher' && grade.subject !== state.currentSubject) {
+        showToast('Можно удалять только отметки своего предмета', 'error');
+        return;
+      }
+      const when = grade.date ? ` · ${formatDate(grade.date)}` : '';
+      if (!confirm(`Удалить оценку ${grade.v} по предмету «${grade.subject}» у ученика ${student.name}${when}?
+
+Это действие будет записано в историю изменений.`)) return;
       student.grades.splice(index,1);
       logGrade('remove', student, grade.subject, grade.v);
-      persist(); renderCurrentView(); showToast('Оценка удалена', 'success');
+      persist(); renderCurrentView(); showToast(`Оценка ${grade.v} удалена`, 'success');
     }
     function logGrade(action, student, subject, value) {
       state.gradeLog.unshift({time:nowStamp(),actor:state.currentRole,action,studentName:student.name,subject,value});
@@ -1400,9 +1895,10 @@
         ['Ученики',state.students.length,'🎓'],['Средний балл',avg,'✦'],['Всего отметок',allGrades.length,'▦'],['Средний балл 4+',above,'↗']
       ].map(([label,value,icon])=>`<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong class="stat-value">${value}</strong></div>`).join('');
       $('#analyticsReportList').innerHTML = state.students.length ? state.students.map(student => {
-        const value = average(student.grades);
+        const visibleGrades = scopedGrades(student);
+        const value = average(visibleGrades);
         const percentage = value ? Math.round((value/5)*100) : 0;
-        return `<div class="report-row"><strong>${escapeHtml(student.name)}</strong><div class="progress-track"><div class="progress-fill" style="width:${percentage}%"></div></div><span class="report-value">${averageText(student.grades)}</span></div>`;
+        return `<div class="report-row"><strong>${escapeHtml(student.name)}</strong><div class="progress-track"><div class="progress-fill" style="width:${percentage}%"></div></div><span class="report-value">${averageText(visibleGrades)}</span></div>`;
       }).join('') : '<div class="empty-state">Нет учеников для анализа.</div>';
       const subjectGrades = {};
       state.students.forEach(student => scopedGrades(student).forEach(grade => (subjectGrades[grade.subject] ||= []).push(grade.v)));
@@ -1474,7 +1970,7 @@
       const openCount = state.homework.filter(item=>!item.done).length;
       const overdueCount = state.homework.filter(item=>!item.done && item.due && item.due<todayISO()).length;
       $('#homeworkSummary').textContent = `${state.homework.length} всего · ${openCount} не выполнено · ${overdueCount} просрочено`;
-      $('#homeworkList').innerHTML = list.length ? list.map(item => `<article class="task-card ${item.done?'completed':''}" data-search="${escapeHtml(normalized(item.subject+' '+item.text))}"><div><span class="task-title">${escapeHtml(item.subject)}</span><div class="task-meta"><span class="task-deadline ${!item.done&&item.due<todayISO()?'overdue':!item.done&&item.due===todayISO()?'due-today':''}">${homeworkDeadlineLabel(item.due)}</span><span>Автор: ${escapeHtml(item.author || 'Учитель')}</span></div><div style="font-size:11px;margin-top:8px">${escapeHtml(item.text)}</div><div style="margin-top:8px"><span class="task-status ${item.done?'done':''}">${item.done?'✓ Выполнено':'Нужно выполнить'}</span></div></div><div class="inline-controls">${state.currentRole==='student'?`<button class="small-btn" data-action="toggle-homework" data-id="${item.id}">${item.done?'Вернуть':'Готово ✓'}</button>`:''}${canManageHomework() && item.id>3?`<button class="small-btn danger" data-action="delete-homework" data-id="${item.id}" title="Удалить задание">Удалить</button>`:''}</div></article>`).join('') : '<div class="empty-state">В этом фильтре заданий нет.</div>';
+      $('#homeworkList').innerHTML = list.length ? list.map(item => `<article class="task-card ${item.done?'completed':''}" data-search="${escapeHtml(normalized(item.subject+' '+item.text))}"><div><span class="task-title">${escapeHtml(item.subject)}</span><div class="task-meta"><span class="task-deadline ${!item.done&&item.due<todayISO()?'overdue':!item.done&&item.due===todayISO()?'due-today':''}">${homeworkDeadlineLabel(item.due)}</span><span>Автор: ${escapeHtml(item.author || 'Учитель')}</span></div><div style="font-size:11px;margin-top:8px">${escapeHtml(item.text)}</div><div style="margin-top:8px"><span class="task-status ${item.done?'done':''}">${item.done?'✓ Выполнено':'Нужно выполнить'}</span></div></div><div class="inline-controls">${state.currentRole==='student'?`<button class="small-btn" data-action="toggle-homework" data-id="${item.id}">${item.done?'Вернуть':'Готово ✓'}</button>`:''}${canManageHomework()?`<button class="small-btn danger" data-action="delete-homework" data-id="${item.id}" title="Удалить задание">Удалить</button>`:''}</div></article>`).join('') : '<div class="empty-state">В этом фильтре заданий нет.</div>';
     }
     $('#homeworkFilter').addEventListener('change', renderHomework);
     $('#homeworkList').addEventListener('click', event => {
@@ -1497,6 +1993,7 @@
       const due = $('#homeworkDue').value;
       const text = $('#homeworkText').value.trim();
       if (!subject || !due || !text) return;
+      if (due < todayISO()) { showToast('Срок сдачи не может быть в прошлом', 'error'); return; }
       state.homework.push({id:Date.now(),subject,text,due,author:ROLE_NAMES[state.currentRole],done:false});
       addNotification('Новое домашнее задание', `${subject}: ${text.slice(0,110)}`, 'student-homework');
       $('#homeworkText').value = ''; $('#homeworkDue').value = '';
@@ -1538,6 +2035,7 @@
       if (!text || !state.currentRole) return;
       state.chatHistory[state.currentChatType] ||= [];
       state.chatHistory[state.currentChatType].push({role:state.currentRole,text,time:nowTime()});
+      state.chatHistory[state.currentChatType] = state.chatHistory[state.currentChatType].slice(-250);
       input.value = ''; persist(); renderChat(); showToast('Сообщение сохранено в локальной переписке', 'success');
     });
 
@@ -1762,10 +2260,13 @@
     // Конструктор расписания с поддержкой drag & drop.
     function renderTimetableEditor(){
       const root=$('#timetableEditor');if(!root)return;
-      const canEdit=canManageSchool();$('#lessonForm').classList.toggle('hidden',!canEdit);$('#resetTimetableBtn').classList.toggle('hidden',!canEdit);
+      const canEdit=canManageSchool();
+      $('#timetableEditorCard').classList.toggle('hidden',!canEdit);
+      if(!canEdit){root.innerHTML='';return;}
+      $('#lessonForm').classList.remove('hidden');$('#resetTimetableBtn').classList.remove('hidden');
       $('#lessonDay').innerHTML=state.timetable.map((day,index)=>`<option value="${index}">${escapeHtml(day.day)}</option>`).join('');
       $('#lessonSubject').innerHTML=SUBJECTS.map(subject=>`<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join('');
-      root.innerHTML=state.timetable.map((day,dayIndex)=>`<div class="lesson-editor-day" data-editor-day="${dayIndex}"><div class="lesson-editor-head"><strong>${escapeHtml(day.day)}</strong><span class="muted">${day.lessons.length} урок.</span></div>${day.lessons.length?day.lessons.map((lesson,index)=>`<div class="lesson-edit-row" draggable="${canEdit}" data-day="${dayIndex}" data-index="${index}"><span class="drag-handle">⠿</span><strong>${escapeHtml(lesson.t)}</strong><span>${escapeHtml(lesson.s)}</span><span class="lesson-room-edit muted">${escapeHtml(lesson.r||'—')}</span>${canEdit?`<div class="lesson-edit-actions"><button class="small-btn icon-small" type="button" data-move-lesson="${dayIndex}:${index}:up" aria-label="Переместить урок выше" title="Выше" ${index===0?'disabled':''}>↑</button><button class="small-btn icon-small" type="button" data-move-lesson="${dayIndex}:${index}:down" aria-label="Переместить урок ниже" title="Ниже" ${index===day.lessons.length-1?'disabled':''}>↓</button><button class="small-btn danger icon-small" type="button" data-delete-lesson="${dayIndex}:${index}" aria-label="Удалить урок" title="Удалить">×</button></div>`:''}</div>`).join(''):'<div class="empty-state">Уроков пока нет.</div>'}</div>`).join('');
+      root.innerHTML=state.timetable.map((day,dayIndex)=>`<div class="lesson-editor-day" data-editor-day="${dayIndex}"><div class="lesson-editor-head"><strong>${escapeHtml(day.day)}</strong><span class="muted">${day.lessons.length} урок.</span></div>${day.lessons.length?day.lessons.map((lesson,index)=>`<div class="lesson-edit-row" draggable="${canEdit}" data-day="${dayIndex}" data-index="${index}"><span class="drag-handle">⠿</span><strong>${escapeHtml(lesson.t)}</strong><span>${escapeHtml(lesson.s)}</span><span class="lesson-room-edit muted">${escapeHtml(lesson.r||'—')}</span>${canEdit?`<div class="lesson-edit-actions"><button class="small-btn icon-small" type="button" data-move-lesson="${dayIndex}:${index}:up" aria-label="Поменять предмет с предыдущим уроком" title="Поменять с предыдущим" ${index===0?'disabled':''}>↑</button><button class="small-btn icon-small" type="button" data-move-lesson="${dayIndex}:${index}:down" aria-label="Поменять предмет со следующим уроком" title="Поменять со следующим" ${index===day.lessons.length-1?'disabled':''}>↓</button><button class="small-btn danger icon-small" type="button" data-delete-lesson="${dayIndex}:${index}" aria-label="Удалить урок" title="Удалить">×</button></div>`:''}</div>`).join(''):'<div class="empty-state">Уроков пока нет.</div>'}</div>`).join('');
     }
     $('#lessonForm').addEventListener('submit',event=>{
       event.preventDefault();if(!canManageSchool())return;
@@ -1782,8 +2283,10 @@
         const [dayIndex,index,direction]=move.dataset.moveLesson.split(':');
         const day=state.timetable[Number(dayIndex)];const current=Number(index);const next=current+(direction==='up'?-1:1);
         if(!day?.lessons[current]||next<0||next>=day.lessons.length)return;
-        [day.lessons[current],day.lessons[next]]=[day.lessons[next],day.lessons[current]];
-        persist();renderSchedule();renderTimetableEditor();showToast('Порядок уроков обновлён','success');return;
+        const first = day.lessons[current], second = day.lessons[next];
+        [first.s, second.s] = [second.s, first.s];
+        [first.r, second.r] = [second.r, first.r];
+        persist();renderSchedule();renderTimetableEditor();showToast('Предметы поменяны местами','success');return;
       }
       const btn=event.target.closest('[data-delete-lesson]');if(!btn)return;
       const [dayIndex,index]=btn.dataset.deleteLesson.split(':').map(Number);
@@ -1804,10 +2307,12 @@
       const toDay=Number(target.dataset.day),toIndex=Number(target.dataset.index);
       const fromDay=draggedLesson.day,fromIndex=draggedLesson.index;
       if(fromDay===toDay&&fromIndex===toIndex){draggedLesson=null;return;}
-      const [lesson]=state.timetable[fromDay].lessons.splice(fromIndex,1);
-      const insertAt=fromDay===toDay&&fromIndex<toIndex?toIndex-1:toIndex;
-      state.timetable[toDay].lessons.splice(insertAt,0,lesson);
-      draggedLesson=null;persist();renderSchedule();renderTimetableEditor();showToast('Порядок уроков обновлён','success');
+      const sourceLesson=state.timetable[fromDay].lessons[fromIndex];
+      const targetLesson=state.timetable[toDay].lessons[toIndex];
+      if (!sourceLesson || !targetLesson) { draggedLesson=null; return; }
+      [sourceLesson.s,targetLesson.s]=[targetLesson.s,sourceLesson.s];
+      [sourceLesson.r,targetLesson.r]=[targetLesson.r,sourceLesson.r];
+      draggedLesson=null;persist();renderSchedule();renderTimetableEditor();showToast('Предметы поменяны местами','success');
     });
     $('#resetTimetableBtn').addEventListener('click',()=>{if(!canManageSchool()||!confirm('Вернуть исходное демонстрационное расписание?'))return;state.timetable=clone(TIMETABLE);persist();renderSchedule();renderTimetableEditor();showToast('Исходное расписание восстановлено');});
 
@@ -1823,7 +2328,9 @@
     }
     function exportCsv() {
       const rows = [['Ученик','Предмет','Оценка','Дата']];
-      state.students.forEach(student => student.grades.forEach(grade=>rows.push([student.name,grade.subject,grade.v,grade.date || ''])));
+      state.students.forEach(student => student.grades
+        .filter(grade => state.currentRole !== 'subjectTeacher' || grade.subject === state.currentSubject)
+        .forEach(grade=>rows.push([student.name,grade.subject,grade.v,grade.date || ''])));
       const csv = '\uFEFF' + rows.map(row=>row.map(csvCell).join(';')).join('\r\n');
       downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}), 'school-journal.csv');
       showToast('CSV-файл подготовлен', 'success');
