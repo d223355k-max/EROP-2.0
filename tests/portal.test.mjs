@@ -148,8 +148,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-262-alpha4/);
-  assert.match(index, /portal\.js\?v=20261224-262-alpha4/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha2/);
+  assert.match(index, /portal\.js\?v=20261224-263-alpha2/);
 });
 
 
@@ -209,7 +209,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-262-alpha4/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha2/);
 });
 
 
@@ -242,10 +242,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.2-alpha');
-  assert.match(index, /portal\.css\?v=20261224-262-alpha4/);
-  assert.match(index, /portal\.js\?v=20261224-262-alpha4/);
-  assert.match(mobile, /20261224-262-alpha4/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.3-alpha');
+  assert.match(index, /portal\.css\?v=20261224-263-alpha2/);
+  assert.match(index, /portal\.js\?v=20261224-263-alpha2/);
+  assert.match(mobile, /20261224-263-alpha2/);
 });
 
 
@@ -427,17 +427,76 @@ test('sidebar account controls remain pinned while the menu scrolls independentl
 });
 
 
-test('2.6.2-alpha role switching has an independent watchdog and always restores the chooser', () => {
-  assert.match(app, /function sidebarTransitionDurationMs\(sidebar\)/);
-  assert.match(app, /sidebar\.addEventListener\('transitionend', onTransitionFinished\)/);
-  assert.match(app, /sidebar\.addEventListener\('transitioncancel', onTransitionFinished\)/);
-  assert.match(app, /let roleSwitchWatchdog = 0/);
-  assert.match(app, /roleSwitchWatchdog = window\.setTimeout\(finishRoleSwitch, fallbackDelay\)/);
-  assert.match(app, /Promise\.resolve\(closeOperation\)\.then\(/);
-  assert.match(app, /if \(roleSwitchPending\) return/);
-  assert.match(app, /button\.disabled = true/);
-  assert.match(app, /removeAttribute\('aria-busy'\)/);
-  assert.match(app, /\$\('#sidebarRoleBadge'\)\.textContent = 'Кабинет'/);
+test('role switching directly returns to the chooser with or without an open drawer', () => {
+  const start = app.indexOf('    let drawerScrollY = 0;');
+  const end = app.indexOf('    // Переходы с кнопок быстрого доступа', start);
+  assert.ok(start >= 0 && end > start, 'Drawer and role-switch code must exist');
+  const block = app.slice(start, end);
+
+  function exercise(openDrawer) {
+    const elements = new Map();
+    const makeClassList = initial => {
+      const values = new Set(initial || []);
+      return {
+        add(value) { values.add(value); },
+        remove(value) { values.delete(value); },
+        contains(value) { return values.has(value); }
+      };
+    };
+    const makeElement = (id, classes=[]) => ({
+      id, classList:makeClassList(classes), style:{}, listeners:{}, attributes:{},
+      disabled:false, value:'', textContent:'',
+      addEventListener(type, handler) { this.listeners[type] = handler; },
+      setAttribute(name,value) { this.attributes[name] = value; },
+      removeAttribute(name) { delete this.attributes[name]; },
+      focus() { this.focused = true; }
+    });
+    for (const id of ['sidebar','scrim','menuBtn','logoutBtn','globalSearch','sidebarRoleBadge','sidebarUser','sidebarSubject','app','authScreen']) {
+      const classes = id === 'sidebar' && openDrawer ? ['open'] :
+        id === 'app' ? [] : id === 'authScreen' ? ['hidden'] : [];
+      elements.set('#' + id, makeElement(id,classes));
+    }
+    const firstRole = makeElement('first-role');
+    const body = {classList:makeClassList(openDrawer ? ['drawer-open'] : []),style:{}};
+    let searchWasReset = false;
+    const sandbox = {
+      $: selector => selector === '#roleGrid [data-role]' ? firstRole : elements.get(selector),
+      state:{currentRole:'student',currentView:'authors',currentChatType:'staff'},
+      document:{body,documentElement:{scrollTop:120}},
+      window:{scrollY:120,scrollTo(){}},
+      requestAnimationFrame(callback){callback();},
+      resetSidebarSearch(){searchWasReset=true;}
+    };
+    sandbox.elementsLogout = elements.get('#logoutBtn');
+    runInNewContext(block + `
+      globalThis.__triggerRoleSwitch = () => elementsLogout.listeners.click({
+        currentTarget:elementsLogout,
+        preventDefault(){},
+        stopPropagation(){}
+      });
+    `,sandbox);
+    sandbox.__triggerRoleSwitch();
+
+    assert.equal(sandbox.state.currentRole,null);
+    assert.equal(sandbox.state.currentView,'dashboard');
+    assert.equal(sandbox.state.currentChatType,'class');
+    assert.equal(elements.get('#app').classList.contains('hidden'),true);
+    assert.equal(elements.get('#authScreen').classList.contains('hidden'),false);
+    assert.equal(elements.get('#sidebar').classList.contains('open'),false);
+    assert.equal(elements.get('#scrim').classList.contains('show'),false);
+    assert.equal(body.classList.contains('drawer-open'),false);
+    assert.equal(elements.get('#menuBtn').attributes['aria-expanded'],'false');
+    assert.equal(elements.get('#sidebarRoleBadge').textContent,'Кабинет');
+    assert.equal(elements.get('#sidebarUser').textContent,'Пользователь');
+    assert.equal(elements.get('#sidebarSubject').textContent,'');
+    assert.equal(elements.get('#logoutBtn').disabled,false);
+    assert.equal(firstRole.focused,true);
+    assert.equal(searchWasReset,true);
+  }
+
+  exercise(true);
+  exercise(false);
+  assert.doesNotMatch(app,/sidebarClosePromise|roleSwitchWatchdog/);
 });
 
 test('sidebar section selection changes the view and closes the drawer', () => {
@@ -458,13 +517,11 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the entry version badge shows 2.6.2-alpha using the Gzhel-inspired porcelain-blue treatment', () => {
+test('the role chooser displays version 2.6.3-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
-    assert.match(page, /aria-label="Версия EROP 2\.6.2-alpha — русская гжель"/);
-    assert.match(page, /class="auth-version-label">РУССКАЯ ГЖЕЛЬ/);
-    assert.ok(page.includes('<strong>2.6.2-alpha</strong>'));
-    assert.match(page, /русская гжель/i);
+    assert.match(page, /aria-label="Версия EROP 2\.6\.3-alpha"/);
+    assert.match(page, /class="auth-version-label">ALPHA/);
+    assert.ok(page.includes('<strong>2.6.3-alpha</strong>'));
   }
-  assert.match(css, /auth-version-ornament/);
-  assert.match(css, /linear-gradient\(135deg, rgb\(255 255 255/);
+  assert.match(css,/auth-version-ornament/);
 });
