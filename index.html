@@ -1099,6 +1099,46 @@
       input, select, textarea { min-height: 50px; }
     }
 
+  
+    /* Material 3 Expressive — системные акцентные палитры */
+    :root { --accent-gradient: linear-gradient(118deg, #a9430c 0%, #d66a24 58%, #ef9b50 100%); --accent-gradient-auth: linear-gradient(145deg, #853707, #bd5918 58%, #e58a43); }
+    html[data-accent="orange"] { --primary:#a9430c; --primary-strong:#873405; --on-primary:#fff8f2; --primary-soft:#ffdcc7; --secondary:#79533d; --tertiary:#805343; --accent-gradient:linear-gradient(118deg,#853707 0%,#bd5918 58%,#e58a43 100%); --accent-gradient-auth:linear-gradient(145deg,#853707,#bd5918 58%,#e58a43); }
+    html[data-accent="red"] { --primary:#b3263e; --primary-strong:#8f1830; --on-primary:#fff7f7; --primary-soft:#ffdadf; --secondary:#77565a; --tertiary:#805343; --accent-gradient:linear-gradient(118deg,#86172e 0%,#b3263e 58%,#e36b79 100%); --accent-gradient-auth:linear-gradient(145deg,#86172e,#b3263e 58%,#e36b79); }
+    html[data-accent="mono"] { --primary:#494949; --primary-strong:#292929; --on-primary:#fff; --primary-soft:#e2e2e2; --secondary:#5e5e5e; --tertiary:#66615c; --accent-gradient:linear-gradient(118deg,#292929 0%,#555 58%,#858585 100%); --accent-gradient-auth:linear-gradient(145deg,#292929,#555 58%,#858585); }
+    html[data-accent="blue"] { --primary:#245b9b; --primary-strong:#164477; --on-primary:#f7f9ff; --primary-soft:#d5e3ff; --secondary:#526078; --tertiary:#665879; --accent-gradient:linear-gradient(118deg,#173f70 0%,#2866a8 58%,#6798d0 100%); --accent-gradient-auth:linear-gradient(145deg,#173f70,#2866a8 58%,#6798d0); }
+    html[data-accent="purple"] { --primary:#6545a4; --primary-strong:#4e3288; --on-primary:#fff8ff; --primary-soft:#eadcff; --secondary:#625b71; --tertiary:#86515f; --accent-gradient:linear-gradient(118deg,#49317f 0%,#7050ad 58%,#a58bd4 100%); --accent-gradient-auth:linear-gradient(145deg,#49317f,#7050ad 58%,#a58bd4); }
+    html[data-theme="dark"][data-accent="orange"] { --primary:#ffb77e; --primary-strong:#ffd0ad; --on-primary:#542000; --primary-soft:#653719; --secondary:#e7c0a7; --tertiary:#e9b9a5; --accent-gradient:linear-gradient(118deg,#542000,#85451e 58%,#a9683b); --accent-gradient-auth:linear-gradient(145deg,#542000,#85451e 58%,#a9683b); }
+    html[data-theme="dark"][data-accent="red"] { --primary:#ffb2bd; --primary-strong:#ffd0d5; --on-primary:#69001d; --primary-soft:#641f2d; --secondary:#e9bdc2; --tertiary:#edb9a7; --accent-gradient:linear-gradient(118deg,#65001d,#8d3044 58%,#b65c6e); --accent-gradient-auth:linear-gradient(145deg,#65001d,#8d3044 58%,#b65c6e); }
+    html[data-theme="dark"][data-accent="mono"] { --primary:#d1d1d1; --primary-strong:#ededed; --on-primary:#292929; --primary-soft:#414141; --secondary:#c7c7c7; --tertiary:#d0c8c0; --accent-gradient:linear-gradient(118deg,#242424,#444 58%,#686868); --accent-gradient-auth:linear-gradient(145deg,#242424,#444 58%,#686868); }
+    html[data-theme="dark"][data-accent="blue"] { --primary:#a9c7ff; --primary-strong:#d2e1ff; --on-primary:#00315f; --primary-soft:#243f60; --secondary:#c0c9dc; --tertiary:#d1bfe8; --accent-gradient:linear-gradient(118deg,#092c50,#234b76 58%,#426e9c); --accent-gradient-auth:linear-gradient(145deg,#092c50,#234b76 58%,#426e9c); }
+    html[data-theme="dark"][data-accent="purple"] { --primary:#d0bcff; --primary-strong:#e5d8ff; --on-primary:#35205d; --primary-soft:#493b63; --secondary:#ccc2d7; --tertiary:#f0b8c5; --accent-gradient:linear-gradient(118deg,#35205d,#59427e 58%,#8066a7); --accent-gradient-auth:linear-gradient(145deg,#35205d,#59427e 58%,#8066a7); }
+    .auth-intro { background:var(--accent-gradient-auth); }
+    .hero-card { background:var(--accent-gradient); }
+    .accent-setting { margin-top:18px; padding-top:18px; border-top:1px solid var(--outline); }
+    .accent-setting-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+    .accent-setting-heading strong,.accent-choice > span:nth-child(2) { display:block; font-size:13px; font-weight:850; }
+    .accent-setting-heading small { display:block; margin-top:4px; color:var(--muted); font-size:11px; }
+    .accent-current { padding:7px 11px; border-radius:var(--radius-pill); background:var(--primary-soft); color:var(--primary-strong); font-size:11px; font-weight:850; white-space:nowrap; }
+    .accent-picker { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+    .accent-choice { position:relative; min-width:0; display:grid; justify-items:start; gap:10px; padding:12px; border:1px solid var(--outline); border-radius:19px; background:var(--surface-2); color:var(--text); cursor:pointer; text-align:left; transition:transform .18s var(--ease),background .18s ease,border-color .18s ease,box-shadow .18s ease; }
+    .accent-choice:hover { transform:translateY(-2px); background:var(--surface-3); }
+    .accent-choice.selected { border-color:var(--primary); background:var(--primary-soft); box-shadow:inset 0 0 0 1px var(--primary); }
+    .accent-preview { width:100%; height:36px; display:flex; align-items:center; gap:5px; padding:7px; border-radius:11px; background:var(--preview-bg); }
+    .accent-preview i { display:block; height:100%; flex:1; border-radius:6px; background:var(--preview-main); }
+    .accent-preview i:nth-child(2) { background:var(--preview-mid); }
+    .accent-preview i:nth-child(3) { background:var(--preview-soft); }
+    .accent-preview-orange { --preview-bg:#fff0e5; --preview-main:#a9430c; --preview-mid:#d66a24; --preview-soft:#ffbd8b; }
+    .accent-preview-red { --preview-bg:#ffedf0; --preview-main:#b3263e; --preview-mid:#d64e64; --preview-soft:#ff9eaa; }
+    .accent-preview-mono { --preview-bg:#f0f0f0; --preview-main:#303030; --preview-mid:#777; --preview-soft:#c7c7c7; }
+    .accent-preview-blue { --preview-bg:#edf3ff; --preview-main:#245b9b; --preview-mid:#4c83c1; --preview-soft:#a9c7ff; }
+    .accent-preview-purple { --preview-bg:#f2edff; --preview-main:#6545a4; --preview-mid:#8d70c5; --preview-soft:#cbb8f4; }
+    .accent-check { position:absolute; top:9px; right:10px; width:21px; height:21px; display:grid; place-items:center; border-radius:50%; background:var(--primary); color:var(--on-primary); font-size:12px; opacity:0; transform:scale(.75); transition:opacity .18s ease,transform .18s ease; }
+    .accent-choice.selected .accent-check { opacity:1; transform:scale(1); }
+    .accent-footnote { margin:12px 0 0; color:var(--muted); font-size:11px; }
+    @media(max-width:900px) { .accent-picker { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width:560px) { .accent-picker { grid-template-columns:repeat(2,minmax(0,1fr)); } .accent-setting-heading { align-items:flex-start; flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { .accent-choice,.accent-check { transition:none; } }
+
   </style>
 </head>
 <body>
@@ -1310,7 +1350,7 @@
         <!-- Настройки -->
         <section id="view-settings" class="view-panel">
           <div class="page-heading"><div><h2>Настройки и данные</h2><p>Внешний вид, резервные копии и управление демонстрационной базой.</p></div></div>
-          <div class="card"><div class="card-head"><div><h3>Внешний вид</h3><p>Настройка сохраняется на этом устройстве.</p></div></div><div class="setting-card"><div><strong>Тёмная тема</strong><small>Переключить оформление портала.</small></div><button id="settingsThemeBtn" class="tonal-btn">Сменить тему</button></div></div>
+          <div class="card appearance-card"><div class="card-head"><div><h3>Внешний вид</h3><p>Настройки оформления сохраняются на этом устройстве и применяются ко всем разделам портала.</p></div></div><div class="setting-card"><div><strong>Режим отображения</strong><small>Светлая или тёмная поверхность интерфейса.</small></div><button id="settingsThemeBtn" class="tonal-btn">Сменить тему</button></div><div class="accent-setting"><div class="accent-setting-heading"><div><strong>Цветовая система</strong><small>Выберите единый акцент для кнопок, навигации, карточек и выделений.</small></div><span class="accent-current" id="accentCurrentLabel">Оранжевая</span></div><div class="accent-picker" id="accentThemePicker" role="group" aria-label="Цветовая схема"><button type="button" class="accent-choice" data-accent-choice="orange" aria-pressed="true"><span class="accent-preview accent-preview-orange"><i></i><i></i><i></i></span><span>Оранжевая</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="red" aria-pressed="false"><span class="accent-preview accent-preview-red"><i></i><i></i><i></i></span><span>Красная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="mono" aria-pressed="false"><span class="accent-preview accent-preview-mono"><i></i><i></i><i></i></span><span>Монохромная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="blue" aria-pressed="false"><span class="accent-preview accent-preview-blue"><i></i><i></i><i></i></span><span>Синяя</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="purple" aria-pressed="false"><span class="accent-preview accent-preview-purple"><i></i><i></i><i></i></span><span>Фиолетовая</span><span class="accent-check" aria-hidden="true">✓</span></button></div><p class="accent-footnote">Каждая схема использует согласованные светлые и тёмные оттенки в духе Material 3.</p></div></div>
           <div class="card"><div class="card-head"><div><h3>Резервная копия</h3><p>Экспортируйте данные перед крупными изменениями.</p></div></div><div class="settings-grid">
             <div class="setting-card"><div><strong>Скачать копию данных</strong><small>Ученики, оценки, посещаемость, расписание, события, чаты и настройки в JSON.</small></div><button id="exportJsonBtn" class="tonal-btn">Экспорт</button></div>
             <div class="setting-card"><div><strong>Восстановить данные</strong><small>Загрузить ранее созданную JSON-копию.</small></div><button id="importJsonBtn" class="outline-btn">Импорт</button></div>
@@ -1487,7 +1527,7 @@
         parent: [{role:'parent',text:'Родительское собрание состоится в пятницу в 18:00.',time:'10:05'}],
         staff: [{role:'admin',text:'Планёрка в понедельник в 9:00, кабинет директора.',time:'08:00'},{role:'director',text:'Жду отчёты по успеваемости к среде.',time:'08:05'}]
       },
-      settings: { theme: 'light', profileName:'' },
+      settings: { theme: 'light', accent: 'orange', profileName:'' },
       classes: ['9А','9Б','10А'],
       attendance: [],
       events: [
@@ -1630,11 +1670,35 @@
         select.innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       });
     }
+    const ACCENT_THEME_NAMES = { orange:'Оранжевая', red:'Красная', mono:'Монохромная', blue:'Синяя', purple:'Фиолетовая' };
     function applyTheme() {
-      document.documentElement.dataset.theme = state.settings.theme === 'dark' ? 'dark' : 'light';
-      const icon = state.settings.theme === 'dark' ? '☀' : '☾';
+      const mode = state.settings.theme === 'dark' ? 'dark' : 'light';
+      const accent = Object.prototype.hasOwnProperty.call(ACCENT_THEME_NAMES, state.settings.accent) ? state.settings.accent : 'orange';
+      state.settings.theme = mode;
+      state.settings.accent = accent;
+      document.documentElement.dataset.theme = mode;
+      document.documentElement.dataset.accent = accent;
+      const icon = mode === 'dark' ? '☀' : '☾';
       $('#themeBtn').textContent = icon;
-      $('#settingsThemeBtn').textContent = state.settings.theme === 'dark' ? 'Включить светлую' : 'Включить тёмную';
+      $('#settingsThemeBtn').textContent = mode === 'dark' ? 'Включить светлую' : 'Включить тёмную';
+      const label = $('#accentCurrentLabel');
+      if (label) label.textContent = ACCENT_THEME_NAMES[accent];
+      const picker = $('#accentThemePicker');
+      if (picker) picker.querySelectorAll('[data-accent-choice]').forEach(button => {
+        const selected = button.dataset.accentChoice === accent;
+        button.setAttribute('aria-pressed', String(selected));
+        button.classList.toggle('selected', selected);
+      });
+      const browserColor = document.querySelector('meta[name="theme-color"]');
+      if (browserColor) browserColor.setAttribute('content', mode === 'dark' ? '#211d24' : ({orange:'#a9430c',red:'#a52b35',mono:'#454545',blue:'#245b9b',purple:'#6545a4'}[accent]));
+    }
+    function setAccentTheme(accent) {
+      if (!Object.prototype.hasOwnProperty.call(ACCENT_THEME_NAMES, accent)) return;
+      if (state.settings.accent === accent) return;
+      state.settings.accent = accent;
+      applyTheme();
+      persist();
+      showToast('Цветовая система изменена: ' + ACCENT_THEME_NAMES[accent], 'success');
     }
     function toggleTheme() {
       state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
@@ -2382,6 +2446,10 @@
 
     $('#themeBtn').addEventListener('click', toggleTheme);
     $('#settingsThemeBtn').addEventListener('click', toggleTheme);
+    $('#accentThemePicker').addEventListener('click', event => {
+      const button = event.target.closest('[data-accent-choice]');
+      if (button) setAccentTheme(button.dataset.accentChoice);
+    });
     $('#clockBtn').addEventListener('click', () => showToast(`Сейчас ${nowTime()}`));
 
     // Старт приложения
