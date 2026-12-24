@@ -158,6 +158,12 @@
       $('#themeBtn').textContent = icon;
       $('#themeBtn').setAttribute('aria-label', themeAction);
       $('#themeBtn').title = themeAction;
+      const authThemeBtn = $('#authThemeBtn');
+      if (authThemeBtn) {
+        authThemeBtn.textContent = icon;
+        authThemeBtn.setAttribute('aria-label', themeAction);
+        authThemeBtn.title = themeAction;
+      }
       $('#settingsThemeBtn').textContent = mode === 'dark' ? 'Включить светлую' : 'Включить тёмную';
       const label = $('#accentCurrentLabel');
       if (label) label.textContent = ACCENT_THEME_NAMES[accent];
@@ -382,11 +388,36 @@
         const button = event.target.closest('[data-quick-chat]');
         if (button) state.currentChatType = button.dataset.quickChat;
       };
-      $('#dashboardAnnouncements').innerHTML = state.announcements.length ? state.announcements.slice(-2).reverse().map(item => `<div class="mini-item" data-search="${escapeHtml(normalized(item.text+' '+item.name))}"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.text.slice(0,105))}${item.text.length>105?'…':''}</small></div>`).join('') : '<div class="empty-state">Объявлений пока нет.</div>';
-      const upcoming = state.homework.filter(item => !item.done).slice().sort((a,b) => a.due.localeCompare(b.due)).slice(0,3);
-      $('#dashboardHomework').innerHTML = upcoming.length ? upcoming.map(item => `<div class="mini-item"><strong>${escapeHtml(item.subject)}</strong><small>${escapeHtml(item.text.slice(0,85))}${item.text.length>85?'…':''} · ${homeworkDeadlineLabel(item.due)}</small></div>`).join('') : '<div class="empty-state">Нет невыполненных заданий.</div>';
-      const nextEvents = state.events.filter(item=>item.date >= todayISO()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
-      $('#dashboardEvents').innerHTML = nextEvents.length ? nextEvents.map(item=>`<div class="mini-item"><strong>${escapeHtml(item.title)}</strong><small>${formatDate(item.date)} · ${escapeHtml(item.category)}</small></div>`).join('') : '<div class="empty-state">Нет запланированных событий.</div>';
+      const highlights = [];
+      state.announcements.slice(-2).reverse().forEach(item => {
+        highlights.push({
+          kind:'Объявление', title:item.name, detail:item.text,
+          meta:'Школьная лента', view:'announcements', search:item.name+' '+item.text
+        });
+      });
+      const upcoming = state.homework.filter(item => !item.done)
+        .slice().sort((a,b) => a.due.localeCompare(b.due)).slice(0,2);
+      upcoming.forEach(item => {
+        highlights.push({
+          kind:'Задание', title:item.subject, detail:item.text,
+          meta:homeworkDeadlineLabel(item.due), view:'student-homework', search:item.subject+' '+item.text
+        });
+      });
+      const nextEvents = state.events.filter(item => item.date >= todayISO())
+        .slice().sort((a,b) => a.date.localeCompare(b.date)).slice(0,2);
+      nextEvents.forEach(item => {
+        highlights.push({
+          kind:'Событие', title:item.title, detail:item.description || item.category,
+          meta:formatDate(item.date), view:'calendar', search:item.title+' '+item.category+' '+(item.description || '')
+        });
+      });
+      $('#dashboardHighlights').innerHTML = highlights.length
+        ? highlights.map(item => `<button type="button" class="dashboard-highlight" data-go="${item.view}" data-search="${escapeHtml(normalized(item.search))}">
+            <span class="dashboard-highlight-kind">${escapeHtml(item.kind)}</span>
+            <span class="dashboard-highlight-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml((item.detail || '').slice(0,105))}${(item.detail || '').length>105?'…':''} · ${escapeHtml(item.meta)}</small></span>
+            <span class="dashboard-highlight-arrow" aria-hidden="true">↗</span>
+          </button>`).join('')
+        : '<div class="dashboard-highlights-empty">Пока всё спокойно. Новые объявления, задания и события появятся здесь.</div>';
     }
 
     function canEditGrades() { return ['classTeacher','subjectTeacher','admin'].includes(state.currentRole); }
@@ -1000,6 +1031,7 @@
     });
 
     $('#themeBtn').addEventListener('click', toggleTheme);
+    $('#authThemeBtn').addEventListener('click', toggleTheme);
     $('#settingsThemeBtn').addEventListener('click', toggleTheme);
     $('#accentThemePicker').addEventListener('click', event => {
       const button = event.target.closest('[data-accent-choice]');
