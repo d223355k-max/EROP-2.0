@@ -4094,3 +4094,180 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
 @media (prefers-reduced-motion: reduce) {
   .sidebar-signature { transition: none; }
 }
+
+
+/* EROP 2.6.4.1-alpha — dashboard baseline and mobile touch refinement */
+.dashboard-grid-clean { align-items: stretch; }
+.dashboard-grid-clean > .card {
+  align-self: stretch;
+  min-width: 0;
+  margin-block: 0;
+  transform: none;
+  animation: dashboard-card-fade-in .24s ease both;
+}
+.dashboard-grid-clean > .dashboard-highlights-card { animation-delay: 0s; }
+@keyframes dashboard-card-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.dashboard-grid-clean .card-head { min-height: 76px; align-items: flex-start; }
+@media (min-width: 1440px) {
+  .dashboard-grid-clean {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--wide-card-gap, clamp(18px, 1vw, 28px));
+  }
+  .dashboard-grid-clean > .card {
+    height: 100%;
+    min-height: clamp(344px, 23vw, 480px);
+  }
+  .dashboard-grid-clean .card-head { min-height: clamp(76px, 4.4vw, 92px); }
+  .dashboard-grid-clean .quick-grid,
+  .dashboard-grid-clean .dashboard-highlights { align-content: start; min-width: 0; }
+}
+
+/* One shared portal adapts to screen width instead of using a separate phone UI. */
+@media (max-width: 850px) {
+  :root { --mobile-target: 48px; --control-target: 48px; }
+  html { scroll-padding-top: calc(var(--mobile-target) + var(--safe-top) + 12px); }
+  .app-shell { width: 100%; min-height: 100svh; min-height: 100dvh; }
+  .app-main { width: 100%; min-width: 0; }
+  .topbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    -webkit-backdrop-filter: blur(18px) saturate(1.08);
+    backdrop-filter: blur(18px) saturate(1.08);
+  }
+  .mobile-menu-btn,
+  .topbar-actions .icon-btn {
+    width: var(--mobile-target);
+    height: var(--mobile-target);
+    min-width: var(--mobile-target);
+    min-height: var(--mobile-target);
+    flex-basis: var(--mobile-target);
+  }
+  .sidebar {
+    width: min(340px, calc(100vw - var(--safe-left) - var(--safe-right) - 24px));
+    max-width: calc(100vw - var(--safe-left) - var(--safe-right) - 24px);
+    height: 100svh;
+    height: 100dvh;
+    padding-top: calc(14px + var(--safe-top));
+    padding-bottom: calc(16px + var(--safe-bottom));
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sidebar .nav-link { min-height: 48px; }
+  .content {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding-inline: max(14px, var(--safe-left)) max(14px, var(--safe-right));
+    padding-top: 18px;
+    padding-bottom: calc(44px + var(--safe-bottom));
+  }
+  .view-panel.active { display: block; width: 100%; min-width: 0; }
+  .dashboard-grid-clean {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+  }
+  .dashboard-grid-clean > .card {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    animation: none;
+  }
+  .dashboard-grid-clean .card-head { min-height: 0; margin-bottom: 14px; }
+  .dashboard-highlights { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 14px; }
+  .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .quick-action { min-height: 72px; }
+  .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .field input,.field select,.field textarea,.toolbar .field input,.toolbar .field select,
+  .chat-compose input,.preference-card select {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .primary-btn,.tonal-btn,.outline-btn,.danger-btn,.small-btn,.status-btn,.text-button,.codes-help-button {
+    min-height: 48px;
+  }
+  .toast {
+    bottom: calc(12px + var(--safe-bottom));
+    max-width: calc(100vw - 28px - var(--safe-left) - var(--safe-right));
+  }
+}
+@media (max-width: 620px) {
+  .topbar {
+    gap: 7px;
+    padding-top: calc(7px + var(--safe-top));
+    padding-bottom: 8px;
+    padding-inline: max(12px, var(--safe-left)) max(12px, var(--safe-right));
+  }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .icon-btn,.mobile-menu-btn {
+    width: 46px; height: 46px; min-width: 46px; min-height: 46px; flex-basis: 46px;
+  }
+  .content { padding-top: 15px; padding-bottom: calc(38px + var(--safe-bottom)); }
+  .hero-card {
+    min-height: 128px;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .hero-copy { min-width: 0; }
+  .hero-copy h2 { font-size: clamp(22px, 6vw, 30px); line-height: 1.12; }
+  .hero-copy p { font-size: 11px; line-height: 1.45; }
+  .hero-mark { width: 48px; height: 48px; flex: 0 0 48px; font-size: 21px; }
+  .dashboard-grid-clean > .card { padding: 16px; border-radius: 21px; }
+  .dashboard-grid-clean .card-head { min-height: 0; padding-bottom: 11px; }
+  .dashboard-grid-clean .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-highlights { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-highlight { min-height: 70px; height: auto; }
+  .page-heading { gap: 7px; margin-bottom: 13px; }
+  .card-head { gap: 8px; }
+  .form-grid,.settings-grid,.schedule-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid .wide { grid-column: auto; }
+  .chat-shell { height: min(64dvh, 680px); min-height: min(300px, 44dvh); }
+  .chat-messages { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .codes-info-dialog {
+    width: calc(100vw - 24px - var(--safe-left) - var(--safe-right));
+    max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+    margin: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 380px) {
+  .stats-grid,.quick-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-mark { width: 42px; height: 42px; flex-basis: 42px; }
+  .topbar-actions { gap: 4px; }
+  .stat-card { padding: 12px; }
+  .quick-action { min-height: 64px; }
+}
+
+/* Hover must not stick after a tap on iOS Safari or Android Chrome. */
+@media (hover: none), (pointer: coarse) {
+  .role-option:hover,.quick-action:hover,.dashboard-highlight:hover,.nav-link:hover,
+  .icon-btn:hover,.primary-btn:hover,.tonal-btn:hover,.outline-btn:hover,
+  .danger-btn:hover,.small-btn:hover,.card:hover,.stat-card:hover,
+  .setting-card:hover,.event-item:hover,.announcement:hover,.credit-card:hover {
+    transform: none !important;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-grid-clean > .card { animation: none !important; }
+  .sidebar-signature { transition: none; }
+}
