@@ -366,8 +366,10 @@
     $('#scrim').addEventListener('click', closeSidebar);
 
     // Выход из кабинета возвращает к выбору роли, не затрагивая сохранённые данные.
-    $('#logoutBtn').addEventListener('click', () => {
-      closeSidebar(true);
+    let roleSwitchPending = false;
+    function finishRoleSwitch() {
+      if (!roleSwitchPending) return;
+      roleSwitchPending = false;
       state.currentRole = null;
       state.currentView = 'dashboard';
       state.currentChatType = 'class';
@@ -375,7 +377,31 @@
       resetSidebarSearch();
       $('#app').classList.add('hidden');
       $('#authScreen').classList.remove('hidden');
+      $('#logoutBtn').disabled = false;
       window.scrollTo({top:0, left:0, behavior:'instant'});
+    }
+    $('#logoutBtn').addEventListener('click', () => {
+      if (roleSwitchPending) return;
+      roleSwitchPending = true;
+      const sidebar = $('#sidebar');
+      const wasOpen = sidebar.classList.contains('open');
+      closeSidebar(true);
+      if (!wasOpen) {
+        finishRoleSwitch();
+        return;
+      }
+      let fallback;
+      const onClosed = event => {
+        if (event.target !== sidebar || event.propertyName !== 'transform') return;
+        sidebar.removeEventListener('transitionend', onClosed);
+        clearTimeout(fallback);
+        finishRoleSwitch();
+      };
+      sidebar.addEventListener('transitionend', onClosed);
+      fallback = setTimeout(() => {
+        sidebar.removeEventListener('transitionend', onClosed);
+        finishRoleSwitch();
+      }, 560);
     });
 
     // Переходы с кнопок быстрого доступа
