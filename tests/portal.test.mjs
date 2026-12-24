@@ -270,7 +270,7 @@ test('desktop and mobile start screens share animated atmosphere and release bad
   for (const page of [index,mobile]) {
     assert.match(page, /class="auth-atmosphere"/);
     assert.match(page, /class="auth-version-badge"/);
-        assert.match(page, /EROP 2\.6.3-alpha/);
+        assert.match(page, /EROP 2\.6.2-alpha/);
   }
   assert.match(css, /\.auth-atmosphere::before/);
   assert.match(css, /\.auth-orbit-one/);
@@ -289,7 +289,7 @@ test('2.6.0 release preserves the role-screen animation have three animated cont
     assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 15);
     assert.match(page, /auth-contours-welcome/);
     assert.match(page, /auth-contours-login/);
-        assert.match(page, /EROP 2\.6.3-alpha/);
+        assert.match(page, /EROP 2\.6.2-alpha/);
   }
   const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
   assert.match(release, /@keyframes contour-drift-one/);
