@@ -3041,6 +3041,7 @@ html { scroll-behavior: smooth; }
 .scrim {
   display: block;
   z-index: 35;
+  animation: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
