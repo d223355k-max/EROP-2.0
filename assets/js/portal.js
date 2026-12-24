@@ -409,9 +409,14 @@
 
     // Смена роли закрывает выдвижную панель и только после этого возвращает на экран входа.
     let roleSwitchPending = false;
+    let roleSwitchWatchdog = 0;
     function finishRoleSwitch() {
       if (!roleSwitchPending) return;
       roleSwitchPending = false;
+      if (roleSwitchWatchdog) {
+        window.clearTimeout(roleSwitchWatchdog);
+        roleSwitchWatchdog = 0;
+      }
       state.currentRole = null;
       state.currentView = 'dashboard';
       state.currentChatType = 'class';
@@ -426,15 +431,45 @@
       $('#app').classList.add('hidden');
       $('#authScreen').classList.remove('hidden');
       $('#logoutBtn').disabled = false;
+      $('#logoutBtn').removeAttribute('aria-busy');
       window.scrollTo({top:0, left:0, behavior:'instant'});
       requestAnimationFrame(() => $('#roleGrid [data-role]')?.focus({preventScroll:true}));
     }
-    $('#logoutBtn').addEventListener('click', async () => {
+    $('#logoutBtn').addEventListener('click', event => {
+      event.preventDefault();
       if (roleSwitchPending) return;
+
       roleSwitchPending = true;
-      $('#logoutBtn').disabled = true;
-      await closeSidebar(true);
-      finishRoleSwitch();
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.setAttribute('aria-busy','true');
+
+      // Независимый watchdog: даже если браузер не завершит CSS-переход
+      // или Promise боковой панели, экран выбора роли всё равно откроется.
+      const sidebar = $('#sidebar');
+      let fallbackDelay = 1000;
+      try {
+        fallbackDelay = Math.max(900, sidebarTransitionDurationMs(sidebar) + 350);
+      } catch (error) {
+        console.warn('Не удалось измерить переход боковой панели.', error);
+      }
+      roleSwitchWatchdog = window.setTimeout(finishRoleSwitch, fallbackDelay);
+
+      let closeOperation;
+      try {
+        closeOperation = closeSidebar(true);
+      } catch (error) {
+        console.error('Не удалось закрыть боковую панель перед сменой роли.', error);
+        finishRoleSwitch();
+        return;
+      }
+      Promise.resolve(closeOperation).then(
+        finishRoleSwitch,
+        error => {
+          console.error('Смена роли продолжена после ошибки анимации панели.', error);
+          finishRoleSwitch();
+        }
+      );
     });
 
     // Переходы с кнопок быстрого доступа
