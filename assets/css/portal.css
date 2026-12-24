@@ -3866,3 +3866,231 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
 .sidebar-menu {
   padding-top: 2px;
 }
+
+
+/* EROP 2.6.4-alpha — wide-screen alignment and quiet owner attribution */
+.sidebar-signature {
+  display: grid;
+  gap: 2px;
+  margin: 9px 3px 0;
+  padding: 9px 8px 2px;
+  border-top: 1px solid color-mix(in srgb, var(--outline) 64%, transparent);
+  color: var(--muted);
+  opacity: .48;
+  text-align: center;
+  transition: opacity .24s ease;
+  pointer-events: none;
+  user-select: none;
+}
+.sidebar-signature:hover { opacity: .92; }
+.sidebar-signature-mark {
+  color: var(--primary-strong);
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: .17em;
+}
+.sidebar-signature-owner {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --wide-content-max: 1880px;
+    --wide-gutter: clamp(32px, 2.4vw, 72px);
+    --wide-section-gap: clamp(18px, 1.1vw, 26px);
+    --wide-card-gap: clamp(18px, 1vw, 28px);
+  }
+
+  .topbar {
+    padding-inline: max(
+      var(--wide-gutter),
+      calc((100vw - var(--wide-content-max)) / 2 + var(--wide-gutter))
+    );
+  }
+
+  .content {
+    width: 100%;
+    max-width: var(--wide-content-max);
+    padding: clamp(30px, 2.1vw, 58px) var(--wide-gutter) clamp(56px, 3vw, 88px);
+  }
+
+  .view-panel.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--wide-section-gap);
+  }
+
+  .view-panel.active > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-block: 0;
+  }
+
+  .view-panel.active > .page-heading {
+    min-height: clamp(68px, 4.2vw, 88px);
+    align-items: center;
+    gap: var(--wide-card-gap);
+  }
+
+  .view-panel.active > .card {
+    box-sizing: border-box;
+    height: 100%;
+    margin: 0;
+  }
+
+  .view-panel.active > .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--wide-card-gap);
+    margin: 0;
+  }
+
+  .view-panel.active > .dashboard-grid {
+    gap: var(--wide-card-gap);
+    margin: 0;
+  }
+
+  .dashboard-grid-clean {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .dashboard-grid-clean > .card {
+    min-height: clamp(340px, 24vw, 460px);
+    height: 100%;
+  }
+
+  .schedule-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--wide-card-gap);
+  }
+
+  .settings-grid,
+  .form-grid {
+    gap: var(--wide-card-gap);
+    align-items: end;
+  }
+
+  .toolbar,
+  .toolbar-card {
+    gap: var(--wide-card-gap);
+    align-items: end;
+  }
+
+  .toolbar .field,
+  .toolbar-card .field {
+    min-width: clamp(210px, 15vw, 300px);
+  }
+
+  .table-wrap,
+  .table-wrap table {
+    width: 100%;
+  }
+
+  .project-credits {
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+  }
+
+  .credits-leads,
+  .credits-team {
+    align-items: stretch;
+  }
+
+  .credit-card {
+    height: 100%;
+    min-height: 128px;
+  }
+
+  .auth-layout {
+    width: min(2200px, calc(100vw - clamp(96px, 8vw, 180px)));
+    max-width: none;
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+    align-items: stretch;
+    gap: clamp(24px, 2vw, 42px);
+  }
+
+  .auth-intro,
+  .auth-card {
+    min-height: clamp(600px, 58vh, 900px);
+  }
+}
+
+@media (min-width: 2200px) {
+  :root {
+    --wide-content-max: 2480px;
+    --wide-card-gap: clamp(22px, 1vw, 34px);
+    --wide-section-gap: clamp(22px, 1.05vw, 32px);
+  }
+
+  .content {
+    padding-block: clamp(40px, 2vw, 64px) clamp(70px, 3vw, 100px);
+  }
+
+  .schedule-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dashboard-grid-clean > .card {
+    min-height: clamp(380px, 20vw, 520px);
+  }
+
+  .auth-layout {
+    width: min(2360px, calc(100vw - 320px));
+  }
+}
+
+@media (min-width: 3000px) {
+  :root {
+    --wide-content-max: 3200px;
+    --wide-gutter: clamp(64px, 2.1vw, 88px);
+    --wide-card-gap: clamp(26px, 1vw, 38px);
+    --wide-section-gap: clamp(26px, 1vw, 36px);
+  }
+
+  .schedule-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .dashboard-grid-clean > .card {
+    min-height: clamp(420px, 18vw, 560px);
+  }
+
+  .credits-row {
+    gap: clamp(18px, 1vw, 32px);
+  }
+
+  .credit-card {
+    padding: clamp(22px, 1.1vw, 32px);
+  }
+
+  .auth-layout {
+    width: min(2520px, calc(100vw - 360px));
+    gap: 38px;
+  }
+
+  .auth-intro,
+  .auth-card {
+    min-height: clamp(720px, 52vh, 980px);
+  }
+}
+
+@media (min-width: 1440px) and (max-height: 780px) {
+  .auth-intro,
+  .auth-card {
+    min-height: 0;
+  }
+
+  .auth-screen {
+    padding-block: 28px 74px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-signature { transition: none; }
+}
