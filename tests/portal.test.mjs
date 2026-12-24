@@ -699,7 +699,7 @@ test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
   };
   const functionSlice = (startMarker, endMarker) => {
     const start = app.indexOf(startMarker);
-    const end = app.indexOf('\n    };', start);
+    const end = app.indexOf(endMarker, start);
     assert.ok(start >= 0 && end > start, 'Cannot isolate ' + startMarker);
     return app.slice(start, end);
   };
