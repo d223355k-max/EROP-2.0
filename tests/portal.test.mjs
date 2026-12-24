@@ -109,8 +109,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-spring-sky1/);
-  assert.match(index, /portal\.js\?v=20261224-spring-sky1/);
+  assert.match(index, /portal\.css\?v=20261224-sky-launch1/);
+  assert.match(index, /portal\.js\?v=20261224-sky-launch1/);
 });
 
 
@@ -170,7 +170,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-spring-sky1/);
+  assert.match(index, /portal\.css\?v=20261224-sky-launch1/);
 });
 
 
@@ -184,27 +184,63 @@ test('Sky accent is available in the UI, application state and normalized storag
 });
 
 test('mobile drawer uses a neutral matte scrim without the old warm tint', () => {
-  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'));
+  const refinement = css.slice(css.lastIndexOf('EROP 2.4.0'));
   assert.match(refinement, /\.scrim\s*\{[\s\S]*background:\s*rgb\(13 17 23 \/ 44%\)/);
   assert.match(refinement, /backdrop-filter:\s*blur\(13px\) saturate\(\.78\)/);
 });
 
 test('dark dashboard greeting receives a subtle white rim light', () => {
-  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'));
+  const refinement = css.slice(css.lastIndexOf('EROP 2.4.0'));
   assert.match(refinement, /html\[data-theme="dark"\] \.hero-card\s*\{[\s\S]*border:\s*1px solid rgb\(255 255 255 \/ 64%\)/);
   assert.match(refinement, /0 0 18px rgb\(255 255 255 \/ 18%\)/);
 });
 
 test('navigation uses spring-like transitions and respects reduced motion', () => {
-  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'));
+  const refinement = css.slice(css.lastIndexOf('EROP 2.4.0'));
   assert.match(refinement, /\.view-panel\.active\s*\{[\s\S]*view-arrive \.62s var\(--spring-ios\)/);
   assert.match(refinement, /@keyframes view-arrive\s*\{[\s\S]*scale\(\.986\)[\s\S]*scale\(1\.002\)/);
   assert.match(refinement, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.view-panel\.active \{ animation: none !important; \}/);
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.3.6');
-  assert.match(index, /portal\.css\?v=20261224-spring-sky1/);
-  assert.match(index, /portal\.js\?v=20261224-spring-sky1/);
-  assert.match(mobile, /20261224-spring-sky1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.4.0');
+  assert.match(index, /portal\.css\?v=20261224-sky-launch1/);
+  assert.match(index, /portal\.js\?v=20261224-sky-launch1/);
+  assert.match(mobile, /20261224-sky-launch1/);
+});
+
+
+test('Sky is the default light palette and Orange is listed last', () => {
+  assert.match(app, /settings: \{ theme: 'light', accent: 'sky'/);
+  assert.match(app, /ACCENT_THEME_NAMES = \{ sky:'Небесная'/);
+  assert.match(storage, /accent: allowedAccents\.includes\(settingsInput\.accent\) \? settingsInput\.accent : 'sky'/);
+  const picker = index.match(/<div class="accent-picker" id="accentThemePicker"[\s\S]*?<\/div>/)?.[0] || '';
+  const order = [...picker.matchAll(/data-accent-choice="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(order, ['sky','red','mono','blue','purple','orange']);
+  assert.match(index, /<meta name="theme-color" content="#eaf4ff">/);
+  assert.match(mobile, /<meta name="theme-color" content="#eaf4ff">/);
+});
+
+test('existing default Orange settings migrate to Sky once and remain user-customizable', () => {
+  assert.match(app, /ACCENT_DEFAULT_MIGRATION_KEY/);
+  assert.match(app, /state\.settings\.accent === 'orange'\) state\.settings\.accent = 'sky'/);
+  assert.match(app, /localStorage\.setItem\(ACCENT_DEFAULT_MIGRATION_KEY, 'done'\)/);
+});
+
+test('desktop and mobile start screens share animated atmosphere and release badge', () => {
+  for (const page of [index,mobile]) {
+    assert.match(page, /class="auth-atmosphere"/);
+    assert.match(page, /class="auth-version-badge"/);
+    assert.match(page, /EROP 2\.4\.0/);
+  }
+  assert.match(css, /\.auth-atmosphere::before/);
+  assert.match(css, /\.auth-orbit-one/);
+  assert.match(css, /@keyframes auth-orbit-float/);
+  assert.match(css, /@keyframes auth-spark-pulse/);
+});
+
+test('launch-screen motion follows the selected theme and respects reduced motion', () => {
+  const launch = css.slice(css.lastIndexOf('EROP 2.4.0'));
+  assert.match(launch, /color-mix\(in srgb, var\(--primary\)/);
+  assert.match(launch, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.auth-atmosphere::before/);
 });
