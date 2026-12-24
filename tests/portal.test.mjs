@@ -460,7 +460,7 @@ test('dashboard quick access and highlights share a responsive animated layout',
 
 test('the entry version badge shows 2.6.2-alpha using the Gzhel-inspired porcelain-blue treatment', () => {
   for (const page of [index,mobile]) {
-    assert.match(page, /aria-label="Версия EROP 2\.6\.3-alpha"/);
+    assert.match(page, /aria-label="Версия EROP 2\.6.2-alpha — русская гжель"/);
     assert.match(page, /class="auth-version-label">РУССКАЯ ГЖЕЛЬ/);
     assert.ok(page.includes('<strong>2.6.2-alpha</strong>'));
     assert.match(page, /русская гжель/i);
