@@ -334,142 +334,81 @@
       }
     }
     let drawerScrollY = 0;
-    let sidebarClosePromise = null;
-    function cssTimeToMs(value) {
-      const amount = Number.parseFloat(value);
-      if (!Number.isFinite(amount)) return 0;
-      return value.trim().endsWith('ms') ? amount : amount * 1000;
-    }
-    function sidebarTransitionDurationMs(sidebar) {
-      const style = window.getComputedStyle(sidebar);
-      const properties = style.transitionProperty.split(',').map(value => value.trim());
-      const durations = style.transitionDuration.split(',').map(cssTimeToMs);
-      const delays = style.transitionDelay.split(',').map(cssTimeToMs);
-      return Math.max(0, ...properties.map((property, index) => {
-        if (property !== 'transform' && property !== 'all') return 0;
-        return durations[index % durations.length] + delays[index % delays.length];
-      }));
-    }
     function openSidebar() {
-      if (sidebarClosePromise || $('#sidebar').classList.contains('open')) return;
+      const sidebar = $('#sidebar');
+      if (sidebar.classList.contains('open')) return;
+
       drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       document.body.style.top = `-${drawerScrollY}px`;
       document.body.classList.add('drawer-open');
-      $('#sidebar').classList.add('open');
+      sidebar.classList.add('open');
       $('#scrim').classList.add('show');
       $('#menuBtn').setAttribute('aria-expanded','true');
       requestAnimationFrame(() => $('#sidebarSearch').focus({ preventScroll:true }));
     }
+
+    // CSS keeps the drawer's slide animation; app state is released synchronously.
     function closeSidebar(resetToTop=false) {
-      if (sidebarClosePromise) return sidebarClosePromise;
       const sidebar = $('#sidebar');
       const wasOpen = sidebar.classList.contains('open');
-      if (!wasOpen) return Promise.resolve(false);
-
-      const duration = sidebarTransitionDurationMs(sidebar);
-      let settled = false;
-      let fallbackTimer = 0;
-      let resolveClose;
-      sidebarClosePromise = new Promise(resolve => { resolveClose = resolve; });
-
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(fallbackTimer);
-        sidebar.removeEventListener('transitionend', onTransitionFinished);
-        sidebar.removeEventListener('transitioncancel', onTransitionFinished);
-        if (document.body.classList.contains('drawer-open')) {
-          document.body.classList.remove('drawer-open');
-          document.body.style.top = '';
-          window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
-          $('#menuBtn').focus({ preventScroll:true });
-        }
-        sidebarClosePromise = null;
-        resolveClose(true);
-      };
-      const onTransitionFinished = event => {
-        if (event && (event.target !== sidebar || event.propertyName !== 'transform')) return;
-        finish();
-      };
-
-      sidebar.addEventListener('transitionend', onTransitionFinished);
-      sidebar.addEventListener('transitioncancel', onTransitionFinished);
       sidebar.classList.remove('open');
       $('#scrim').classList.remove('show');
       $('#menuBtn').setAttribute('aria-expanded','false');
 
-      if (duration <= 1) requestAnimationFrame(finish);
-      else fallbackTimer = window.setTimeout(finish, duration + 120);
-      return sidebarClosePromise;
+      if (document.body.classList.contains('drawer-open')) {
+        document.body.classList.remove('drawer-open');
+        document.body.style.top = '';
+        window.scrollTo({
+          top: resetToTop ? 0 : drawerScrollY,
+          left: 0,
+          behavior: 'instant'
+        });
+      }
+      if (wasOpen) $('#menuBtn').focus({ preventScroll:true });
+      return wasOpen;
     }
+
     $('#menuBtn').addEventListener('click', () => {
-      if ($('#sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
+      if ($('#sidebar').classList.contains('open')) closeSidebar();
+      else openSidebar();
     });
     $('#scrim').addEventListener('click', () => closeSidebar());
 
-    // Смена роли закрывает выдвижную панель и только после этого возвращает на экран входа.
+    // One synchronous action returns the visitor to role selection.
     let roleSwitchPending = false;
-    let roleSwitchWatchdog = 0;
-    function finishRoleSwitch() {
-      if (!roleSwitchPending) return;
-      roleSwitchPending = false;
-      if (roleSwitchWatchdog) {
-        window.clearTimeout(roleSwitchWatchdog);
-        roleSwitchWatchdog = 0;
+    function switchToRolePicker() {
+      if (roleSwitchPending) return;
+      roleSwitchPending = true;
+      const button = $('#logoutBtn');
+      button.disabled = true;
+
+      try {
+        closeSidebar(true);
+        state.currentRole = null;
+        state.currentView = 'dashboard';
+        state.currentChatType = 'class';
+        $('#globalSearch').value = '';
+        resetSidebarSearch();
+        $('#sidebarRoleBadge').textContent = 'Кабинет';
+        $('#sidebarUser').textContent = 'Пользователь';
+        $('#sidebarSubject').textContent = '';
+
+        $('#app').classList.add('hidden');
+        $('#authScreen').classList.remove('hidden');
+        window.scrollTo({top:0, left:0, behavior:'instant'});
+        requestAnimationFrame(() => $('#roleGrid [data-role]')?.focus({preventScroll:true}));
+      } finally {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        roleSwitchPending = false;
       }
-      state.currentRole = null;
-      state.currentView = 'dashboard';
-      state.currentChatType = 'class';
-      $('#globalSearch').value = '';
-      resetSidebarSearch();
-      $('#sidebar').classList.remove('open');
-      $('#scrim').classList.remove('show');
-      document.body.classList.remove('drawer-open');
-      document.body.style.top = '';
-      $('#menuBtn').setAttribute('aria-expanded','false');
-      $('#sidebarRoleBadge').textContent = 'Кабинет';
-      $('#app').classList.add('hidden');
-      $('#authScreen').classList.remove('hidden');
-      $('#logoutBtn').disabled = false;
-      $('#logoutBtn').removeAttribute('aria-busy');
-      window.scrollTo({top:0, left:0, behavior:'instant'});
-      requestAnimationFrame(() => $('#roleGrid [data-role]')?.focus({preventScroll:true}));
     }
+
+    // Direct listener on the actual control; no Promise or transition event is involved.
     $('#logoutBtn').addEventListener('click', event => {
       event.preventDefault();
-      if (roleSwitchPending) return;
-
-      roleSwitchPending = true;
-      const button = event.currentTarget;
-      button.disabled = true;
-      button.setAttribute('aria-busy','true');
-
-      // Независимый watchdog: даже если браузер не завершит CSS-переход
-      // или Promise боковой панели, экран выбора роли всё равно откроется.
-      const sidebar = $('#sidebar');
-      let fallbackDelay = 1000;
-      try {
-        fallbackDelay = Math.max(900, sidebarTransitionDurationMs(sidebar) + 350);
-      } catch (error) {
-        console.warn('Не удалось измерить переход боковой панели.', error);
-      }
-      roleSwitchWatchdog = window.setTimeout(finishRoleSwitch, fallbackDelay);
-
-      let closeOperation;
-      try {
-        closeOperation = closeSidebar(true);
-      } catch (error) {
-        console.error('Не удалось закрыть боковую панель перед сменой роли.', error);
-        finishRoleSwitch();
-        return;
-      }
-      Promise.resolve(closeOperation).then(
-        finishRoleSwitch,
-        error => {
-          console.error('Смена роли продолжена после ошибки анимации панели.', error);
-          finishRoleSwitch();
-        }
-      );
+      event.stopPropagation();
+      switchToRolePicker();
     });
 
     // Переходы с кнопок быстрого доступа
