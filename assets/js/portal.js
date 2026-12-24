@@ -237,14 +237,70 @@
       if (event.target === codesInfoDialog) codesInfoDialog.close();
     });
     // Навигация
+    const SIDEBAR_GROUPS = [
+      { id:'main', label:'Главное' },
+      { id:'learning', label:'Учебный процесс' },
+      { id:'communication', label:'Общение' },
+      { id:'system', label:'Система' }
+    ];
+    const SIDEBAR_SYSTEM_VIEWS = new Set(['authors','profile','settings']);
+    function sidebarGroupFor(view) {
+      if (view === 'dashboard') return 'main';
+      if (view.startsWith('chat-') || view === 'announcements') return 'communication';
+      if (SIDEBAR_SYSTEM_VIEWS.has(view)) return 'system';
+      return 'learning';
+    }
+    function filterSidebarMenu() {
+      const input = $('#sidebarSearch');
+      const query = normalized(input.value.trim());
+      const visibleGroups = new Set();
+      let visibleCount = 0;
+      $('#sidebarMenu [data-sidebar-item]').forEach(item => {
+        const button = item.querySelector('[data-view]');
+        const searchable = normalized(`${button?.dataset.searchText || ''} ${button?.textContent || ''}`);
+        const matches = !query || searchable.includes(query);
+        item.hidden = !matches;
+        if (matches) {
+          visibleCount += 1;
+          visibleGroups.add(item.dataset.sidebarGroup);
+        }
+      });
+      $('#sidebarMenu [data-sidebar-group-label]').forEach(label => {
+        label.hidden = Boolean(query) && !visibleGroups.has(label.dataset.sidebarGroupLabel);
+      });
+      $('#sidebarEmptyState').classList.toggle('hidden', visibleCount > 0);
+      $('#sidebarSearchClear').classList.toggle('hidden', !input.value);
+    }
+    function resetSidebarSearch() {
+      $('#sidebarSearch').value = '';
+      filterSidebarMenu();
+    }
     function buildSidebar() {
       const menu = MENU[state.currentRole] || [];
-      $('#sidebarMenu').innerHTML = menu.map(([view, icon, label, chatType]) => {
-        const target = view.startsWith('chat-') ? 'common-chat' : view;
-        return `<li><button type="button" class="nav-link" data-view="${target}" data-menu-id="${view}" ${chatType ? `data-chat="${chatType}"` : ''}><span class="nav-icon">${icon}</span><span>${label}</span></button></li>`;
+      const markup = SIDEBAR_GROUPS.map(group => {
+        const entries = menu.filter(([view]) => sidebarGroupFor(view) === group.id);
+        if (!entries.length) return '';
+        const links = entries.map(([view, icon, label, chatType]) => {
+          const target = view.startsWith('chat-') ? 'common-chat' : view;
+          const searchText = escapeHtml(`${label} ${group.label}`);
+          return `<li class="sidebar-menu-item" data-sidebar-item data-sidebar-group="${group.id}">
+            <button type="button" class="nav-link" data-view="${target}" data-menu-id="${view}" data-search-text="${searchText}" ${chatType ? `data-chat="${chatType}"` : ''}>
+              <span class="nav-icon" aria-hidden="true">${icon}</span><span class="nav-label">${label}</span>
+            </button>
+          </li>`;
+        }).join('');
+        return `<li class="sidebar-group-label" data-sidebar-group-label="${group.id}" aria-hidden="true">${group.label}</li>${links}`;
       }).join('');
+      $('#sidebarMenu').innerHTML = markup;
+      $('#sidebarRoleBadge').textContent = ROLE_NAMES[state.currentRole] || 'Кабинет';
+      resetSidebarSearch();
       markActiveMenu('dashboard');
     }
+    $('#sidebarSearch').addEventListener('input', filterSidebarMenu);
+    $('#sidebarSearchClear').addEventListener('click', () => {
+      resetSidebarSearch();
+      $('#sidebarSearch').focus({ preventScroll:true });
+    });
     $('#sidebarMenu').addEventListener('click', onMenuClick);
     function onMenuClick(event) {
       const button = event.target.closest('[data-view]');
@@ -252,6 +308,7 @@
       if (button.dataset.chat) state.currentChatType = button.dataset.chat;
       switchView(button.dataset.view);
       markActiveMenu(button.dataset.menuId);
+      resetSidebarSearch();
       closeSidebar(true);
     }
     function markActiveMenu(id) {
@@ -286,8 +343,7 @@
       $('#scrim').classList.add('show');
       $('#menuBtn').setAttribute('aria-expanded','true');
       requestAnimationFrame(() => {
-        const firstAction = $('#sidebar').querySelector('.nav-link, .sidebar-logout');
-        firstAction?.focus({ preventScroll: true });
+        $('#sidebarSearch').focus({ preventScroll:true });
       });
     }
     function closeSidebar(resetToTop=false) {
@@ -316,6 +372,7 @@
       state.currentView = 'dashboard';
       state.currentChatType = 'class';
       $('#globalSearch').value = '';
+      resetSidebarSearch();
       $('#app').classList.add('hidden');
       $('#authScreen').classList.remove('hidden');
       window.scrollTo({top:0, left:0, behavior:'instant'});
@@ -695,8 +752,20 @@
       }
 
       const drawerIsOpen = document.body.classList.contains('drawer-open');
+      const activeElement = document.activeElement;
+      const typingTarget = activeElement?.matches('input, textarea, select, [contenteditable="true"]');
+      if (drawerIsOpen && event.key === '/' && !typingTarget) {
+        event.preventDefault();
+        $('#sidebarSearch').focus({ preventScroll:true });
+        return;
+      }
       if (event.key === 'Escape' && drawerIsOpen) {
         event.preventDefault();
+        if ($('#sidebarSearch').value) {
+          resetSidebarSearch();
+          $('#sidebarSearch').focus({ preventScroll:true });
+          return;
+        }
         closeSidebar();
         $('#menuBtn').focus({ preventScroll: true });
         return;
