@@ -19,7 +19,7 @@ function normalizePortalData(input) {
   const saved = isPlainRecord(input) ? input : {};
   const defaults = clone(DEFAULT_DATA);
   const settingsInput = isPlainRecord(saved.settings) ? saved.settings : {};
-  const allowedAccents = ['orange', 'red', 'mono', 'blue', 'purple'];
+  const allowedAccents = ['orange', 'red', 'mono', 'blue', 'purple', 'sky'];
 
   const classes = Array.isArray(saved.classes)
     ? saved.classes
