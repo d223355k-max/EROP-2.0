@@ -695,7 +695,7 @@ test('2.6.4.2-alpha persists safe profile names separately for all six roles', (
         }
       }
     });`
-  ].join('\\n');
+  ].join('\n');
   runInNewContext(program, sandbox);
   const names = sandbox.__normalized.settings.profileNamesByRole;
   assert.equal(names.student, 'Профиль ученика');
