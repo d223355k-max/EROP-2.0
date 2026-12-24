@@ -184,19 +184,19 @@ test('Sky accent is available in the UI, application state and normalized storag
 });
 
 test('mobile drawer uses a neutral matte scrim without the old warm tint', () => {
-  const refinement = css.slice(css.lastIndexOf('EROP 2.4.0'));
+  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'), css.indexOf('EROP 2.4.0'));
   assert.match(refinement, /\.scrim\s*\{[\s\S]*background:\s*rgb\(13 17 23 \/ 44%\)/);
   assert.match(refinement, /backdrop-filter:\s*blur\(13px\) saturate\(\.78\)/);
 });
 
 test('dark dashboard greeting receives a subtle white rim light', () => {
-  const refinement = css.slice(css.lastIndexOf('EROP 2.4.0'));
+  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'), css.indexOf('EROP 2.4.0'));
   assert.match(refinement, /html\[data-theme="dark"\] \.hero-card\s*\{[\s\S]*border:\s*1px solid rgb\(255 255 255 \/ 64%\)/);
   assert.match(refinement, /0 0 18px rgb\(255 255 255 \/ 18%\)/);
 });
 
 test('navigation uses spring-like transitions and respects reduced motion', () => {
-  const refinement = css.slice(css.lastIndexOf('EROP 2.4.0'));
+  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'), css.indexOf('EROP 2.4.0'));
   assert.match(refinement, /\.view-panel\.active\s*\{[\s\S]*view-arrive \.62s var\(--spring-ios\)/);
   assert.match(refinement, /@keyframes view-arrive\s*\{[\s\S]*scale\(\.986\)[\s\S]*scale\(1\.002\)/);
   assert.match(refinement, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.view-panel\.active \{ animation: none !important; \}/);
