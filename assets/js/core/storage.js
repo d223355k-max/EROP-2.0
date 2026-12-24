@@ -19,6 +19,13 @@ function normalizePortalData(input) {
   const saved = isPlainRecord(input) ? input : {};
   const defaults = clone(DEFAULT_DATA);
   const settingsInput = isPlainRecord(saved.settings) ? saved.settings : {};
+  const profileNamesInput = isPlainRecord(settingsInput.profileNamesByRole) ? settingsInput.profileNamesByRole : {};
+  const allowedProfileRoles = ['student','parent','classTeacher','subjectTeacher','admin','director'];
+  const profileNamesByRole = Object.fromEntries(
+    allowedProfileRoles
+      .filter(role => typeof profileNamesInput[role] === 'string' && profileNamesInput[role].trim())
+      .map(role => [role, profileNamesInput[role].trim().slice(0, 80)])
+  );
   const allowedAccents = ['orange', 'red', 'mono', 'blue', 'purple', 'sky'];
 
   const classes = Array.isArray(saved.classes)
@@ -100,6 +107,7 @@ function normalizePortalData(input) {
     theme: settingsInput.theme === 'dark' ? 'dark' : 'light',
     accent: allowedAccents.includes(settingsInput.accent) ? settingsInput.accent : 'sky',
     profileName: String(settingsInput.profileName || '').slice(0, 80),
+    profileNamesByRole,
     fontScale: settingsInput.fontScale === 'large' ? 'large' : 'normal',
     density: settingsInput.density === 'compact' ? 'compact' : 'comfortable',
     reduceMotion: settingsInput.reduceMotion === true
