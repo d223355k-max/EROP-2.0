@@ -269,6 +269,14 @@
       $('#sidebarRoleBadge').textContent = ROLE_NAMES[state.currentRole] || 'Кабинет';
       markActiveMenu('dashboard');
     }
+    function onMenuClick(event) {
+      const button = event.target.closest('[data-view]');
+      if (!button) return;
+      if (button.dataset.chat) state.currentChatType = button.dataset.chat;
+      switchView(button.dataset.view);
+      markActiveMenu(button.dataset.menuId);
+      void closeSidebar(true);
+    }
     $('#sidebarMenu').addEventListener('click', onMenuClick);
     function markActiveMenu(id) {
       $('.nav-link').forEach(button => {
