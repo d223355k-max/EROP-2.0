@@ -673,3 +673,36 @@ test('2.6.4.2-alpha resets the mobile drawer on role entry and stacks it above t
   assert.match(css, /\.scrim\s*\{[\s\S]*z-index:\s*60/);
 });
 
+
+
+test('2.6.4.2-alpha persists safe profile names separately for all six roles', () => {
+  const prelude = app.slice(0, app.indexOf('    const MENU = {'));
+  const sandbox = {};
+  runInNewContext(
+    utils + '\\n' + prelude + '\\n' + storage + `
+      globalThis.__normalized = normalizePortalData({
+        settings: {
+          profileNamesByRole: {
+            student: 'Профиль ученика',
+            parent: 'Профиль родителя',
+            classTeacher: 'Классный руководитель',
+            subjectTeacher: 'Учитель предмета',
+            admin: 'Администратор',
+            director: 'Директор',
+            unrelated: 'Не сохранять'
+          }
+        }
+      });
+    `,
+    sandbox
+  );
+  const names = sandbox.__normalized.settings.profileNamesByRole;
+  assert.equal(names.student, 'Профиль ученика');
+  assert.equal(names.parent, 'Профиль родителя');
+  assert.equal(names.classTeacher, 'Классный руководитель');
+  assert.equal(names.subjectTeacher, 'Учитель предмета');
+  assert.equal(names.admin, 'Администратор');
+  assert.equal(names.director, 'Директор');
+  assert.equal(Object.hasOwn(names, 'unrelated'), false);
+});
+
