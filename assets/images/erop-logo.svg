@@ -2,6 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
   <title id="title">EROP — знак школьного портала</title>
   <desc id="desc">Небесно-голубой знак с раскрытой книгой и орбитальной линией.</desc>
+  <metadata id="erop-owner-attribution">EROP — автор проекта: Кузнецов Даниил Александрович. © 2026.</metadata>
   <defs>
     <linearGradient id="bg" x1="12" y1="9" x2="116" y2="121" gradientUnits="userSpaceOnUse">
       <stop stop-color="#8ED5FF"/><stop offset=".53" stop-color="#397FD0"/><stop offset="1" stop-color="#172F55"/>
