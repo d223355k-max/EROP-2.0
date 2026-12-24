@@ -101,7 +101,7 @@ test('mobile layout supports safe areas, keyboard resizing and touch-sized contr
 });
 
 test('mobile navigation is keyboard accessible and unlocks after rotation', () => {
-  assert.match(app, /firstAction\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(app, /\$\('#sidebarSearch'\)\.focus\(\{ preventScroll:true \}\)/);
   assert.match(app, /event\.key === 'Tab' && drawerIsOpen/);
   assert.match(app, /event\.key === 'Escape' && drawerIsOpen/);
   assert.match(app, /window\.addEventListener\('resize'/);
@@ -363,7 +363,8 @@ test('sidebar search filters menu items and hides empty groups', () => {
   assert.match(app, /label\.hidden = Boolean\(query\)/);
   assert.match(app, /\$\('#sidebarSearch'\)\.addEventListener\('input', filterSidebarMenu\)/);
   assert.match(app, /\$\('#sidebarSearchClear'\)\.addEventListener\('click'/);
-  assert.match(app, /Разделы не найдены/);
+  assert.match(index, /Разделы не найдены/);
+  assert.match(mobile, /Разделы не найдены/);
 });
 
 test('sidebar glass discs and keyboard shortcuts remain lightweight and accessible', () => {
