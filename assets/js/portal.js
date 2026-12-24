@@ -409,14 +409,27 @@
       renderAttendance(); renderCalendar(); renderClasses(); renderLibrary(); renderNotifications(); renderProfile(); renderTimetableEditor();
     }
     function renderDashboard() {
-      if (!state.currentRole) return;
-      const role = state.currentRole;
+      const hasActiveRole = Boolean(state.currentRole);
+      const role = state.currentRole || 'student';
       const student = getStudent();
       const today = new Date().toLocaleDateString('ru-RU', {weekday:'long'});
-      $('#dashboardGreeting').textContent = `Здравствуйте, ${(state.settings.profileName || ROLE_NAMES[role]).toLocaleLowerCase('ru-RU')}!`;
-      $('#dashboardSubtitle').textContent = role === 'student' ? 'Посмотрите оценки, задания и расписание на ближайшие дни.' : role === 'parent' ? 'Следите за школьными новостями и успехами ребёнка.' : 'Здесь собраны основные инструменты для вашей работы.';
+      $('#dashboardGreeting').textContent = hasActiveRole
+        ? `Здравствуйте, ${(state.settings.profileName || ROLE_NAMES[role]).toLocaleLowerCase('ru-RU')}!`
+        : 'Рады видеть вас!';
+      $('#dashboardSubtitle').textContent = !hasActiveRole
+        ? 'Демонстрационные данные портала собраны на одной странице.'
+        : role === 'student' ? 'Посмотрите оценки, задания и расписание на ближайшие дни.'
+        : role === 'parent' ? 'Следите за школьными новостями и успехами ребёнка.'
+        : 'Здесь собраны основные инструменты для вашей работы.';
       let statCards;
-      if (role === 'student' || role === 'parent') {
+      if (!hasActiveRole) {
+        statCards = [
+          ['Учеников', state.students.length, '🎓', 'В демонстрационном журнале'],
+          ['Заданий', state.homework.filter(item => !item.done).length, '✓', 'Осталось выполнить'],
+          ['Объявлений', state.announcements.length, '▤', 'В школьной ленте'],
+          ['Событий', state.events.filter(item => item.date >= todayISO()).length, '▦', 'В календаре']
+        ];
+      } else if (role === 'student' || role === 'parent') {
         statCards = [
           ['Средний балл', student ? averageText(student.grades) : '—', '✦', 'По всем выставленным отметкам'],
           ['Оценок', student ? student.grades.length : 0, '▦', 'В электронном дневнике'],
@@ -434,7 +447,7 @@
         ];
       }
       $('#dashboardStats').innerHTML = statCards.map(([label,value,icon,hint]) => `<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong class="stat-value">${value}</strong><div class="stat-hint">${hint}</div></div>`).join('');
-      const allowed = MENU[role].filter(item => item[0] !== 'dashboard' && item[0] !== 'settings').slice(0,4);
+      const allowed = (MENU[role] || MENU.student).filter(item => item[0] !== 'dashboard' && item[0] !== 'settings').slice(0,4);
       $('#quickActions').innerHTML = allowed.map(([view,icon,label,chat]) => `<button type="button" class="quick-action" data-go="${view.startsWith('chat-')?'common-chat':view}" ${chat?`data-quick-chat="${chat}"`:''}><span>${icon}</span><span>${label}</span></button>`).join('');
       $('#quickActions').onclick = event => {
         const button = event.target.closest('[data-quick-chat]');
