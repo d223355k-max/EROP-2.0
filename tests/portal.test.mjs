@@ -245,7 +245,7 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.1-alpha');
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.2-alpha');
   assert.match(index, /portal\.css\?v=20261225-2641-alpha2/);
   assert.match(index, /portal\.js\?v=20261225-2641-alpha2/);
   assert.match(mobile, /20261225-2641-alpha2/);
@@ -514,17 +514,17 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.4.1-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4.2-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
     assert.match(page, /aria-label="Версия EROP 2\.6\.4\.1-alpha"/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.4.1-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4.2-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
 });
 
 
-test('2.6.4.1-alpha aligns wide-screen panels to a shared content grid', () => {
+test('2.6.4.2-alpha aligns wide-screen panels to a shared content grid', () => {
   assert.match(css, /@media \(min-width: 1440px\)/);
   assert.match(css, /--wide-content-max:\s*1880px/);
   assert.match(css, /padding-inline:\s*max\([\s\S]*calc\(\(100vw - var\(--wide-content-max\)\) \/ 2 \+ var\(--wide-gutter\)\)/);
@@ -547,13 +547,13 @@ test('owner attribution is embedded in page metadata, the logo and the quiet sid
 });
 
 
-test('2.6.4.1-alpha keeps dashboard columns on one visual baseline', () => {
+test('2.6.4.2-alpha keeps dashboard columns on one visual baseline', () => {
   assert.match(css, /\.dashboard-grid-clean > \.card\s*\{[\s\S]*align-self:\s*stretch;[\s\S]*animation:\s*dashboard-card-fade-in/);
   assert.match(css, /\.dashboard-grid-clean > \.dashboard-highlights-card\s*\{\s*animation-delay:\s*0s/);
   assert.match(css, /@keyframes dashboard-card-fade-in\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}/);
 });
 
-test('2.6.4.1-alpha provides touch-first responsive behavior for Android and iOS', () => {
+test('2.6.4.2-alpha provides touch-first responsive behavior for Android and iOS', () => {
   assert.match(css, /--mobile-target:\s*48px/);
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean\s*\{[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*font-size:\s*16px/);
@@ -588,6 +588,7 @@ test('dashboard fallback fills its cards if the demo shell is restored without a
     state,
     ROLE_NAMES: {student:'Ученик'},
     MENU: {student:[['student-diary','▤','Оценки'],['student-homework','✓','Задания'],['schedule','▦','Расписание'],['announcements','▤','Объявления']]},
+    canAccessView: (role,view) => view === 'calendar',
     $: selector => elements.get(selector),
     getStudent: () => state.students[0],
     averageText: grades => grades.length ? '5.00' : '—',
@@ -604,3 +605,71 @@ test('dashboard fallback fills its cards if the demo shell is restored without a
   assert.match(elements.get('#quickActions').innerHTML, /data-go=/);
   assert.match(elements.get('#dashboardHighlights').innerHTML, /Объявление/);
 });
+
+
+test('2.6.4.2-alpha audits all six role menus for their own destinations', () => {
+  const source = app.match(/const MENU = \{([\s\S]*?)\n    \};/)?.[1] || '';
+  assert.ok(source, 'Role menu map must exist');
+  const menus = runInNewContext('({' + source + '})');
+  const roles = ['student','parent','classTeacher','subjectTeacher','admin','director'];
+  assert.deepEqual(Object.keys(menus).sort(), roles.slice().sort());
+  const destinations = role => Array.from(menus[role], item => item[0]);
+  assert.ok(destinations('student').includes('student-diary'));
+  assert.ok(!destinations('student').includes('teacher-students'));
+  assert.ok(!destinations('student').includes('classes'));
+  assert.ok(destinations('parent').includes('parent-control'));
+  assert.ok(!destinations('parent').includes('student-diary'));
+  assert.ok(!destinations('parent').includes('teacher-students'));
+  assert.ok(destinations('classTeacher').includes('teacher-students'));
+  assert.ok(destinations('subjectTeacher').includes('teacher-analytics'));
+  assert.ok(destinations('admin').includes('classes'));
+  assert.ok(destinations('director').includes('library'));
+});
+
+test('2.6.4.2-alpha isolates dashboard greetings and profile names by role', () => {
+  for (const greeting of [
+    'Здравствуйте, ученик!',
+    'Здравствуйте, родитель!',
+    'Здравствуйте, классный руководитель!',
+    'Здравствуйте, предметный учитель!',
+    'Здравствуйте, администратор!',
+    'Здравствуйте, директор!'
+  ]) assert.ok(app.includes(greeting));
+  assert.match(app, /profileNamesByRole\[role\]/);
+  assert.match(app, /function roleGreeting\(role\)/);
+  assert.match(app, /parent: 'teacher'/);
+  assert.doesNotMatch(app, /state\.settings\.profileName\s*\|\|\s*ROLE_NAMES\[role\]/);
+});
+
+test('2.6.4.2-alpha blocks section and chat access outside the active role menu', () => {
+  assert.match(app, /function canAccessView\(role, view\)/);
+  assert.match(app, /if \(!canAccessView\(state\.currentRole, view\)\)/);
+  assert.match(app, /chatType === state\.currentChatType/);
+  assert.match(app, /chatAccessTypes\(state\.currentRole\)\.includes\(state\.currentChatType\)/);
+});
+
+test('2.6.4.2-alpha gives the Director a read-only student list and role-specific analytics', () => {
+  assert.match(app, /director: \{ pageTitle:'Список учеников'[\s\S]*description:'Режим просмотра:[^']+'/);
+  assert.match(app, /journalActionsHeading'\)\.textContent = editable \? 'Действия' : 'Просмотр'/);
+  assert.match(app, /journalDeleteHint'\)\.classList\.toggle\('hidden', !editable\)/);
+  assert.match(app, /director: \{ 'teacher-students':'Список учеников', 'teacher-analytics':'Отчёты успеваемости' \}/);
+  assert.match(app, /analyticsStudentsTitle/);
+  assert.match(app, /analyticsSubjectsTitle/);
+});
+
+test('2.6.4.2-alpha hides database administration from Student and Parent and guards its handlers', () => {
+  assert.match(index, /id="settingsDataCard"/);
+  assert.match(app, /function canExportPortalBackup\(\) \{ return \['admin','director'\]/);
+  assert.match(app, /function canImportPortalBackup\(\) \{ return state\.currentRole === 'admin'/);
+  assert.match(app, /settingsDataCard'\)\.classList\.toggle\('hidden', !canBackup\)/);
+  assert.match(app, /if \(!canImportPortalBackup\(\)\)/);
+  assert.match(app, /if \(state\.currentRole !== 'admin'\)/);
+  assert.doesNotMatch(app, /canManageSchool/);
+});
+
+test('2.6.4.2-alpha resets the mobile drawer on role entry and stacks it above the top bar', () => {
+  assert.match(app, /closeSidebar\(true\);[\s\S]*?\$\('#sidebar'\)\.scrollTop = 0;[\s\S]*?\$\('#sidebarMenu'\)\.scrollTop = 0;/);
+  assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.sidebar\s*\{[\s\S]*z-index:\s*70/);
+  assert.match(css, /\.scrim\s*\{[\s\S]*z-index:\s*60/);
+});
+
