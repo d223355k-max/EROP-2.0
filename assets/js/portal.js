@@ -6,7 +6,7 @@
     };
     const ROLE_GREETINGS = {
       student: 'Здравствуйте, ученик!',
-      parent: 'Здравствуйте, родитель!',
+      parent: 'Здравствуйте! Рады видеть вас в родительском кабинете.',
       classTeacher: 'Здравствуйте, классный руководитель!',
       subjectTeacher: 'Здравствуйте, предметный учитель!',
       admin: 'Здравствуйте, администратор!',
@@ -309,10 +309,17 @@
     function onMenuClick(event) {
       const button = event.target.closest('[data-view]');
       if (!button) return;
+
+      const previousView = state.currentView;
+      const previousChatType = state.currentChatType;
       if (button.dataset.chat) state.currentChatType = button.dataset.chat;
+
       const destination = switchView(button.dataset.view);
       markActiveMenu(destination === button.dataset.view ? button.dataset.menuId : 'dashboard');
-      void closeSidebar(true);
+
+      // New pages start at the top; re-selecting the current item restores scroll.
+      const destinationChanged = destination !== previousView || state.currentChatType !== previousChatType;
+      closeSidebar(destinationChanged);
     }
     $('#sidebarMenu').addEventListener('click', onMenuClick);
     function markActiveMenu(id) {
@@ -354,30 +361,54 @@
       return view;
     }
     let drawerScrollY = 0;
-    function openSidebar() {
-      const sidebar = $('#sidebar');
-      if (sidebar.classList.contains('open')) return;
 
-      drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      document.body.style.top = `-${drawerScrollY}px`;
-      document.body.classList.add('drawer-open');
-      sidebar.classList.add('open');
-      $('#scrim').classList.add('show');
-      $('#menuBtn').setAttribute('aria-expanded','true');
-      requestAnimationFrame(() => $('#sidebarMenu .nav-link.active')?.focus({ preventScroll:true }));
+    // Either half of the DOM state counts as open so stale flags can be repaired.
+    function isSidebarOpen() {
+      return $('#sidebar').classList.contains('open') || document.body.classList.contains('drawer-open');
     }
 
-    // CSS keeps the drawer's slide animation; app state is released synchronously.
+    function openSidebar() {
+      const sidebar = $('#sidebar');
+      const body = document.body;
+      const wasOpen = sidebar.classList.contains('open');
+
+      // Capture the page position once; repeated opens must not overwrite it.
+      if (!body.classList.contains('drawer-open')) {
+        drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      }
+      body.style.top = '-' + drawerScrollY + 'px';
+      body.classList.add('drawer-open');
+      sidebar.classList.add('open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      $('#scrim').classList.add('show');
+      $('#menuBtn').setAttribute('aria-expanded', 'true');
+      $('#menuBtn').setAttribute('aria-label', 'Закрыть боковую панель');
+
+      // A queued focus frame must not focus the drawer after a fast close.
+      if (!wasOpen) {
+        requestAnimationFrame(() => {
+          if (!sidebar.classList.contains('open') || !body.classList.contains('drawer-open')) return;
+          $('#sidebarMenu .nav-link.active')?.focus({ preventScroll:true });
+        });
+      }
+    }
+
+    // Release the page lock synchronously; CSS is responsible only for the slide.
     function closeSidebar(resetToTop=false) {
       const sidebar = $('#sidebar');
-      const wasOpen = sidebar.classList.contains('open');
-      sidebar.classList.remove('open');
-      $('#scrim').classList.remove('show');
-      $('#menuBtn').setAttribute('aria-expanded','false');
+      const body = document.body;
+      const wasOpen = sidebar.classList.contains('open') || body.classList.contains('drawer-open');
+      const wasLocked = body.classList.contains('drawer-open');
 
-      if (document.body.classList.contains('drawer-open')) {
-        document.body.classList.remove('drawer-open');
-        document.body.style.top = '';
+      sidebar.classList.remove('open');
+      sidebar.setAttribute('aria-hidden', 'true');
+      $('#scrim').classList.remove('show');
+      $('#menuBtn').setAttribute('aria-expanded', 'false');
+      $('#menuBtn').setAttribute('aria-label', 'Открыть боковую панель');
+      body.classList.remove('drawer-open');
+      body.style.top = '';
+
+      if (wasLocked || resetToTop) {
         window.scrollTo({
           top: resetToTop ? 0 : drawerScrollY,
           left: 0,
@@ -389,7 +420,7 @@
     }
 
     $('#menuBtn').addEventListener('click', () => {
-      if ($('#sidebar').classList.contains('open')) closeSidebar();
+      if (isSidebarOpen()) closeSidebar();
       else openSidebar();
     });
     $('#scrim').addEventListener('click', () => closeSidebar());
@@ -822,7 +853,7 @@
     });
 
     document.addEventListener('keydown', event => {
-      const drawerIsOpen = document.body.classList.contains('drawer-open');
+      const drawerIsOpen = isSidebarOpen();
       if (event.key === 'Escape' && drawerIsOpen) {
         event.preventDefault();
         closeSidebar();
@@ -855,8 +886,15 @@
     // При изменении размера окна сохраняем фиксацию прокрутки, пока панель открыта.
     // Теперь боковая панель работает одинаково на компьютерах и мобильных устройствах.
     window.addEventListener('resize', () => {
-      if (document.body.classList.contains('drawer-open')) {
-        document.body.style.top = `-${drawerScrollY}px`;
+      if (isSidebarOpen()) openSidebar();
+      else {
+        document.body.classList.remove('drawer-open');
+        document.body.style.top = '';
+        $('#sidebar').classList.remove('open');
+        $('#sidebar').setAttribute('aria-hidden', 'true');
+        $('#scrim').classList.remove('show');
+        $('#menuBtn').setAttribute('aria-expanded', 'false');
+        $('#menuBtn').setAttribute('aria-label', 'Открыть боковую панель');
       }
     }, { passive: true });
 
