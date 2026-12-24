@@ -118,7 +118,7 @@
         select.innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       });
     }
-    const ACCENT_THEME_NAMES = { orange:'Оранжевая', red:'Красная', mono:'Монохромная', blue:'Синяя', purple:'Фиолетовая' };
+    const ACCENT_THEME_NAMES = { orange:'Оранжевая', red:'Красная', mono:'Монохромная', blue:'Синяя', purple:'Фиолетовая', sky:'Небесная' };
     function applyTheme() {
       const mode = state.settings.theme === 'dark' ? 'dark' : 'light';
       const accent = Object.prototype.hasOwnProperty.call(ACCENT_THEME_NAMES, state.settings.accent) ? state.settings.accent : 'orange';
