@@ -105,3 +105,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
   assert.match(app, /window\.addEventListener\('resize'/);
   assert.match(app, /closeSidebar\(\);/);
 });
+
+test('mobile release uses a fresh asset cache version', () => {
+  assert.match(index, /portal\.css\?v=20261224-mobile1/);
+  assert.match(index, /portal\.js\?v=20261224-mobile1/);
+});
