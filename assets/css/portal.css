@@ -4193,6 +4193,7 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
   }
+  input,select,textarea { font-size: 16px; }
   .field input,.field select,.field textarea,.toolbar .field input,.toolbar .field select,
   .chat-compose input,.preference-card select {
     width: 100%;
@@ -4216,7 +4217,7 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
   }
   .topbar-actions { gap: 6px; }
   .topbar-actions .icon-btn,.mobile-menu-btn {
-    width: 46px; height: 46px; min-width: 46px; min-height: 46px; flex-basis: 46px;
+    width: 48px; height: 48px; min-width: 48px; min-height: 48px; flex-basis: 48px;
   }
   .content { padding-top: 15px; padding-bottom: calc(38px + var(--safe-bottom)); }
   .hero-card {
