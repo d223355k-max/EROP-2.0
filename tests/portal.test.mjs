@@ -360,7 +360,7 @@ test('orange lead author cards reuse the animated white, sky and black contours'
 test('the sidebar keeps its menu scrollable and its role-switch button reachable', () => {
   for (const page of [index, mobile]) {
     assert.match(page, /assets\/images\/erop-logo\.svg/);
-    assert.match(page, /id="logoutBtn" class="outline-btn sidebar-logout">⇄ Сменить роль/);
+    assert.match(page, /id="logoutBtn" type="button" class="outline-btn sidebar-logout"[^>]*>⇄ Сменить роль/);
   }
   assert.match(css, /\.sidebar > nav\[aria-label="Разделы портала"\]\s*\{[\s\S]*min-height: 0/);
   assert.match(css, /\.sidebar-menu\s*\{[\s\S]*min-height: 0[\s\S]*overflow-y: auto/);
