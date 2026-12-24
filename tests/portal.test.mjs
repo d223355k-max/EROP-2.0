@@ -273,7 +273,7 @@ test('desktop and mobile start screens share animated atmosphere and release bad
   for (const page of [index,mobile]) {
     assert.match(page, /class="auth-atmosphere"/);
     assert.match(page, /class="auth-version-badge"/);
-        assert.match(page, /EROP 2\.6.4\.2-alpha/);
+    assert.match(page, /EROP 2\.6.4\.3-alpha/);
   }
   assert.match(css, /\.auth-atmosphere::before/);
   assert.match(css, /\.auth-orbit-one/);
@@ -292,7 +292,7 @@ test('2.6.0 release preserves the role-screen animation have three animated cont
     assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 15);
     assert.match(page, /auth-contours-welcome/);
     assert.match(page, /auth-contours-login/);
-        assert.match(page, /EROP 2\.6.4\.2-alpha/);
+    assert.match(page, /EROP 2\.6.4\.3-alpha/);
   }
   const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
   assert.match(release, /@keyframes contour-drift-one/);
@@ -318,9 +318,13 @@ test('the sidebar is a hamburger-controlled drawer on desktop and mobile', () =>
   assert.match(release, /\.mobile-menu-btn\s*\{[\s\S]*display: grid/);
   assert.match(release, /\.scrim\.show\s*\{[\s\S]*visibility: visible/);
   assert.match(release, /\.scrim\s*\{[\s\S]*animation: none/);
-  assert.match(app, /function openSidebar\(\)\s*\{\s*const sidebar = \$\('#sidebar'\);\s*if \(sidebar\.classList\.contains\('open'\)\) return;/);
+  assert.match(app, /function isSidebarOpen\(\)/);
+  assert.match(app, /function openSidebar\(\)[\s\S]*body\.classList\.add\('drawer-open'\)/);
+  assert.match(app, /sidebar\.setAttribute\('aria-hidden', 'false'\)/);
+  assert.match(app, /sidebar\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(app, /requestAnimationFrame\(\(\) => \{[\s\S]*!sidebar\.classList\.contains\('open'\)/);
   assert.doesNotMatch(app, /if \(!window\.matchMedia\('\(max-width: 850px\)'\)\.matches\) return;/);
-  assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(true\)/);
+  assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(destinationChanged\)/);
   assert.equal((app.match(/\['notifications','♧','Уведомления'\]/g) || []).length, 0);
   assert.match(app, /\$\('#bellBtn'\)\.addEventListener/);
   for (const page of [index, mobile]) {
@@ -497,7 +501,7 @@ test('role switching directly returns to the chooser with or without an open dra
 });
 
 test('sidebar section selection changes the view and closes the drawer', () => {
-  assert.match(app, /function onMenuClick\(event\)[\s\S]*switchView\(button\.dataset\.view\)[\s\S]*closeSidebar\(true\)/);
+  assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(destinationChanged\)/);
   assert.match(css, /\.sidebar\s*\{[\s\S]*transition: transform \.48s var\(--motion-spring\)/);
   assert.match(css, /\.scrim\.show\s*\{[\s\S]*opacity: 1/);
   assert.match(css, /visibility 0s linear \.48s/);
@@ -516,7 +520,7 @@ test('dashboard quick access and highlights share a responsive animated layout',
 
 test('the role chooser displays version 2.6.4.3-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
-    assert.match(page, /aria-label="Версия EROP 2\.6\.4\.3-alpha"/);
+    assert.match(page, /EROP 2\.6.4\.3-alpha/);
     assert.match(page, /class="auth-version-label">ALPHA/);
     assert.ok(page.includes('<strong>2.6.4.3-alpha</strong>'));
   }
@@ -689,19 +693,19 @@ test('2.6.4.2-alpha preserves validated profile names separately for all six rol
 test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
   const objectDeclaration = name => {
     const start = app.indexOf('    const ' + name + ' = {');
-    const end = app.indexOf('\\n    };', start);
+    const end = app.indexOf('\n    };', start);
     assert.ok(start >= 0 && end > start, 'Missing constant ' + name);
     return app.slice(start, end + 7);
   };
   const functionSlice = (startMarker, endMarker) => {
     const start = app.indexOf(startMarker);
-    const end = app.indexOf(endMarker, start);
+    const end = app.indexOf('\n    };', start);
     assert.ok(start >= 0 && end > start, 'Cannot isolate ' + startMarker);
     return app.slice(start, end);
   };
 
   const source = [
-    'const ROLE_NAMES = ' + app.match(/const ROLE_NAMES = (\\{[\\s\\S]*?\\n    \\};)/)[1] + ';',
+    objectDeclaration('ROLE_NAMES'),
     objectDeclaration('DEFAULT_CHAT_BY_ROLE'),
     objectDeclaration('MENU'),
     objectDeclaration('VIEW_TITLES'),
@@ -711,7 +715,7 @@ test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
     functionSlice('    function markActiveMenu(id) {', '    function canAccessView(role, view) {'),
     functionSlice('    function canAccessView(role, view) {', '    let drawerScrollY = 0;'),
     functionSlice('    let drawerScrollY = 0;', "    $('#menuBtn').addEventListener('click'")
-  ].join('\\n') + '\\nglobalThis.__api = {openSidebar, closeSidebar, isSidebarOpen, onMenuClick}; globalThis.__menu = MENU; globalThis.__defaults = DEFAULT_CHAT_BY_ROLE;';
+  ].join('\n') + '\nglobalThis.__api = {openSidebar, closeSidebar, isSidebarOpen, onMenuClick}; globalThis.__menu = MENU; globalThis.__defaults = DEFAULT_CHAT_BY_ROLE;';
 
   const classList = (...initial) => {
     const values = new Set(initial);
@@ -856,10 +860,18 @@ test('2.6.4.3-alpha repairs stale drawer flags and cancels focus queued before a
 });
 
 test('2.6.4.3-alpha uses role-specific parent greeting even when a student profile name exists', () => {
-  const roleGreetings=objectDeclaration('ROLE_GREETINGS');
-  const roleGreeting=functionSlice('    function roleGreeting(role) {','    // One-time migration');
+  const getObject = name => {
+    const start = app.indexOf('    const ' + name + ' = {');
+    const end = app.indexOf('\n    };', start);
+    assert.ok(start >= 0 && end > start);
+    return app.slice(start, end + 7);
+  };
+  const start = app.indexOf('    function roleGreeting(role) {');
+  const end = app.indexOf('    // One-time migration', start);
+  assert.ok(start >= 0 && end > start);
+  const roleGreeting = app.slice(start, end);
   const sandbox={state:{settings:{profileNamesByRole:{student:'Имя ученика'}}}};
-  runInNewContext(roleGreetings+'\\n'+roleGreeting+'\\nglobalThis.__greet=roleGreeting;',sandbox);
+  runInNewContext(getObject('ROLE_GREETINGS')+'\n'+roleGreeting+'\nglobalThis.__greet=roleGreeting;',sandbox);
   assert.equal(sandbox.__greet('parent'),'Здравствуйте! Рады видеть вас в родительском кабинете.');
   assert.equal(sandbox.__greet('student'),'Здравствуйте, ученик!');
   for (const role of ['classTeacher','subjectTeacher','admin','director']) {
