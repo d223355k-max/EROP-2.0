@@ -275,6 +275,7 @@ test('the sidebar is a hamburger-controlled drawer on desktop and mobile', () =>
   assert.match(release, /\.sidebar\.open\s*\{[\s\S]*translate3d\(0, 0, 0\)/);
   assert.match(release, /\.mobile-menu-btn\s*\{[\s\S]*display: grid/);
   assert.match(release, /\.scrim\.show\s*\{[\s\S]*visibility: visible/);
+  assert.match(release, /\.scrim\s*\{[\s\S]*animation: none/);
   assert.match(app, /function openSidebar\(\)\s*\{\s*if \(\$\('#sidebar'\)\.classList\.contains\('open'\)\) return;/);
   assert.doesNotMatch(app, /if \(!window\.matchMedia\('\(max-width: 850px\)'\)\.matches\) return;/);
   assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(true\)/);
