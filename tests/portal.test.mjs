@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { runInNewContext } from 'node:vm';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const read = path => readFileSync(resolve(root, path), 'utf8');
@@ -107,6 +108,56 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-mobile1/);
-  assert.match(index, /portal\.js\?v=20261224-mobile1/);
+  assert.match(index, /portal\.css\?v=20261224-device2/);
+  assert.match(index, /portal\.js\?v=20261224-device2/);
+});
+
+
+test('a clean browser starts with the default timetable', () => {
+  const appPrelude = app.slice(0, app.indexOf('    const MENU = {'));
+  assert.ok(appPrelude.includes('const DEFAULT_DATA'));
+  assert.ok(appPrelude.includes('const TIMETABLE'));
+
+  const runStorage = storedValue => {
+    const values = new Map();
+    if (storedValue !== null) values.set('schoolPortalExpressive.v3', storedValue);
+    const sandbox = {
+      localStorage: {
+        getItem(key) { return values.has(key) ? values.get(key) : null; },
+        setItem(key, value) { values.set(key, String(value)); },
+        removeItem(key) { values.delete(key); }
+      }
+    };
+    runInNewContext(
+      \`\${utils}\n\${appPrelude}\n\${storage}\nglobalThis.__loaded = loadData();\`,
+      sandbox
+    );
+    return sandbox.__loaded;
+  };
+
+  const fresh = runStorage(null);
+  assert.equal(Array.isArray(fresh.timetable), true);
+  assert.equal(fresh.timetable.length, 5);
+  assert.equal(fresh.timetable[0].day, 'Понедельник');
+  assert.equal(fresh.timetable[0].lessons[0].s, 'Математика');
+
+  const partiallySaved = runStorage(JSON.stringify({ timetable: null }));
+  assert.equal(Array.isArray(partiallySaved.timetable), true);
+  assert.equal(partiallySaved.timetable.length, 5);
+});
+
+test('navigation exposes the current section to assistive technology', () => {
+  assert.match(index, /nav aria-label="Разделы портала"/);
+  assert.match(app, /setAttribute\('aria-current', 'page'\)/);
+  assert.match(app, /removeAttribute\('aria-current'\)/);
+  assert.match(app, /Уведомления\. Непрочитанных:/);
+  assert.match(app, /Включить светлую тему/);
+});
+
+test('responsive rules include small phones, tablets, landscape and high-contrast mode', () => {
+  assert.match(css, /@media \(min-width: 621px\) and \(max-width: 850px\)/);
+  assert.match(css, /@media \(max-width: 380px\)/);
+  assert.match(css, /@media \(max-width: 850px\) and \(orientation: landscape\)/);
+  assert.match(css, /@media \(forced-colors: active\)/);
+  assert.match(css, /--control-target:\s*44px/);
 });
