@@ -404,7 +404,7 @@ test('sidebar section selection changes the view and closes the drawer', () => {
   assert.match(app, /function onMenuClick\(event\)[\s\S]*switchView\(button\.dataset\.view\)[\s\S]*closeSidebar\(true\)/);
   assert.match(css, /\.sidebar\s*\{[\s\S]*transition: transform \.48s var\(--motion-spring\)/);
   assert.match(css, /\.scrim\.show\s*\{[\s\S]*opacity: 1/);
-  assert.match(css, /visibility: 0s linear \.48s/);
+  assert.match(css, /visibility 0s linear \.48s/);
 });
 
 test('dashboard quick access and highlights share a responsive animated layout', () => {
