@@ -334,6 +334,7 @@
       }
     }
     let drawerScrollY = 0;
+    let sidebarClosePromise = null;
     function cssTimeToMs(value) {
       const amount = Number.parseFloat(value);
       if (!Number.isFinite(amount)) return 0;
@@ -350,7 +351,7 @@
       }));
     }
     function openSidebar() {
-      if ($('#sidebar').classList.contains('open')) return;
+      if (sidebarClosePromise || $('#sidebar').classList.contains('open')) return;
       drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       document.body.style.top = `-${drawerScrollY}px`;
       document.body.classList.add('drawer-open');
@@ -360,13 +361,16 @@
       requestAnimationFrame(() => $('#sidebarSearch').focus({ preventScroll:true }));
     }
     function closeSidebar(resetToTop=false) {
+      if (sidebarClosePromise) return sidebarClosePromise;
       const sidebar = $('#sidebar');
       const wasOpen = sidebar.classList.contains('open');
-      const duration = wasOpen ? sidebarTransitionDurationMs(sidebar) : 0;
+      if (!wasOpen) return Promise.resolve(false);
+
+      const duration = sidebarTransitionDurationMs(sidebar);
       let settled = false;
       let fallbackTimer = 0;
       let resolveClose;
-      const closedPromise = new Promise(resolve => { resolveClose = resolve; });
+      sidebarClosePromise = new Promise(resolve => { resolveClose = resolve; });
 
       const finish = () => {
         if (settled) return;
@@ -374,33 +378,29 @@
         window.clearTimeout(fallbackTimer);
         sidebar.removeEventListener('transitionend', onTransitionFinished);
         sidebar.removeEventListener('transitioncancel', onTransitionFinished);
-        resolveClose(wasOpen);
+        if (document.body.classList.contains('drawer-open')) {
+          document.body.classList.remove('drawer-open');
+          document.body.style.top = '';
+          window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
+          $('#menuBtn').focus({ preventScroll:true });
+        }
+        sidebarClosePromise = null;
+        resolveClose(true);
       };
       const onTransitionFinished = event => {
         if (event && (event.target !== sidebar || event.propertyName !== 'transform')) return;
         finish();
       };
 
-      if (wasOpen) {
-        sidebar.addEventListener('transitionend', onTransitionFinished);
-        sidebar.addEventListener('transitioncancel', onTransitionFinished);
-      }
+      sidebar.addEventListener('transitionend', onTransitionFinished);
+      sidebar.addEventListener('transitioncancel', onTransitionFinished);
       sidebar.classList.remove('open');
       $('#scrim').classList.remove('show');
       $('#menuBtn').setAttribute('aria-expanded','false');
 
-      if (document.body.classList.contains('drawer-open')) {
-        document.body.classList.remove('drawer-open');
-        document.body.style.top = '';
-        if (wasOpen) {
-          window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
-          $('#menuBtn').focus({ preventScroll:true });
-        }
-      }
-
-      if (!wasOpen || duration <= 1) requestAnimationFrame(finish);
+      if (duration <= 1) requestAnimationFrame(finish);
       else fallbackTimer = window.setTimeout(finish, duration + 120);
-      return closedPromise;
+      return sidebarClosePromise;
     }
     $('#menuBtn').addEventListener('click', () => {
       if ($('#sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
