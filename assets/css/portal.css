@@ -3576,3 +3576,186 @@ body.drawer-open { overflow: hidden; overscroll-behavior: none; }
   .sidebar-search, .sidebar-search-clear, .sidebar .nav-link,
   .sidebar .nav-icon, .sidebar .sidebar-logout { transition-duration: .01ms !important; }
 }
+
+
+/* EROP 2.6.2-alpha — porcelain-blue release details and dashboard rhythm */
+.auth-version-badge {
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 15px 8px 12px;
+  border: 1px solid rgb(35 91 155 / 34%);
+  border-radius: 15px 15px 15px 5px;
+  background:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 96%) 0 2px, transparent 3px),
+    radial-gradient(circle at 88% 78%, rgb(255 255 255 / 88%) 0 2px, transparent 3px),
+    linear-gradient(135deg, rgb(255 255 255 / 94%), rgb(226 240 255 / 88%));
+  color: #173e69;
+  box-shadow: 0 9px 30px rgb(31 83 143 / 13%), inset 0 0 0 3px rgb(255 255 255 / 52%);
+  letter-spacing: .045em;
+}
+.auth-version-badge::before,
+.auth-version-badge::after {
+  content: ""; position: absolute; pointer-events: none;
+  border: 1px solid rgb(38 94 158 / 28%);
+  border-radius: 11px 11px 11px 3px;
+}
+.auth-version-badge::before { inset: 3px; }
+.auth-version-badge::after {
+  width: 20px; height: 20px; right: 5px; top: -8px;
+  border-color: rgb(38 94 158 / 42%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(39 94 157 / 16%) 0 2px, transparent 3px);
+}
+.auth-version-name, .auth-version-label, .auth-version-divider, .auth-version-badge strong,
+.auth-version-pulse, .auth-version-ornament { position: relative; z-index: 1; }
+.auth-version-name { color: #174d85; font-size: 10px; }
+.auth-version-label { color: #356da7; font-size: 7px; letter-spacing: .12em; }
+.auth-version-divider { background: rgb(35 91 155 / 35%); }
+.auth-version-badge strong { color: #164d8b; font-size: 10px; letter-spacing: -.015em; }
+.auth-version-pulse { background: #2469ad; box-shadow: 0 0 0 4px rgb(36 105 173 / 13%); }
+.auth-version-ornament {
+  margin-left: -3px; color: #2766a5; font-family: Georgia, serif; font-size: 20px; line-height: 1;
+}
+html[data-theme="dark"] .auth-version-badge {
+  color: #dcecff;
+  border-color: rgb(112 169 230 / 42%);
+  background: linear-gradient(135deg, rgb(15 35 58 / 96%), rgb(7 20 37 / 94%));
+  box-shadow: 0 9px 30px rgb(0 0 0 / 35%), inset 0 0 0 3px rgb(118 173 232 / 9%);
+}
+html[data-theme="dark"] .auth-version-name,
+html[data-theme="dark"] .auth-version-label,
+html[data-theme="dark"] .auth-version-badge strong,
+html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
+
+.dashboard-grid-clean {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+.dashboard-grid-clean > .card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100%;
+  padding: clamp(17px, 1.8vw, 24px);
+  border-radius: 25px;
+  animation: dashboard-card-arrive .62s var(--motion-spring) both;
+}
+.dashboard-grid-clean > .dashboard-highlights-card { animation-delay: .09s; }
+.dashboard-grid-clean .card-head {
+  min-height: 58px;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+.dashboard-grid-clean .card-head h3 { font-size: clamp(15px, 1.25vw, 18px); }
+.dashboard-grid-clean .card-head p {
+  max-width: 46ch;
+  line-height: 1.55;
+}
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+.quick-action {
+  min-width: 0;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--outline);
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: transform .42s var(--motion-spring), border-color .3s ease,
+    background .3s ease, box-shadow .4s var(--motion-smooth);
+}
+.quick-action > span:first-child {
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: grid; place-items: center;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 17px;
+}
+.quick-action > span:last-child {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+.quick-action:hover {
+  transform: translateY(-3px) scale(1.015);
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--outline));
+  background: var(--surface);
+  box-shadow: var(--shadow-hover);
+}
+.dashboard-highlights {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+.dashboard-highlight {
+  min-height: 76px;
+  padding: 13px 14px;
+  border-radius: 19px;
+}
+.dashboard-highlight-kind { min-width: 84px; }
+.dashboard-highlights-empty {
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border: 1px dashed var(--outline);
+  border-radius: 20px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+  text-align: center;
+  line-height: 1.65;
+}
+@keyframes dashboard-card-arrive {
+  from { opacity: 0; transform: translateY(13px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Drawer closes independently from app visibility; role switching waits for its slide-out. */
+.sidebar {
+  transition: transform .48s var(--motion-spring), box-shadow .4s ease;
+  will-change: transform;
+}
+.scrim {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .42s ease, visibility .42s ease;
+}
+.scrim.show {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (max-width: 850px) {
+  .dashboard-grid-clean { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .dashboard-grid-clean > .card { min-height: 0; }
+  .dashboard-grid-clean .card-head { min-height: 0; }
+}
+@media (max-width: 480px) {
+  .quick-action { min-height: 68px; padding: 10px; gap: 8px; }
+  .quick-action > span:first-child { width: 31px; height: 31px; flex-basis: 31px; }
+  .dashboard-highlight { grid-template-columns: 72px minmax(0,1fr) 16px; gap: 8px; padding: 10px; }
+  .dashboard-highlight-kind { min-width: 0; padding: 6px 5px; font-size: 8px; }
+  .auth-version-badge { right: 12px; bottom: 10px; gap: 6px; padding: 7px 10px; }
+  .auth-version-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-grid-clean > .card { animation: none !important; }
+  .sidebar { transition-duration: .01ms !important; }
+  .scrim { transition-duration: .01ms !important; }
+}
