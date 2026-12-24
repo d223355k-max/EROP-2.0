@@ -4,6 +4,18 @@
       classTeacher: 'Классный учитель', subjectTeacher: 'Предметный учитель',
       student: 'Ученик', parent: 'Родитель', admin: 'Администратор', director: 'Директор'
     };
+    const ROLE_GREETINGS = {
+      student: 'Здравствуйте, ученик!',
+      parent: 'Здравствуйте, родитель!',
+      classTeacher: 'Здравствуйте, классный руководитель!',
+      subjectTeacher: 'Здравствуйте, предметный учитель!',
+      admin: 'Здравствуйте, администратор!',
+      director: 'Здравствуйте, директор!'
+    };
+    const DEFAULT_CHAT_BY_ROLE = {
+      student: 'class', parent: 'teacher', classTeacher: 'teacher',
+      subjectTeacher: 'class', admin: 'staff', director: 'staff'
+    };
     const ROLE_ICONS = { classTeacher: '📚', subjectTeacher: '🧪', student: '🎓', parent: '👨‍👩‍👧', admin: '🛠️', director: '🏫' };
     const SUBJECTS = ['Математика', 'Русский язык', 'Литература', 'Физика', 'Химия', 'История', 'Английский язык', 'Информатика', 'Физкультура'];
     const TIMETABLE = [
@@ -32,7 +44,7 @@
         parent: [{role:'parent',text:'Родительское собрание состоится в пятницу в 18:00.',time:'10:05'}],
         staff: [{role:'admin',text:'Планёрка в понедельник в 9:00, кабинет директора.',time:'08:00'},{role:'director',text:'Жду отчёты по успеваемости к среде.',time:'08:05'}]
       },
-      settings: { theme: 'light', accent: 'sky', profileName:'', fontScale:'normal', density:'comfortable', reduceMotion:false },
+      settings: { theme: 'light', accent: 'sky', profileName:'', profileNamesByRole:{}, fontScale:'normal', density:'comfortable', reduceMotion:false },
       classes: ['9А','9Б','10А'],
       attendance: [],
       events: [
@@ -92,10 +104,26 @@
       'student-homework':'Домашние задания', 'student-diary':'Электронный дневник',
       'parent-control':'Оценки ребёнка', authors:'Авторы проекта', 'common-chat':'Школьный чат', attendance:'Посещаемость', calendar:'Календарь событий', classes:'Управление классами', library:'Учебная библиотека', notifications:'Центр уведомлений', profile:'Мой профиль', settings:'Настройки'
     };
+    const ROLE_VIEW_TITLES = {
+      classTeacher: { 'teacher-students':'Журнал и ученики', 'teacher-analytics':'Аналитика' },
+      subjectTeacher: { 'teacher-students':'Журнал по предмету', 'teacher-analytics':'Аналитика по предмету' },
+      admin: { 'teacher-students':'Ученики и оценки', 'teacher-analytics':'Аналитика и отчёты' },
+      director: { 'teacher-students':'Список учеников', 'teacher-analytics':'Отчёты успеваемости' }
+    };
     const CHAT_TITLES = { teacher:'Чат с учителем', class:'Общий чат класса', parent:'Чат родителей', staff:'Чат персонала' };
 
     const data = loadData();
     const state = { ...data, currentRole:null, currentSubject:'Математика', currentView:'dashboard', currentChatType:'class', selectedStudentId:1 };
+    state.settings.profileNamesByRole = state.settings.profileNamesByRole && typeof state.settings.profileNamesByRole === 'object' && !Array.isArray(state.settings.profileNamesByRole)
+      ? state.settings.profileNamesByRole
+      : {};
+    function roleDisplayName(role=state.currentRole) {
+      return state.settings.profileNamesByRole[role] || ROLE_NAMES[role] || 'Пользователь портала';
+    }
+    function roleGreeting(role) {
+      const customName = state.settings.profileNamesByRole[role];
+      return customName ? `Здравствуйте, ${customName}!` : (ROLE_GREETINGS[role] || 'Здравствуйте!');
+    }
 
     // One-time migration from the former default Orange palette to the new Sky default.
     const ACCENT_DEFAULT_MIGRATION_KEY = 'eropAccentDefaultMigration.v1';
@@ -211,14 +239,21 @@
 
     // Демонстрационный вход: выбор роли сразу открывает соответствующий кабинет.
     function enterSystem(role) {
+      if (!Object.prototype.hasOwnProperty.call(MENU, role)) return;
+      // Clear any stale mobile drawer lock and scroll position before role entry.
+      closeSidebar(true);
+      $('#sidebar').scrollTop = 0;
+      $('#sidebarMenu').scrollTop = 0;
       state.currentRole = role;
       state.currentSubject = 'Математика';
+      state.currentChatType = DEFAULT_CHAT_BY_ROLE[role] || 'class';
+      state.selectedStudentId = state.students[0]?.id ?? null;
       $('#authScreen').classList.add('hidden');
       $('#app').classList.remove('hidden');
       document.activeElement?.blur();
       window.scrollTo({top:0, left:0, behavior:'instant'});
       requestAnimationFrame(() => window.scrollTo({top:0, left:0, behavior:'instant'}));
-      $('#sidebarUser').textContent = state.settings.profileName || ROLE_NAMES[role];
+      $('#sidebarUser').textContent = roleDisplayName(role);
       $('#sidebarSubject').textContent = role === 'subjectTeacher' ? `Предмет: ${state.currentSubject}` : '';
       $('#dateLabel').textContent = new Date().toLocaleDateString('ru-RU', {weekday:'long',day:'numeric',month:'long'});
       buildSidebar();
@@ -266,6 +301,8 @@
         return `<li class="sidebar-group-label" data-sidebar-group-label="${group.id}" aria-hidden="true">${group.label}</li>${links}`;
       }).join('');
       $('#sidebarMenu').innerHTML = markup;
+      $('#sidebar').scrollTop = 0;
+      $('#sidebarMenu').scrollTop = 0;
       $('#sidebarRoleBadge').textContent = ROLE_NAMES[state.currentRole] || 'Кабинет';
       markActiveMenu('dashboard');
     }
@@ -273,8 +310,8 @@
       const button = event.target.closest('[data-view]');
       if (!button) return;
       if (button.dataset.chat) state.currentChatType = button.dataset.chat;
-      switchView(button.dataset.view);
-      markActiveMenu(button.dataset.menuId);
+      const destination = switchView(button.dataset.view);
+      markActiveMenu(destination === button.dataset.view ? button.dataset.menuId : 'dashboard');
       void closeSidebar(true);
     }
     $('#sidebarMenu').addEventListener('click', onMenuClick);
@@ -286,17 +323,35 @@
         else button.removeAttribute('aria-current');
       });
     }
+    function canAccessView(role, view) {
+      if (!role) return view === 'dashboard';
+      if (view === 'notifications') return true;
+      return (MENU[role] || []).some(([menuView, icon, label, chatType]) => {
+        if (menuView.startsWith('chat-')) return view === 'common-chat' && chatType === state.currentChatType;
+        return menuView === view;
+      });
+    }
     function switchView(view, updateMenu=true) {
+      const requestedView = view;
+      if (!canAccessView(state.currentRole, view)) {
+        view = 'dashboard';
+        state.currentChatType = DEFAULT_CHAT_BY_ROLE[state.currentRole] || 'class';
+        if (requestedView !== 'dashboard') showToast('Этот раздел недоступен для выбранной роли', 'error');
+      }
       const previousView = state.currentView;
       state.currentView = view;
-      $$('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === `view-${view}`));
+      $('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === `view-${view}`));
       if (previousView !== view && !document.body.classList.contains('drawer-open')) window.scrollTo({top:0, left:0, behavior:'smooth'});
-      $('#viewTitle').textContent = view === 'common-chat' ? (CHAT_TITLES[state.currentChatType] || 'Школьный чат') : (VIEW_TITLES[view] || 'Школьный портал');
+      const roleTitle = (ROLE_VIEW_TITLES[state.currentRole] || {})[view];
+      $('#viewTitle').textContent = view === 'common-chat'
+        ? (CHAT_TITLES[state.currentChatType] || 'Школьный чат')
+        : (roleTitle || VIEW_TITLES[view] || 'Школьный портал');
       renderCurrentView();
       if (updateMenu) {
-        const link = $$('.nav-link').find(button => button.dataset.view === view && (!button.dataset.chat || button.dataset.chat === state.currentChatType));
+        const link = $('.nav-link').find(button => button.dataset.view === view && (!button.dataset.chat || button.dataset.chat === state.currentChatType));
         if (link) markActiveMenu(link.dataset.menuId);
       }
+      return view;
     }
     let drawerScrollY = 0;
     function openSidebar() {
@@ -406,16 +461,14 @@
     function renderCurrentView() {
       renderDashboard(); renderJournal(); renderAnalytics(); renderSchedule(); renderGradeLog();
       renderAnnouncements(); renderHomework(); renderDiary(); renderParentControl(); renderChat(); renderBell();
-      renderAttendance(); renderCalendar(); renderClasses(); renderLibrary(); renderNotifications(); renderProfile(); renderTimetableEditor();
+      renderAttendance(); renderCalendar(); renderClasses(); renderLibrary(); renderNotifications(); renderProfile(); renderSettings(); renderTimetableEditor();
     }
     function renderDashboard() {
       const hasActiveRole = Boolean(state.currentRole);
       const role = state.currentRole || 'student';
       const student = getStudent();
       const today = new Date().toLocaleDateString('ru-RU', {weekday:'long'});
-      $('#dashboardGreeting').textContent = hasActiveRole
-        ? `Здравствуйте, ${(state.settings.profileName || ROLE_NAMES[role]).toLocaleLowerCase('ru-RU')}!`
-        : 'Рады видеть вас!';
+      $('#dashboardGreeting').textContent = hasActiveRole ? roleGreeting(role) : 'Рады видеть вас!';
       $('#dashboardSubtitle').textContent = !hasActiveRole
         ? 'Демонстрационные данные портала собраны на одной странице.'
         : role === 'student' ? 'Посмотрите оценки, задания и расписание на ближайшие дни.'
@@ -462,11 +515,11 @@
           kind:'Задание', title:item.subject, detail:item.text,
           meta:homeworkDeadlineLabel(item.due), view:'student-homework', search:item.subject+' '+item.text
         }));
-      const eventHighlights = state.events.filter(item => item.date >= todayISO())
+      const eventHighlights = canAccessView(role, 'calendar') ? state.events.filter(item => item.date >= todayISO())
         .slice().sort((a,b) => a.date.localeCompare(b.date)).slice(0,2).map(item => ({
           kind:'Событие', title:item.title, detail:item.description || item.category,
           meta:formatDate(item.date), view:'calendar', search:item.title+' '+item.category+' '+(item.description || '')
-        }));
+        })) : [];
       // До четырёх карточек: раундовая выборка сохраняет баланс объявлений, заданий и событий.
       const highlights = [];
       const highlightGroups = [announcementHighlights, homeworkHighlights, eventHighlights];
@@ -485,14 +538,35 @@
     }
 
     function canEditGrades() { return ['classTeacher','subjectTeacher','admin'].includes(state.currentRole); }
+    function canExportJournal() { return ['classTeacher','subjectTeacher','admin','director'].includes(state.currentRole); }
+    function canExportPortalBackup() { return ['admin','director'].includes(state.currentRole); }
+    function canImportPortalBackup() { return state.currentRole === 'admin'; }
+    function canEditTimetable() { return ['classTeacher','subjectTeacher','admin','director'].includes(state.currentRole); }
+    function canManageAttendance() { return ['admin','director'].includes(state.currentRole); }
+    function canManageCalendar() { return ['admin','director'].includes(state.currentRole); }
+    function canManageClasses() { return ['admin','director'].includes(state.currentRole); }
+    function canManageLibrary() { return ['admin','director'].includes(state.currentRole); }
     function renderJournal() {
       const tbody = $('#teacherTableBody');
       if (!tbody) return;
       const editable = canEditGrades();
       const classTeacher = state.currentRole === 'classTeacher';
       const canAddStudents = ['classTeacher','admin'].includes(state.currentRole);
+      const journalCopy = {
+        classTeacher: { pageTitle:'Журнал и ученики', pageDescription:'Ведите журнал и отслеживайте выставленные отметки.', title:'Классный журнал', description:'Выставляйте оценки и проверяйте отметки в журнале.' },
+        subjectTeacher: { pageTitle:'Журнал по предмету', pageDescription:`Оценки учеников только по предмету «${state.currentSubject}».`, title:`Журнал по предмету: ${state.currentSubject}`, description:'Выставляйте отметки только по своему предмету.' },
+        admin: { pageTitle:'Ученики и оценки', pageDescription:'Управляйте списком учеников и данными электронного журнала.', title:'Журнал учеников', description:'Администрирование списка учеников и выставленных отметок.' },
+        director: { pageTitle:'Список учеников', pageDescription:'Просмотр состава учеников и текущей успеваемости без редактирования.', title:'Список учеников', description:'Режим просмотра: изменения оценок и состава учеников недоступны.' }
+      };
+      const copy = journalCopy[state.currentRole] || journalCopy.director;
+      $('#journalPageTitle').textContent = copy.pageTitle;
+      $('#journalPageDescription').textContent = copy.pageDescription;
       $('#addStudentCard').classList.toggle('hidden', !canAddStudents);
-      $('#journalTitle').textContent = state.currentRole === 'subjectTeacher' ? `Журнал по предмету: ${state.currentSubject}` : 'Классный журнал';
+      $('#exportCsvBtn').classList.toggle('hidden', !canExportJournal());
+      $('#journalTitle').textContent = copy.title;
+      $('#journalCardDescription').textContent = copy.description;
+      $('#journalActionsHeading').textContent = editable ? 'Действия' : 'Просмотр';
+      $('#journalDeleteHint').classList.toggle('hidden', !editable);
       const classFilter = $('#journalClassFilter');
       const previousClass = classFilter.value || 'all';
       classFilter.innerHTML = '<option value="all">Все классы</option>' + state.classes.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
@@ -558,7 +632,19 @@
       const allGrades = state.students.flatMap(scopedGrades);
       const avg = averageText(allGrades);
       const above = state.students.filter(student => scopedGrades(student).length && average(scopedGrades(student)) >= 4).length;
-      $('#view-teacher-analytics .page-heading p').textContent = state.currentRole === 'subjectTeacher' ? `Показатели рассчитаны только по предмету «${state.currentSubject}».` : 'Сводные показатели рассчитываются на основе оценок в журнале.';
+      const copy = state.currentRole === 'subjectTeacher'
+        ? { title:'Аналитика по предмету', description:`Показатели рассчитаны только по предмету «${state.currentSubject}».`, studentsTitle:`Успеваемость по предмету «${state.currentSubject}»`, studentsDescription:'Средний балл каждого ученика по вашему предмету.', subjectsTitle:'Показатели по предмету', subjectsDescription:'Средний балл по доступным отметкам вашего предмета.' }
+        : state.currentRole === 'director'
+          ? { title:'Отчёты успеваемости', description:'Общешкольные показатели для просмотра и анализа.', studentsTitle:'Успеваемость по ученикам', studentsDescription:'Сводная картина успеваемости по ученикам школы.', subjectsTitle:'Средний балл по предметам', subjectsDescription:'Сравнение средних показателей по учебным предметам.' }
+          : state.currentRole === 'classTeacher'
+            ? { title:'Аналитика', description:'Показатели успеваемости и выставленных отметок.', studentsTitle:'Успеваемость по ученикам', studentsDescription:'Средний балл и отметки в демонстрационном журнале.', subjectsTitle:'Средний балл по предметам', subjectsDescription:'Показатели рассчитываются по доступным отметкам.' }
+            : { title:'Аналитика и отчёты', description:'Сводные показатели рассчитываются на основе оценок в журнале.', studentsTitle:'Успеваемость по ученикам', studentsDescription:'Средний балл и визуальное сравнение без сложных графиков.', subjectsTitle:'Средний балл по предметам', subjectsDescription:'Агрегированные данные по всем ученикам.' };
+      $('#analyticsPageTitle').textContent = copy.title;
+      $('#analyticsPageDescription').textContent = copy.description;
+      $('#analyticsStudentsTitle').textContent = copy.studentsTitle;
+      $('#analyticsStudentsDescription').textContent = copy.studentsDescription;
+      $('#analyticsSubjectsTitle').textContent = copy.subjectsTitle;
+      $('#analyticsSubjectsDescription').textContent = copy.subjectsDescription;
       $('#analyticsStats').innerHTML = [
         ['Ученики',state.students.length,'🎓'],['Средний балл',avg,'✦'],['Всего отметок',allGrades.length,'▦'],['Средний балл 4+',above,'↗']
       ].map(([label,value,icon])=>`<div class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong class="stat-value">${value}</strong></div>`).join('');
@@ -776,8 +862,7 @@
     const ATTENDANCE_STATUSES = [
       ['present','Присутствует'],['late','Опоздал'],['absent','Отсутствует'],['excused','Уважительная']
     ];
-    const canManageSchool = () => ['classTeacher','subjectTeacher','admin','director'].includes(state.currentRole);
-    const canManageClasses = () => ['classTeacher','admin','director'].includes(state.currentRole);
+
     const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
     const dateLong = value => value ? new Date(value+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : 'Дата не указана';
     function addNotification(title, body, view='dashboard') {
@@ -822,14 +907,14 @@
       const counts={present:0,late:0,absent:0,excused:0,unset:0};
       rows.forEach(({record})=>counts[record?.status || 'unset']++);
       $('#attendanceSummary').innerHTML=[['Присутствуют',counts.present,'✓'],['Опоздали',counts.late,'◷'],['Отсутствуют',counts.absent,'−'],['По уважительной',counts.excused,'↗'],['Не отмечено',counts.unset,'·']].map(([label,value,icon])=>`<div class="summary-tile"><span>${label}</span><strong>${value}</strong></div>`).join('');
-      const editable=canManageSchool();
+      const editable=canManageAttendance();
       $('#attendanceList').innerHTML=rows.length?rows.map(({student,record})=>{
         const selected=record?.status || '';
         return `<div class="attendance-row"><div><strong>${escapeHtml(student.name)}</strong><small>${escapeHtml(student.className || state.classes[0] || 'Класс не назначен')} · ${selected ? `Отметка: ${ATTENDANCE_STATUSES.find(x=>x[0]===selected)?.[1] || selected}` : 'Отметка ещё не поставлена'}</small></div><div class="attendance-actions">${ATTENDANCE_STATUSES.map(([key,label])=>editable?`<button class="status-btn ${key==='present'?'status-present':key==='late'?'status-late':key==='absent'?'status-absent':''}" type="button" data-attendance="${key}" data-student-id="${student.id}" aria-pressed="${selected===key}">${label}</button>`:`<span class="subject-pill">${selected ? ATTENDANCE_STATUSES.find(x=>x[0]===selected)?.[1] || selected : 'Не отмечено'}</span>`).join('')}</div></div>`;
       }).join(''):'<div class="empty-state">В выбранном классе пока нет учеников.</div>';
     }
     function setAttendance(studentId,status) {
-      if (!canManageSchool()) return;
+      if (!canManageAttendance()) return;
       const date=$('#attendanceDate').value || todayISO();
       let record=state.attendance.find(x=>x.date===date && x.studentId===Number(studentId));
       if (record) { record.status=status; record.updatedAt=nowStamp(); }
@@ -847,20 +932,20 @@
     // Календарь школьных событий.
     function renderCalendar() {
       if (!$('#eventList')) return;
-      $('#eventComposer').classList.toggle('hidden',!canManageSchool());
+      $('#eventComposer').classList.toggle('hidden',!canManageCalendar());
       const list=state.events.slice().sort((a,b)=>a.date.localeCompare(b.date));
       $('#eventCount').textContent=`${list.length} ${list.length===1?'событие':'событий'}`;
-      $('#eventList').innerHTML=list.length?list.map(item=>`<article class="event-item"><div class="event-top"><strong>${escapeHtml(item.title)}</strong><span class="subject-pill">${escapeHtml(item.category || 'Событие')}</span><span class="event-date">${formatDate(item.date)}</span></div><p>${escapeHtml(item.description || 'Описание не добавлено.')}</p>${canManageSchool()?`<div class="action-row no-print" style="margin-top:10px"><button class="small-btn danger" type="button" data-delete-event="${item.id}">Удалить событие</button></div>`:''}</article>`).join(''):'<div class="empty-state">Событий пока нет. Добавьте первое событие в календарь.</div>';
+      $('#eventList').innerHTML=list.length?list.map(item=>`<article class="event-item"><div class="event-top"><strong>${escapeHtml(item.title)}</strong><span class="subject-pill">${escapeHtml(item.category || 'Событие')}</span><span class="event-date">${formatDate(item.date)}</span></div><p>${escapeHtml(item.description || 'Описание не добавлено.')}</p>${canManageCalendar()?`<div class="action-row no-print" style="margin-top:10px"><button class="small-btn danger" type="button" data-delete-event="${item.id}">Удалить событие</button></div>`:''}</article>`).join(''):'<div class="empty-state">Событий пока нет. Добавьте первое событие в календарь.</div>';
     }
     $('#eventForm').addEventListener('submit',event=>{
-      event.preventDefault(); if(!canManageSchool())return;
+      event.preventDefault(); if(!canManageCalendar())return;
       const title=$('#eventTitle').value.trim(),date=$('#eventDate').value;
       if(!title||!date)return;
       const item={id:Date.now(),title,date,category:$('#eventCategory').value,description:$('#eventDescription').value.trim()};
       state.events.push(item); addNotification('Новое событие в календаре',`${title} · ${formatDate(date)}`,'calendar');
       $('#eventForm').reset(); $('#eventDate').min=todayISO(); $('#eventDate').value=todayISO(); persist(); renderCalendar(); renderDashboard(); renderBell(); showToast('Событие добавлено в календарь','success');
     });
-    $('#eventList').addEventListener('click',event=>{const btn=event.target.closest('[data-delete-event]');if(!btn||!canManageSchool())return;const id=Number(btn.dataset.deleteEvent);if(!confirm('Удалить событие из календаря?'))return;state.events=state.events.filter(x=>x.id!==id);persist();renderCalendar();renderDashboard();showToast('Событие удалено');});
+    $('#eventList').addEventListener('click',event=>{const btn=event.target.closest('[data-delete-event]');if(!btn||!canManageCalendar())return;const id=Number(btn.dataset.deleteEvent);if(!confirm('Удалить событие из календаря?'))return;state.events=state.events.filter(x=>x.id!==id);persist();renderCalendar();renderDashboard();showToast('Событие удалено');});
 
     // Классы и распределение учеников.
     function renderClasses() {
@@ -893,17 +978,17 @@
     // Учебная библиотека.
     function renderLibrary() {
       if (!$('#materialList')) return;
-      $('#materialComposer').classList.toggle('hidden',!canManageSchool());
+      $('#materialComposer').classList.toggle('hidden',!canManageLibrary());
       const filter=$('#libraryFilter');const old=filter.value;
       const subjects=[...new Set(state.library.map(x=>x.subject).filter(Boolean))];
       filter.innerHTML='<option value="all">Все предметы</option>'+subjects.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
       if(subjects.includes(old))filter.value=old;
       const items=state.library.filter(x=>filter.value==='all'||x.subject===filter.value);
-      $('#materialList').innerHTML=items.length?items.map(item=>`<article class="material-item"><div class="material-top"><strong>${escapeHtml(item.title)}</strong><span class="subject-pill">${escapeHtml(item.subject||'Без предмета')}</span></div><p>${escapeHtml(item.description||'Описание не добавлено.')}</p>${item.url?`<div style="margin-top:9px"><a class="pill-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Открыть материал ↗</a></div>`:''}${canManageSchool()?`<div class="action-row no-print" style="margin-top:10px"><button class="small-btn danger" data-delete-material="${item.id}" type="button">Удалить</button></div>`:''}</article>`).join(''):'<div class="empty-state">Материалов по этому фильтру пока нет.</div>';
+      $('#materialList').innerHTML=items.length?items.map(item=>`<article class="material-item"><div class="material-top"><strong>${escapeHtml(item.title)}</strong><span class="subject-pill">${escapeHtml(item.subject||'Без предмета')}</span></div><p>${escapeHtml(item.description||'Описание не добавлено.')}</p>${item.url?`<div style="margin-top:9px"><a class="pill-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Открыть материал ↗</a></div>`:''}${canManageLibrary()?`<div class="action-row no-print" style="margin-top:10px"><button class="small-btn danger" data-delete-material="${item.id}" type="button">Удалить</button></div>`:''}</article>`).join(''):'<div class="empty-state">Материалов по этому фильтру пока нет.</div>';
     }
     $('#libraryFilter').addEventListener('change',renderLibrary);
     $('#materialForm').addEventListener('submit',event=>{
-      event.preventDefault();if(!canManageSchool())return;
+      event.preventDefault();if(!canManageLibrary())return;
       const title=$('#materialTitle').value.trim(),url=$('#materialUrl').value.trim();
       if(!title)return;
       if(url&&!/^https?:\/\//i.test(url)){showToast('Ссылка должна начинаться с http:// или https://','error');return;}
@@ -911,7 +996,7 @@
       addNotification('Новый материал в библиотеке',title,'library');
       $('#materialForm').reset();persist();renderLibrary();renderBell();showToast('Материал сохранён','success');
     });
-    $('#materialList').addEventListener('click',event=>{const btn=event.target.closest('[data-delete-material]');if(!btn||!canManageSchool())return;const id=Number(btn.dataset.deleteMaterial);if(!confirm('Удалить материал из библиотеки?'))return;state.library=state.library.filter(x=>x.id!==id);persist();renderLibrary();showToast('Материал удалён');});
+    $('#materialList').addEventListener('click',event=>{const btn=event.target.closest('[data-delete-material]');if(!btn||!canManageLibrary())return;const id=Number(btn.dataset.deleteMaterial);if(!confirm('Удалить материал из библиотеки?'))return;state.library=state.library.filter(x=>x.id!==id);persist();renderLibrary();showToast('Материал удалён');});
 
     // Центр уведомлений.
     function renderNotifications() {
@@ -925,26 +1010,42 @@
     $('#notificationList').addEventListener('click',event=>{const btn=event.target.closest('[data-open-notification]');if(btn)openNotification(btn.dataset.openNotification);});
     $('#markAllReadBtn').addEventListener('click',()=>{state.notifications.forEach(x=>x.read=true);persist();renderNotifications();showToast('Все уведомления отмечены прочитанными','success');});
 
+    function renderSettings() {
+      const isAdmin = state.currentRole === 'admin';
+      const canBackup = canExportPortalBackup();
+      $('#settingsPageTitle').textContent = canBackup ? 'Настройки и данные' : 'Настройки интерфейса';
+      $('#settingsPageDescription').textContent = canBackup
+        ? 'Внешний вид и резервные копии демонстрационной базы.'
+        : 'Внешний вид и параметры интерфейса сохраняются на этом устройстве.';
+      $('#settingsDataCard').classList.toggle('hidden', !canBackup);
+      $('#importJsonBtn').classList.toggle('hidden', !isAdmin);
+      $('#resetDataBtn').classList.toggle('hidden', !isAdmin);
+      $('#settingsCsvBtn').classList.toggle('hidden', !canBackup);
+    }
+
     // Профиль.
     function initials(name){return String(name||'ШП').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('ru-RU')||'ШП';}
     function renderProfile(){
       if(!$('#profileRoleName'))return;
-      const display=state.settings.profileName||ROLE_NAMES[state.currentRole]||'Пользователь портала';
+      const display=roleDisplayName(state.currentRole);
       $('#profileDisplayName').textContent=display;$('#profileAvatar').textContent=initials(display);
       $('#profileRoleName').textContent=`${ROLE_NAMES[state.currentRole]||'Демо-пользователь'} · локальный профиль`;
       $('#profileRoleDetail').textContent=ROLE_NAMES[state.currentRole]||'—';
-      if(document.activeElement!==$('#profileNameInput'))$('#profileNameInput').value=state.settings.profileName||'';
+      if(document.activeElement!==$('#profileNameInput'))$('#profileNameInput').value=state.settings.profileNamesByRole[state.currentRole] || '';
     }
     $('#profileForm').addEventListener('submit',event=>{
-      event.preventDefault();const value=$('#profileNameInput').value.trim();
-      state.settings.profileName=value;$('#sidebarUser').textContent=value||ROLE_NAMES[state.currentRole];
+      event.preventDefault();
+      if(!state.currentRole)return;
+      const value=$('#profileNameInput').value.trim();
+      state.settings.profileNamesByRole[state.currentRole]=value;
+      $('#sidebarUser').textContent=roleDisplayName(state.currentRole);
       persist();renderProfile();renderDashboard();showToast('Профиль сохранён','success');
     });
 
     // Конструктор расписания с поддержкой drag & drop.
     function renderTimetableEditor(){
       const root=$('#timetableEditor');if(!root)return;
-      const canEdit=canManageSchool();
+      const canEdit=canEditTimetable();
       $('#timetableEditorCard').classList.toggle('hidden',!canEdit);
       if(!canEdit){root.innerHTML='';return;}
       $('#lessonForm').classList.remove('hidden');$('#resetTimetableBtn').classList.remove('hidden');
@@ -953,7 +1054,7 @@
       root.innerHTML=state.timetable.map((day,dayIndex)=>`<div class="lesson-editor-day" data-editor-day="${dayIndex}"><div class="lesson-editor-head"><strong>${escapeHtml(day.day)}</strong><span class="muted">${day.lessons.length} урок.</span></div>${day.lessons.length?day.lessons.map((lesson,index)=>`<div class="lesson-edit-row" draggable="${canEdit}" data-day="${dayIndex}" data-index="${index}"><span class="drag-handle">⠿</span><strong>${escapeHtml(lesson.t)}</strong><span>${escapeHtml(lesson.s)}</span><span class="lesson-room-edit muted">${escapeHtml(lesson.r||'—')}</span>${canEdit?`<div class="lesson-edit-actions"><button class="small-btn icon-small" type="button" data-move-lesson="${dayIndex}:${index}:up" aria-label="Поменять предмет с предыдущим уроком" title="Поменять с предыдущим" ${index===0?'disabled':''}>↑</button><button class="small-btn icon-small" type="button" data-move-lesson="${dayIndex}:${index}:down" aria-label="Поменять предмет со следующим уроком" title="Поменять со следующим" ${index===day.lessons.length-1?'disabled':''}>↓</button><button class="small-btn danger icon-small" type="button" data-delete-lesson="${dayIndex}:${index}" aria-label="Удалить урок" title="Удалить">×</button></div>`:''}</div>`).join(''):'<div class="empty-state">Уроков пока нет.</div>'}</div>`).join('');
     }
     $('#lessonForm').addEventListener('submit',event=>{
-      event.preventDefault();if(!canManageSchool())return;
+      event.preventDefault();if(!canEditTimetable())return;
       const dayIndex=Number($('#lessonDay').value),time=$('#lessonTime').value,subject=$('#lessonSubject').value,room=$('#lessonRoom').value.trim();
       if(!time||!state.timetable[dayIndex])return;
       if(state.timetable[dayIndex].lessons.some(lesson=>lesson.t===time)) { showToast('На это время уже назначен урок','error'); return; }
@@ -961,7 +1062,7 @@
       state.timetable[dayIndex].lessons.sort((a,b)=>a.t.localeCompare(b.t));persist();renderSchedule();renderTimetableEditor();showToast('Урок добавлен в расписание','success');
     });
     $('#timetableEditor').addEventListener('click',event=>{
-      if(!canManageSchool())return;
+      if(!canEditTimetable())return;
       const move=event.target.closest('[data-move-lesson]');
       if(move){
         const [dayIndex,index,direction]=move.dataset.moveLesson.split(':');
@@ -980,14 +1081,14 @@
     });
     let draggedLesson=null;
     $('#timetableEditor').addEventListener('dragstart',event=>{
-      const row=event.target.closest('.lesson-edit-row');if(!row||!canManageSchool())return;
+      const row=event.target.closest('.lesson-edit-row');if(!row||!canEditTimetable())return;
       draggedLesson={day:Number(row.dataset.day),index:Number(row.dataset.index)};row.classList.add('dragging');
       event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',`${draggedLesson.day}:${draggedLesson.index}`);
     });
     $('#timetableEditor').addEventListener('dragend',event=>{event.target.closest('.lesson-edit-row')?.classList.remove('dragging');draggedLesson=null;});
     $('#timetableEditor').addEventListener('dragover',event=>{if(event.target.closest('.lesson-edit-row')&&draggedLesson)event.preventDefault();});
     $('#timetableEditor').addEventListener('drop',event=>{
-      const target=event.target.closest('.lesson-edit-row');if(!target||!draggedLesson||!canManageSchool())return;event.preventDefault();
+      const target=event.target.closest('.lesson-edit-row');if(!target||!draggedLesson||!canEditTimetable())return;event.preventDefault();
       const toDay=Number(target.dataset.day),toIndex=Number(target.dataset.index);
       const fromDay=draggedLesson.day,fromIndex=draggedLesson.index;
       if(fromDay===toDay&&fromIndex===toIndex){draggedLesson=null;return;}
@@ -998,7 +1099,7 @@
       [sourceLesson.r,targetLesson.r]=[targetLesson.r,sourceLesson.r];
       draggedLesson=null;persist();renderSchedule();renderTimetableEditor();showToast('Предметы поменяны местами','success');
     });
-    $('#resetTimetableBtn').addEventListener('click',()=>{if(!canManageSchool()||!confirm('Вернуть исходное демонстрационное расписание?'))return;state.timetable=clone(TIMETABLE);persist();renderSchedule();renderTimetableEditor();showToast('Исходное расписание восстановлено');});
+    $('#resetTimetableBtn').addEventListener('click',()=>{if(!canEditTimetable()||!confirm('Вернуть исходное демонстрационное расписание?'))return;state.timetable=clone(TIMETABLE);persist();renderSchedule();renderTimetableEditor();showToast('Исходное расписание восстановлено');});
 
     // Печать активной страницы — в диалоге браузера можно выбрать «Сохранить как PDF».
     document.addEventListener('click',event=>{if(event.target.closest('[data-print]'))window.print();});
@@ -1011,6 +1112,10 @@
       document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1200);
     }
     function exportCsv() {
+      if (!canExportJournal()) {
+        showToast('Экспорт журнала недоступен для выбранной роли', 'error');
+        return;
+      }
       const rows = [['Ученик','Предмет','Оценка','Дата']];
       state.students.forEach(student => student.grades
         .filter(grade => state.currentRole !== 'subjectTeacher' || grade.subject === state.currentSubject)
@@ -1022,6 +1127,10 @@
     $('#exportCsvBtn').addEventListener('click', exportCsv);
     $('#settingsCsvBtn').addEventListener('click', exportCsv);
     function exportJson() {
+      if (!canExportPortalBackup()) {
+        showToast('Резервное копирование недоступно для выбранной роли', 'error');
+        return;
+      }
       const payload = {format:'school-portal-backup',version:BACKUP_SCHEMA_VERSION,schemaVersion:BACKUP_SCHEMA_VERSION,exportedAt:new Date().toISOString(),data:{
         students:state.students,gradeLog:state.gradeLog,announcements:state.announcements,
         homework:state.homework,chatHistory:state.chatHistory,settings:state.settings,classes:state.classes,
@@ -1031,9 +1140,20 @@
       showToast('Резервная копия создана', 'success');
     }
     $('#exportJsonBtn').addEventListener('click', exportJson);
-    $('#importJsonBtn').addEventListener('click', ()=>$('#importFile').click());
+    $('#importJsonBtn').addEventListener('click', ()=>{
+      if (!canImportPortalBackup()) {
+        showToast('Импорт доступен только администратору', 'error');
+        return;
+      }
+      $('#importFile').click();
+    });
     $('#importFile').addEventListener('change', async event => {
       const file = event.target.files[0]; if (!file) return;
+      if (!canImportPortalBackup()) {
+        event.target.value = '';
+        showToast('Импорт доступен только администратору', 'error');
+        return;
+      }
       try {
         const backup = JSON.parse(await file.text());
         if (!backup || typeof backup !== 'object' || Array.isArray(backup)) {
@@ -1051,6 +1171,9 @@
         if (!confirm('Заменить текущие данные содержимым резервной копии? Перед импортом рекомендуется скачать текущую копию.')) return;
         // Все данные сначала проверяются, затем применяются одной операцией.
         Object.assign(state, restoredData);
+        state.settings.profileNamesByRole = state.settings.profileNamesByRole && typeof state.settings.profileNamesByRole === 'object'
+          ? state.settings.profileNamesByRole
+          : {};
         state.selectedStudentId = state.students[0]?.id ?? null;
         persist();
         applyTheme();
@@ -1060,6 +1183,10 @@
       finally { event.target.value=''; }
     });
     $('#resetDataBtn').addEventListener('click', () => {
+      if (state.currentRole !== 'admin') {
+        showToast('Сброс демонстрационной базы доступен только администратору', 'error');
+        return;
+      }
       if (!confirm('Сбросить оценки, учеников, задания, объявления и переписки к исходным демо-данным?')) return;
       const fresh = clone(DEFAULT_DATA);
       Object.assign(state,fresh); state.timetable = clone(TIMETABLE);
