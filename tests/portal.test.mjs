@@ -397,24 +397,24 @@ test('2.6.2-alpha waits for the drawer slide-out before switching roles', () => 
 });
 
 test('sidebar section selection changes the view and closes the drawer', () => {
-  assert.match(app, /function onMenuClick\(event\)[\\s\\S]*switchView\(button\.dataset\.view\)[\\s\\S]*closeSidebar\(true\)/);
-  assert.match(css, /\.sidebar\s*\{[\\s\\S]*transition: transform \.48s var\(--motion-spring\)/);
-  assert.match(css, /\.scrim\.show\s*\{[\\s\\S]*opacity: 1/);
+  assert.match(app, /function onMenuClick\(event\)[\s\S]*switchView\(button\.dataset\.view\)[\s\S]*closeSidebar\(true\)/);
+  assert.match(css, /\.sidebar\s*\{[\s\S]*transition: transform \.48s var\(--motion-spring\)/);
+  assert.match(css, /\.scrim\.show\s*\{[\s\S]*opacity: 1/);
 });
 
 test('dashboard quick access and highlights share a responsive animated layout', () => {
   assert.match(index, /class="dashboard-grid dashboard-grid-clean"/);
   assert.match(mobile, /class="dashboard-grid dashboard-grid-clean"/);
-  assert.match(css, /\.dashboard-grid-clean\s*\{[\\s\\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.dashboard-grid-clean\s*\{[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@keyframes dashboard-card-arrive/);
-  assert.match(css, /@media \(max-width: 850px\)[\\s\\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
 test('the entry version badge uses the Gzhel-inspired 2.6.2-alpha treatment', () => {
   for (const page of [index,mobile]) {
     assert.match(page, /aria-label="Версия EROP 2\.6\.2-alpha — русская гжель"/);
     assert.match(page, /РУССКАЯ ГЖЕЛЬ/);
-    assert.match(page, /<strong>2\.6\.2-alpha<\\/strong>/);
+    assert.ok(page.includes('<strong>2.6.2-alpha</strong>'));
   }
   assert.match(css, /auth-version-ornament/);
   assert.match(css, /linear-gradient\(135deg, rgb\(255 255 255/);
