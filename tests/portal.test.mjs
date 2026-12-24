@@ -148,8 +148,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-263-alpha4/);
-  assert.match(index, /portal\.js\?v=20261224-263-alpha4/);
+  assert.match(index, /portal\.css\?v=20261224-264-alpha1/);
+  assert.match(index, /portal\.js\?v=20261224-264-alpha1/);
 });
 
 
@@ -209,7 +209,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-263-alpha4/);
+  assert.match(index, /portal\.css\?v=20261224-264-alpha1/);
 });
 
 
@@ -242,10 +242,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.3-alpha');
-  assert.match(index, /portal\.css\?v=20261224-263-alpha4/);
-  assert.match(index, /portal\.js\?v=20261224-263-alpha4/);
-  assert.match(mobile, /20261224-263-alpha4/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4-alpha');
+  assert.match(index, /portal\.css\?v=20261224-264-alpha1/);
+  assert.match(index, /portal\.js\?v=20261224-264-alpha1/);
+  assert.match(mobile, /20261224-264-alpha1/);
 });
 
 
@@ -270,7 +270,7 @@ test('desktop and mobile start screens share animated atmosphere and release bad
   for (const page of [index,mobile]) {
     assert.match(page, /class="auth-atmosphere"/);
     assert.match(page, /class="auth-version-badge"/);
-        assert.match(page, /EROP 2\.6.3-alpha/);
+        assert.match(page, /EROP 2\.6.4-alpha/);
   }
   assert.match(css, /\.auth-atmosphere::before/);
   assert.match(css, /\.auth-orbit-one/);
@@ -511,11 +511,34 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.3-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
-    assert.match(page, /aria-label="Версия EROP 2\.6\.3-alpha"/);
+    assert.match(page, /aria-label="Версия EROP 2\.6\.4-alpha"/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.3-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
+});
+
+
+test('2.6.4-alpha aligns wide-screen panels to a shared content grid', () => {
+  assert.match(css, /@media \(min-width: 1440px\)/);
+  assert.match(css, /--wide-content-max:\s*1880px/);
+  assert.match(css, /padding-inline:\s*max\([\s\S]*calc\(\(100vw - var\(--wide-content-max\)\) \/ 2 \+ var\(--wide-gutter\)\)/);
+  assert.match(css, /\.view-panel\.active\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.match(css, /\.dashboard-grid-clean\s*\{[\s\S]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(min-width: 2200px\)[\s\S]*--wide-content-max:\s*2480px/);
+  assert.match(css, /@media \(min-width: 3000px\)[\s\S]*--wide-content-max:\s*3200px/);
+  assert.match(css, /\.schedule-grid\s*\{[\s\S]*grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\)/);
+});
+
+test('owner attribution is embedded in page metadata, the logo and the quiet sidebar signature', () => {
+  for (const page of [index,mobile]) {
+    assert.match(page, /<meta name="author" content="Кузнецов Даниил Александрович">/);
+    assert.match(page, /<meta name="project-owner-signature"/);
+    assert.match(page, /class="sidebar-signature"/);
+    assert.match(page, /Кузнецов Даниил Александрович/);
+  }
+  assert.match(read('assets/images/erop-logo.svg'), /<metadata id="erop-owner-attribution">/);
+  assert.match(read('assets/images/erop-logo.svg'), /Кузнецов Даниил Александрович/);
 });
