@@ -142,7 +142,10 @@
       if (densitySelect) densitySelect.value = density;
       if (reduceMotionToggle) reduceMotionToggle.checked = reduceMotion;
       const icon = mode === 'dark' ? '☀' : '☾';
+      const themeAction = mode === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
       $('#themeBtn').textContent = icon;
+      $('#themeBtn').setAttribute('aria-label', themeAction);
+      $('#themeBtn').title = themeAction;
       $('#settingsThemeBtn').textContent = mode === 'dark' ? 'Включить светлую' : 'Включить тёмную';
       const label = $('#accentCurrentLabel');
       if (label) label.textContent = ACCENT_THEME_NAMES[accent];
@@ -234,7 +237,12 @@
       closeSidebar(true);
     }
     function markActiveMenu(id) {
-      $$('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.menuId === id || (id === 'dashboard' && button.dataset.view === 'dashboard')));
+      $('.nav-link').forEach(button => {
+        const active = button.dataset.menuId === id || (id === 'dashboard' && button.dataset.view === 'dashboard');
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
     }
     function switchView(view, updateMenu=true) {
       const previousView = state.currentView;
@@ -273,7 +281,12 @@
       if (document.body.classList.contains('drawer-open')) {
         document.body.classList.remove('drawer-open');
         document.body.style.top = '';
-        if (wasOpen) window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
+        if (wasOpen) {
+          window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
+          if (window.matchMedia('(max-width: 850px)').matches) {
+            $('#menuBtn').focus({ preventScroll: true });
+          }
+        }
       }
     }
     $('#menuBtn').addEventListener('click', () => {
@@ -595,6 +608,9 @@
       const count = state.notifications.filter(item=>!item.read).length;
       $('#bellCount').textContent = count > 99 ? '99+' : String(count);
       $('#bellCount').classList.toggle('hidden', !count);
+      $('#bellBtn').setAttribute('aria-label', count
+        ? `Уведомления. Непрочитанных: ${count}`
+        : 'Уведомления. Новых уведомлений нет');
     }
     $('#bellBtn').addEventListener('click', () => switchView('notifications'));
 
