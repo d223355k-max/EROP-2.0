@@ -309,7 +309,7 @@
       switchView(button.dataset.view);
       markActiveMenu(button.dataset.menuId);
       resetSidebarSearch();
-      closeSidebar(true);
+      void closeSidebar(true);
     }
     function markActiveMenu(id) {
       $('.nav-link').forEach(button => {
@@ -334,6 +334,21 @@
       }
     }
     let drawerScrollY = 0;
+    function cssTimeToMs(value) {
+      const amount = Number.parseFloat(value);
+      if (!Number.isFinite(amount)) return 0;
+      return value.trim().endsWith('ms') ? amount : amount * 1000;
+    }
+    function sidebarTransitionDurationMs(sidebar) {
+      const style = window.getComputedStyle(sidebar);
+      const properties = style.transitionProperty.split(',').map(value => value.trim());
+      const durations = style.transitionDuration.split(',').map(cssTimeToMs);
+      const delays = style.transitionDelay.split(',').map(cssTimeToMs);
+      return Math.max(0, ...properties.map((property, index) => {
+        if (property !== 'transform' && property !== 'all') return 0;
+        return durations[index % durations.length] + delays[index % delays.length];
+      }));
+    }
     function openSidebar() {
       if ($('#sidebar').classList.contains('open')) return;
       drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -342,30 +357,57 @@
       $('#sidebar').classList.add('open');
       $('#scrim').classList.add('show');
       $('#menuBtn').setAttribute('aria-expanded','true');
-      requestAnimationFrame(() => {
-        $('#sidebarSearch').focus({ preventScroll:true });
-      });
+      requestAnimationFrame(() => $('#sidebarSearch').focus({ preventScroll:true }));
     }
     function closeSidebar(resetToTop=false) {
-      const wasOpen = $('#sidebar').classList.contains('open');
-      $('#sidebar').classList.remove('open');
+      const sidebar = $('#sidebar');
+      const wasOpen = sidebar.classList.contains('open');
+      const duration = wasOpen ? sidebarTransitionDurationMs(sidebar) : 0;
+      let settled = false;
+      let fallbackTimer = 0;
+      let resolveClose;
+      const closedPromise = new Promise(resolve => { resolveClose = resolve; });
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(fallbackTimer);
+        sidebar.removeEventListener('transitionend', onTransitionFinished);
+        sidebar.removeEventListener('transitioncancel', onTransitionFinished);
+        resolveClose(wasOpen);
+      };
+      const onTransitionFinished = event => {
+        if (event && (event.target !== sidebar || event.propertyName !== 'transform')) return;
+        finish();
+      };
+
+      if (wasOpen) {
+        sidebar.addEventListener('transitionend', onTransitionFinished);
+        sidebar.addEventListener('transitioncancel', onTransitionFinished);
+      }
+      sidebar.classList.remove('open');
       $('#scrim').classList.remove('show');
       $('#menuBtn').setAttribute('aria-expanded','false');
+
       if (document.body.classList.contains('drawer-open')) {
         document.body.classList.remove('drawer-open');
         document.body.style.top = '';
         if (wasOpen) {
           window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
-          $('#menuBtn').focus({ preventScroll: true });
+          $('#menuBtn').focus({ preventScroll:true });
         }
       }
+
+      if (!wasOpen || duration <= 1) requestAnimationFrame(finish);
+      else fallbackTimer = window.setTimeout(finish, duration + 120);
+      return closedPromise;
     }
     $('#menuBtn').addEventListener('click', () => {
       if ($('#sidebar').classList.contains('open')) closeSidebar(); else openSidebar();
     });
-    $('#scrim').addEventListener('click', closeSidebar);
+    $('#scrim').addEventListener('click', () => closeSidebar());
 
-    // Выход из кабинета возвращает к выбору роли, не затрагивая сохранённые данные.
+    // Смена роли закрывает выдвижную панель и только после этого возвращает на экран входа.
     let roleSwitchPending = false;
     function finishRoleSwitch() {
       if (!roleSwitchPending) return;
@@ -375,33 +417,24 @@
       state.currentChatType = 'class';
       $('#globalSearch').value = '';
       resetSidebarSearch();
+      $('#sidebar').classList.remove('open');
+      $('#scrim').classList.remove('show');
+      document.body.classList.remove('drawer-open');
+      document.body.style.top = '';
+      $('#menuBtn').setAttribute('aria-expanded','false');
+      $('#sidebarRoleBadge').textContent = 'Кабинет';
       $('#app').classList.add('hidden');
       $('#authScreen').classList.remove('hidden');
       $('#logoutBtn').disabled = false;
       window.scrollTo({top:0, left:0, behavior:'instant'});
+      requestAnimationFrame(() => $('#roleGrid [data-role]')?.focus({preventScroll:true}));
     }
-    $('#logoutBtn').addEventListener('click', () => {
+    $('#logoutBtn').addEventListener('click', async () => {
       if (roleSwitchPending) return;
       roleSwitchPending = true;
-      const sidebar = $('#sidebar');
-      const wasOpen = sidebar.classList.contains('open');
-      closeSidebar(true);
-      if (!wasOpen) {
-        finishRoleSwitch();
-        return;
-      }
-      let fallback;
-      const onClosed = event => {
-        if (event.target !== sidebar || event.propertyName !== 'transform') return;
-        sidebar.removeEventListener('transitionend', onClosed);
-        clearTimeout(fallback);
-        finishRoleSwitch();
-      };
-      sidebar.addEventListener('transitionend', onClosed);
-      fallback = setTimeout(() => {
-        sidebar.removeEventListener('transitionend', onClosed);
-        finishRoleSwitch();
-      }, 560);
+      $('#logoutBtn').disabled = true;
+      await closeSidebar(true);
+      finishRoleSwitch();
     });
 
     // Переходы с кнопок быстрого доступа
@@ -471,29 +504,28 @@
         const button = event.target.closest('[data-quick-chat]');
         if (button) state.currentChatType = button.dataset.quickChat;
       };
-      const highlights = [];
-      state.announcements.slice(-2).reverse().forEach(item => {
-        highlights.push({
-          kind:'Объявление', title:item.name, detail:item.text,
-          meta:'Школьная лента', view:'announcements', search:item.name+' '+item.text
-        });
-      });
-      const upcoming = state.homework.filter(item => !item.done)
-        .slice().sort((a,b) => a.due.localeCompare(b.due)).slice(0,2);
-      upcoming.forEach(item => {
-        highlights.push({
+      const announcementHighlights = state.announcements.slice(-2).reverse().map(item => ({
+        kind:'Объявление', title:item.name, detail:item.text,
+        meta:'Школьная лента', view:'announcements', search:item.name+' '+item.text
+      }));
+      const homeworkHighlights = state.homework.filter(item => !item.done)
+        .slice().sort((a,b) => a.due.localeCompare(b.due)).slice(0,2).map(item => ({
           kind:'Задание', title:item.subject, detail:item.text,
           meta:homeworkDeadlineLabel(item.due), view:'student-homework', search:item.subject+' '+item.text
-        });
-      });
-      const nextEvents = state.events.filter(item => item.date >= todayISO())
-        .slice().sort((a,b) => a.date.localeCompare(b.date)).slice(0,2);
-      nextEvents.forEach(item => {
-        highlights.push({
+        }));
+      const eventHighlights = state.events.filter(item => item.date >= todayISO())
+        .slice().sort((a,b) => a.date.localeCompare(b.date)).slice(0,2).map(item => ({
           kind:'Событие', title:item.title, detail:item.description || item.category,
           meta:formatDate(item.date), view:'calendar', search:item.title+' '+item.category+' '+(item.description || '')
-        });
-      });
+        }));
+      // До четырёх карточек: раундовая выборка сохраняет баланс объявлений, заданий и событий.
+      const highlights = [];
+      const highlightGroups = [announcementHighlights, homeworkHighlights, eventHighlights];
+      for (let round = 0; round < 2 && highlights.length < 4; round += 1) {
+        for (const group of highlightGroups) {
+          if (group[round] && highlights.length < 4) highlights.push(group[round]);
+        }
+      }
       $('#dashboardHighlights').innerHTML = highlights.length
         ? highlights.map(item => `<button type="button" class="dashboard-highlight" data-go="${item.view}" data-search="${escapeHtml(normalized(item.search))}">
             <span class="dashboard-highlight-kind">${escapeHtml(item.kind)}</span>
