@@ -292,8 +292,6 @@
       $$('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === `view-${view}`));
       if (previousView !== view && !document.body.classList.contains('drawer-open')) window.scrollTo({top:0, left:0, behavior:'smooth'});
       $('#viewTitle').textContent = view === 'common-chat' ? (CHAT_TITLES[state.currentChatType] || 'Школьный чат') : (VIEW_TITLES[view] || 'Школьный портал');
-      $('#globalSearch').value = '';
-      $('#searchEmptyState').classList.add('hidden');
       renderCurrentView();
       if (updateMenu) {
         const link = $$('.nav-link').find(button => button.dataset.view === view && (!button.dataset.chat || button.dataset.chat === state.currentChatType));
@@ -354,7 +352,6 @@
         state.currentRole = null;
         state.currentView = 'dashboard';
         state.currentChatType = 'class';
-        $('#globalSearch').value = '';
         $('#sidebarRoleBadge').textContent = 'Кабинет';
         $('#sidebarUser').textContent = 'Пользователь';
         $('#sidebarSubject').textContent = '';
@@ -410,7 +407,6 @@
       renderDashboard(); renderJournal(); renderAnalytics(); renderSchedule(); renderGradeLog();
       renderAnnouncements(); renderHomework(); renderDiary(); renderParentControl(); renderChat(); renderBell();
       renderAttendance(); renderCalendar(); renderClasses(); renderLibrary(); renderNotifications(); renderProfile(); renderTimetableEditor();
-      applySearch();
     }
     function renderDashboard() {
       if (!state.currentRole) return;
@@ -467,7 +463,7 @@
         }
       }
       $('#dashboardHighlights').innerHTML = highlights.length
-        ? highlights.map(item => `<button type="button" class="dashboard-highlight" data-go="${item.view}" data-search="${escapeHtml(normalized(item.search))}">
+        ? highlights.map(item => `<button type="button" class="dashboard-highlight" data-go="${item.view}">
             <span class="dashboard-highlight-kind">${escapeHtml(item.kind)}</span>
             <span class="dashboard-highlight-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml((item.detail || '').slice(0,105))}${(item.detail || '').length>105?'…':''} · ${escapeHtml(item.meta)}</small></span>
             <span class="dashboard-highlight-arrow" aria-hidden="true">↗</span>
@@ -499,7 +495,7 @@
         const canChooseSubject = state.currentRole !== 'subjectTeacher';
         const controls = editable ? `<div class="inline-controls"><select class="small-select" id="grade-sel-${student.id}" aria-label="Выбрать оценку"><option>5</option><option>4</option><option>3</option><option>2</option></select>${canChooseSubject ? `<select class="small-select" id="subject-sel-${student.id}" aria-label="Выбрать предмет">${SUBJECTS.map(subject=>`<option value="${escapeHtml(subject)}">${escapeHtml(subject)}</option>`).join('')}</select>`:''}<button type="button" class="small-btn" data-action="add-grade" data-student="${student.id}">＋ Оценка</button></div>` : '<span class="muted">Только просмотр</span>';
         const meta = `${grades.length} отметок · средний ${averageText(grades)}`;
-        return `<tr data-search="${escapeHtml(normalized(student.name+' '+grades.map(g=>g.subject).join(' ')))}"><td><span class="student-name">${escapeHtml(student.name)}</span><span class="student-meta">${meta}</span></td><td><div class="grade-list">${gradesHtml}</div></td><td>${controls}</td></tr>`;
+        return `<tr><td><span class="student-name">${escapeHtml(student.name)}</span><span class="student-meta">${meta}</span></td><td><div class="grade-list">${gradesHtml}</div></td><td>${controls}</td></tr>`;
       }).join('');
     }
     $('#journalClassFilter').addEventListener('change', renderJournal);
@@ -577,9 +573,9 @@
           const next = day.lessons[lessonIndex+1];
           const end = next ? Number(next.t.slice(0,2))*60+Number(next.t.slice(3,5)) : start+45;
           const current = isToday && nowMinutes >= start && nowMinutes < end;
-          return `<div class="lesson-row ${current?'current':''}" data-search="${escapeHtml(normalized(day.day+' '+lesson.s+' '+lesson.r))}"><span class="lesson-time">${lesson.t}</span><span class="lesson-subject">${escapeHtml(lesson.s)}${current?' · Сейчас':''}</span><span class="lesson-room">${escapeHtml(lesson.r)}</span></div>`;
+          return `<div class="lesson-row ${current?'current':''}"><span class="lesson-time">${lesson.t}</span><span class="lesson-subject">${escapeHtml(lesson.s)}${current?' · Сейчас':''}</span><span class="lesson-room">${escapeHtml(lesson.r)}</span></div>`;
         }).join('');
-        return `<div class="day-card ${isToday?'today':''}" data-search="${escapeHtml(normalized(day.day))}"><div class="day-head"><strong>${day.day}</strong>${isToday?'<span class="today-tag">Сегодня</span>':''}</div>${lessons}</div>`;
+        return `<div class="day-card ${isToday?'today':''}"><div class="day-head"><strong>${day.day}</strong>${isToday?'<span class="today-tag">Сегодня</span>':''}</div>${lessons}</div>`;
       }).join('');
     }
 
@@ -591,14 +587,14 @@
       filter.innerHTML = '<option value="all">Все ученики</option>' + names.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
       filter.value = names.includes(current) || current === 'all' ? current : 'all';
       const logs = filter.value === 'all' ? state.gradeLog : state.gradeLog.filter(log=>log.studentName===filter.value);
-      $('#gradeLogList').innerHTML = logs.length ? logs.map(log => `<div class="log-entry" data-search="${escapeHtml(normalized(log.studentName+' '+log.subject+' '+ROLE_NAMES[log.actor]))}"><span class="log-icon">${log.action==='add'?'＋':'−'}</span><span><strong>${log.action==='add'?'Выставлена оценка':'Удалена оценка'} ${log.value} · ${escapeHtml(log.studentName)}</strong><small>${escapeHtml(log.subject)} · ${ROLE_NAMES[log.actor] || 'Пользователь'}</small></span><span class="log-time">${escapeHtml(log.time)}</span></div>`).join('') : '<div class="empty-state">Изменений пока нет. История будет пополняться после работы с журналом.</div>';
+      $('#gradeLogList').innerHTML = logs.length ? logs.map(log => `<div class="log-entry"><span class="log-icon">${log.action==='add'?'＋':'−'}</span><span><strong>${log.action==='add'?'Выставлена оценка':'Удалена оценка'} ${log.value} · ${escapeHtml(log.studentName)}</strong><small>${escapeHtml(log.subject)} · ${ROLE_NAMES[log.actor] || 'Пользователь'}</small></span><span class="log-time">${escapeHtml(log.time)}</span></div>`).join('') : '<div class="empty-state">Изменений пока нет. История будет пополняться после работы с журналом.</div>';
     }
     $('#logStudentFilter').addEventListener('change', renderGradeLog);
 
     function canPostAnnouncements() { return ['classTeacher','subjectTeacher','admin','director'].includes(state.currentRole); }
     function renderAnnouncements() {
       $('#announceComposer').classList.toggle('hidden', !canPostAnnouncements());
-      $('#announcementsList').innerHTML = state.announcements.length ? state.announcements.slice().reverse().map(item => `<article class="announcement" data-search="${escapeHtml(normalized(item.text+' '+item.name))}"><div class="announcement-head"><strong>${escapeHtml(item.name)}</strong><span class="announcement-role">${ROLE_NAMES[item.role] || 'Школа'}</span><time class="announcement-date">${escapeHtml(item.date)}</time></div><div class="announcement-text">${escapeHtml(item.text)}</div></article>`).join('') : '<div class="empty-state">Объявлений пока нет.</div>';
+      $('#announcementsList').innerHTML = state.announcements.length ? state.announcements.slice().reverse().map(item => `<article class="announcement"><div class="announcement-head"><strong>${escapeHtml(item.name)}</strong><span class="announcement-role">${ROLE_NAMES[item.role] || 'Школа'}</span><time class="announcement-date">${escapeHtml(item.date)}</time></div><div class="announcement-text">${escapeHtml(item.text)}</div></article>`).join('') : '<div class="empty-state">Объявлений пока нет.</div>';
     }
     $('#announceForm').addEventListener('submit', event => {
       event.preventDefault();
@@ -629,7 +625,7 @@
       const openCount = state.homework.filter(item=>!item.done).length;
       const overdueCount = state.homework.filter(item=>!item.done && item.due && item.due<todayISO()).length;
       $('#homeworkSummary').textContent = `${state.homework.length} всего · ${openCount} не выполнено · ${overdueCount} просрочено`;
-      $('#homeworkList').innerHTML = list.length ? list.map(item => `<article class="task-card ${item.done?'completed':''}" data-search="${escapeHtml(normalized(item.subject+' '+item.text))}"><div><span class="task-title">${escapeHtml(item.subject)}</span><div class="task-meta"><span class="task-deadline ${!item.done&&item.due<todayISO()?'overdue':!item.done&&item.due===todayISO()?'due-today':''}">${homeworkDeadlineLabel(item.due)}</span><span>Автор: ${escapeHtml(item.author || 'Учитель')}</span></div><div style="font-size:11px;margin-top:8px">${escapeHtml(item.text)}</div><div style="margin-top:8px"><span class="task-status ${item.done?'done':''}">${item.done?'✓ Выполнено':'Нужно выполнить'}</span></div></div><div class="inline-controls">${state.currentRole==='student'?`<button class="small-btn" data-action="toggle-homework" data-id="${item.id}">${item.done?'Вернуть':'Готово ✓'}</button>`:''}${canManageHomework()?`<button class="small-btn danger" data-action="delete-homework" data-id="${item.id}" title="Удалить задание">Удалить</button>`:''}</div></article>`).join('') : '<div class="empty-state">В этом фильтре заданий нет.</div>';
+      $('#homeworkList').innerHTML = list.length ? list.map(item => `<article class="task-card ${item.done?'completed':''}"><div><span class="task-title">${escapeHtml(item.subject)}</span><div class="task-meta"><span class="task-deadline ${!item.done&&item.due<todayISO()?'overdue':!item.done&&item.due===todayISO()?'due-today':''}">${homeworkDeadlineLabel(item.due)}</span><span>Автор: ${escapeHtml(item.author || 'Учитель')}</span></div><div style="font-size:11px;margin-top:8px">${escapeHtml(item.text)}</div><div style="margin-top:8px"><span class="task-status ${item.done?'done':''}">${item.done?'✓ Выполнено':'Нужно выполнить'}</span></div></div><div class="inline-controls">${state.currentRole==='student'?`<button class="small-btn" data-action="toggle-homework" data-id="${item.id}">${item.done?'Вернуть':'Готово ✓'}</button>`:''}${canManageHomework()?`<button class="small-btn danger" data-action="delete-homework" data-id="${item.id}" title="Удалить задание">Удалить</button>`:''}</div></article>`).join('') : '<div class="empty-state">В этом фильтре заданий нет.</div>';
     }
     $('#homeworkFilter').addEventListener('change', renderHomework);
     $('#homeworkList').addEventListener('click', event => {
@@ -722,33 +718,7 @@
       state.selectedStudentId = id; input.value=''; persist(); renderCurrentView(); showToast('Ученик добавлен', 'success');
     });
 
-    // Поиск по текущему разделу
-    function applySearch() {
-      const query = normalized($('#globalSearch').value.trim());
-      const active = $('.view-panel.active');
-      const empty = $('#searchEmptyState');
-      if (!active) { empty?.classList.add('hidden'); return; }
-      const items = $$('[data-search]',active);
-      items.forEach(item => { item.style.display = !query || normalized(item.dataset.search).includes(query) ? '' : 'none'; });
-      if (active.id === 'view-schedule') {
-        $$('.day-card',active).forEach(day => {
-          const lessons = $$('.lesson-row',day);
-          if (query && normalized(day.dataset.search).includes(query)) lessons.forEach(lesson => lesson.style.display='');
-          day.style.display = !query || normalized(day.dataset.search).includes(query) || lessons.some(lesson=>lesson.style.display!=='none') ? '' : 'none';
-        });
-      }
-      if (empty) {
-        const matched = items.some(item => item.style.display !== 'none');
-        empty.classList.toggle('hidden', !query || matched);
-      }
-    }
-    $('#globalSearch').addEventListener('input', applySearch);
     document.addEventListener('keydown', event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        $('#globalSearch').focus();
-      }
-
       const drawerIsOpen = document.body.classList.contains('drawer-open');
       if (event.key === 'Escape' && drawerIsOpen) {
         event.preventDefault();
