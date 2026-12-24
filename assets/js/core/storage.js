@@ -78,7 +78,7 @@ function normalizePortalData(input) {
       : [];
   }
 
-  const timetableInput = Array.isArray(saved.timetable) ? saved.timetable : defaults.timetable;
+  const timetableInput = Array.isArray(saved.timetable) ? saved.timetable : clone(TIMETABLE);
   const timetable = timetableInput
     .filter(isPlainRecord)
     .slice(0, 14)
