@@ -681,6 +681,6 @@ test('2.6.4.2-alpha preserves validated profile names separately for all six rol
   assert.match(storage, /profileNamesByRole,/);
   assert.match(storage, /profileNamesInput\[role\]\.trim\(\)\.slice\(0, 80\)/);
   assert.match(app, /profileNamesByRole\[state\.currentRole\]/);
-  assert.match(app, /state\.settings\.profileNamesByRole\[state\.currentRole\] = value/);
+  assert.match(app, /state\.settings\.profileNamesByRole\[state\.currentRole\]\s*=\s*value/);
 });
 
