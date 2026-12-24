@@ -3928,3 +3928,11 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
   .dashboard-highlights-empty { animation: none !important; }
 }
 
+/* Keep the scrim visible until its opacity fade-out has finished. */
+.scrim {
+  transition: opacity .48s var(--motion-smooth), visibility 0s linear .48s;
+}
+.scrim.show {
+  transition: opacity .48s var(--motion-smooth), visibility 0s;
+}
+
