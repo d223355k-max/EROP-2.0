@@ -129,7 +129,7 @@ test('a clean browser starts with the default timetable', () => {
       }
     };
     runInNewContext(
-      \`\${utils}\n\${appPrelude}\n\${storage}\nglobalThis.__loaded = loadData();\`,
+      `${utils}\n${appPrelude}\n${storage}\nglobalThis.__loaded = loadData();`,
       sandbox
     );
     return sandbox.__loaded;
