@@ -67,6 +67,8 @@ test('storage layer validates and normalizes saved data', () => {
   assert.match(storage, /function persist\(/);
   assert.match(storage, /BACKUP_SCHEMA_VERSION/);
   assert.match(storage, /safeRecordArray/);
+  assert.match(app, /normalizePortalData\(source\)/);
+  assert.match(app, /BACKUP_SCHEMA_VERSION/);
 });
 
 test('display preferences are wired to the settings interface', () => {

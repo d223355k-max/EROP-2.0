@@ -885,7 +885,7 @@
     $('#exportCsvBtn').addEventListener('click', exportCsv);
     $('#settingsCsvBtn').addEventListener('click', exportCsv);
     function exportJson() {
-      const payload = {format:'school-portal-backup',version:3,exportedAt:new Date().toISOString(),data:{
+      const payload = {format:'school-portal-backup',version:BACKUP_SCHEMA_VERSION,schemaVersion:BACKUP_SCHEMA_VERSION,exportedAt:new Date().toISOString(),data:{
         students:state.students,gradeLog:state.gradeLog,announcements:state.announcements,
         homework:state.homework,chatHistory:state.chatHistory,settings:state.settings,classes:state.classes,
         attendance:state.attendance,events:state.events,library:state.library,notifications:state.notifications,timetable:state.timetable
@@ -899,22 +899,26 @@
       const file = event.target.files[0]; if (!file) return;
       try {
         const backup = JSON.parse(await file.text());
-        const source = backup.data || backup;
-        if (!Array.isArray(source.students) || !Array.isArray(source.announcements) || !Array.isArray(source.homework)) throw new Error('Файл не похож на резервную копию портала.');
+        if (!backup || typeof backup !== 'object' || Array.isArray(backup)) {
+          throw new Error('Файл не похож на резервную копию портала.');
+        }
+        const source = backup.data && typeof backup.data === 'object' ? backup.data : backup;
+        const backupVersion = Number(backup.schemaVersion ?? backup.version ?? 0);
+        if (Number.isFinite(backupVersion) && backupVersion > BACKUP_SCHEMA_VERSION) {
+          throw new Error('Эта резервная копия создана более новой версией портала.');
+        }
+        if (!Array.isArray(source.students) || !Array.isArray(source.announcements) || !Array.isArray(source.homework)) {
+          throw new Error('В резервной копии отсутствуют обязательные разделы.');
+        }
+        const restoredData = normalizePortalData(source);
         if (!confirm('Заменить текущие данные содержимым резервной копии? Перед импортом рекомендуется скачать текущую копию.')) return;
-        state.students = source.students; state.gradeLog = Array.isArray(source.gradeLog)?source.gradeLog:[];
-        state.announcements = source.announcements; state.homework = source.homework;
-        state.chatHistory = {...clone(DEFAULT_DATA.chatHistory),...(source.chatHistory||{})};
-        state.settings = {...clone(DEFAULT_DATA.settings),...(source.settings||{})};
-        state.classes = Array.isArray(source.classes)?source.classes:clone(DEFAULT_DATA.classes);
-        state.attendance = Array.isArray(source.attendance)?source.attendance:[];
-        state.events = Array.isArray(source.events)?source.events:clone(DEFAULT_DATA.events);
-        state.library = Array.isArray(source.library)?source.library:clone(DEFAULT_DATA.library);
-        state.notifications = Array.isArray(source.notifications)?source.notifications:[];
-        state.timetable = Array.isArray(source.timetable)?source.timetable:clone(TIMETABLE);
-        state.students.forEach(student=>{student.className ||= state.classes[0] || '9А';});
-        state.selectedStudentId = state.students[0]?.id || null;
-        persist(); applyTheme(); renderCurrentView(); showToast('Данные восстановлены', 'success');
+        // Все данные сначала проверяются, затем применяются одной операцией.
+        Object.assign(state, restoredData);
+        state.selectedStudentId = state.students[0]?.id ?? null;
+        persist();
+        applyTheme();
+        renderCurrentView();
+        showToast('Данные восстановлены', 'success');
       } catch (error) { showToast(error.message || 'Не удалось прочитать файл', 'error'); }
       finally { event.target.value=''; }
     });
