@@ -32,7 +32,7 @@
         parent: [{role:'parent',text:'Родительское собрание состоится в пятницу в 18:00.',time:'10:05'}],
         staff: [{role:'admin',text:'Планёрка в понедельник в 9:00, кабинет директора.',time:'08:00'},{role:'director',text:'Жду отчёты по успеваемости к среде.',time:'08:05'}]
       },
-      settings: { theme: 'light', accent: 'orange', profileName:'', fontScale:'normal', density:'comfortable', reduceMotion:false },
+      settings: { theme: 'light', accent: 'sky', profileName:'', fontScale:'normal', density:'comfortable', reduceMotion:false },
       classes: ['9А','9Б','10А'],
       attendance: [],
       events: [
@@ -96,6 +96,18 @@
 
     const data = loadData();
     const state = { ...data, currentRole:null, currentSubject:'Математика', currentView:'dashboard', currentChatType:'class', selectedStudentId:1 };
+
+    // One-time migration from the former default Orange palette to the new Sky default.
+    const ACCENT_DEFAULT_MIGRATION_KEY = 'eropAccentDefaultMigration.v1';
+    try {
+      if (localStorage.getItem(ACCENT_DEFAULT_MIGRATION_KEY) !== 'done') {
+        if (state.settings.accent === 'orange') state.settings.accent = 'sky';
+        localStorage.setItem(ACCENT_DEFAULT_MIGRATION_KEY, 'done');
+        persist();
+      }
+    } catch (error) {
+      // Keep the interface usable if browser storage is disabled.
+    }
     state.timetable ||= clone(TIMETABLE);
     state.students.forEach(student => { student.className ||= state.classes[0] || '9А'; });
 
@@ -118,10 +130,10 @@
         select.innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       });
     }
-    const ACCENT_THEME_NAMES = { orange:'Оранжевая', red:'Красная', mono:'Монохромная', blue:'Синяя', purple:'Фиолетовая', sky:'Небесная' };
+    const ACCENT_THEME_NAMES = { sky:'Небесная', red:'Красная', mono:'Монохромная', blue:'Синяя', purple:'Фиолетовая', orange:'Оранжевая' };
     function applyTheme() {
       const mode = state.settings.theme === 'dark' ? 'dark' : 'light';
-      const accent = Object.prototype.hasOwnProperty.call(ACCENT_THEME_NAMES, state.settings.accent) ? state.settings.accent : 'orange';
+      const accent = Object.prototype.hasOwnProperty.call(ACCENT_THEME_NAMES, state.settings.accent) ? state.settings.accent : 'sky';
       state.settings.theme = mode;
       state.settings.accent = accent;
       document.documentElement.dataset.theme = mode;
