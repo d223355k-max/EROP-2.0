@@ -148,10 +148,10 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses shared same-origin assets and a fresh cache version', () => {
-  assert.match(index, /portal\.css\?v=20261225-2642-alpha1/);
-  assert.match(index, /portal\.js\?v=20261225-2642-alpha1/);
-  assert.match(mobile, /portal\.css\?v=20261225-2642-alpha1/);
-  assert.match(mobile, /portal\.js\?v=20261225-2642-alpha1/);
+  assert.match(index, /portal\.css\?v=20261225-2643-alpha1/);
+  assert.match(index, /portal\.js\?v=20261225-2643-alpha1/);
+  assert.match(mobile, /portal\.css\?v=20261225-2643-alpha1/);
+  assert.match(mobile, /portal\.js\?v=20261225-2643-alpha1/);
   assert.doesNotMatch(mobile, /raw\.githubusercontent\.com/);
 });
 
@@ -212,7 +212,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261225-2642-alpha1/);
+  assert.match(index, /portal\.css\?v=20261225-2643-alpha1/);
 });
 
 
@@ -245,10 +245,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.2-alpha');
-  assert.match(index, /portal\.css\?v=20261225-2642-alpha1/);
-  assert.match(index, /portal\.js\?v=20261225-2642-alpha1/);
-  assert.match(mobile, /20261225-2642-alpha1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.3-alpha');
+  assert.match(index, /portal\.css\?v=20261225-2643-alpha1/);
+  assert.match(index, /portal\.js\?v=20261225-2643-alpha1/);
+  assert.match(mobile, /20261225-2643-alpha1/);
 });
 
 
@@ -514,11 +514,11 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.4.2-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4.3-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
-    assert.match(page, /aria-label="Версия EROP 2\.6\.4\.2-alpha"/);
+    assert.match(page, /aria-label="Версия EROP 2\.6\.4\.3-alpha"/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.4.2-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4.3-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
 });
@@ -629,7 +629,7 @@ test('2.6.4.2-alpha audits all six role menus for their own destinations', () =>
 test('2.6.4.2-alpha isolates dashboard greetings and profile names by role', () => {
   for (const greeting of [
     'Здравствуйте, ученик!',
-    'Здравствуйте, родитель!',
+    'Здравствуйте! Рады видеть вас в родительском кабинете.',
     'Здравствуйте, классный руководитель!',
     'Здравствуйте, предметный учитель!',
     'Здравствуйте, администратор!',
@@ -682,5 +682,201 @@ test('2.6.4.2-alpha preserves validated profile names separately for all six rol
   assert.match(storage, /profileNamesInput\[role\]\.trim\(\)\.slice\(0, 80\)/);
   assert.match(app, /profileNamesByRole\[state\.currentRole\]/);
   assert.match(app, /state\.settings\.profileNamesByRole\[state\.currentRole\]\s*=\s*value/);
+});
+
+
+
+test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
+  const objectDeclaration = name => {
+    const start = app.indexOf('    const ' + name + ' = {');
+    const end = app.indexOf('\\n    };', start);
+    assert.ok(start >= 0 && end > start, 'Missing constant ' + name);
+    return app.slice(start, end + 7);
+  };
+  const functionSlice = (startMarker, endMarker) => {
+    const start = app.indexOf(startMarker);
+    const end = app.indexOf(endMarker, start);
+    assert.ok(start >= 0 && end > start, 'Cannot isolate ' + startMarker);
+    return app.slice(start, end);
+  };
+
+  const source = [
+    'const ROLE_NAMES = ' + app.match(/const ROLE_NAMES = (\\{[\\s\\S]*?\\n    \\};)/)[1] + ';',
+    objectDeclaration('DEFAULT_CHAT_BY_ROLE'),
+    objectDeclaration('MENU'),
+    objectDeclaration('VIEW_TITLES'),
+    objectDeclaration('ROLE_VIEW_TITLES'),
+    objectDeclaration('CHAT_TITLES'),
+    functionSlice('    function onMenuClick(event) {', "    $('#sidebarMenu').addEventListener('click', onMenuClick);"),
+    functionSlice('    function markActiveMenu(id) {', '    function canAccessView(role, view) {'),
+    functionSlice('    function canAccessView(role, view) {', '    let drawerScrollY = 0;'),
+    functionSlice('    let drawerScrollY = 0;', "    $('#menuBtn').addEventListener('click'")
+  ].join('\\n') + '\\nglobalThis.__api = {openSidebar, closeSidebar, isSidebarOpen, onMenuClick}; globalThis.__menu = MENU; globalThis.__defaults = DEFAULT_CHAT_BY_ROLE;';
+
+  const classList = (...initial) => {
+    const values = new Set(initial);
+    return {
+      contains: name => values.has(name),
+      add: (...names) => names.forEach(name => values.add(name)),
+      remove: (...names) => names.forEach(name => values.delete(name)),
+      toggle: (name, force) => {
+        const next = force === undefined ? !values.has(name) : Boolean(force);
+        if (next) values.add(name); else values.delete(name);
+        return next;
+      }
+    };
+  };
+
+  const sidebar = {
+    classList: classList(),
+    scrollTop: 0,
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; }
+  };
+  const scrim = {classList:classList()};
+  const menuButton = {
+    attributes:{'aria-expanded':'false'},
+    focusCount:0,
+    setAttribute(name,value) { this.attributes[name]=value; },
+    focus() { this.focusCount += 1; }
+  };
+  const viewTitle = {textContent:''};
+  const body = {classList:classList(),style:{top:''}};
+  const documentElement = {scrollTop:0};
+  const document = {body,documentElement};
+  const window = {
+    scrollY:210,
+    scrollTo(options) {
+      this.scrollY = options.top;
+      documentElement.scrollTop = options.top;
+    }
+  };
+  let navLinks=[];
+  let viewPanels=[];
+  let renderCount=0;
+  const pendingFrames=[];
+  const $ = selector => {
+    if (selector === '#sidebar') return sidebar;
+    if (selector === '#scrim') return scrim;
+    if (selector === '#menuBtn') return menuButton;
+    if (selector === '#viewTitle') return viewTitle;
+    if (selector === '#sidebarMenu .nav-link.active') return navLinks.find(link=>link.classList.contains('active')) || null;
+    if (selector === '.nav-link') return navLinks;
+    if (selector === '.view-panel') return viewPanels;
+    throw new Error('Unexpected selector in drawer test: ' + selector);
+  };
+  const sandbox = {
+    state:{currentRole:null,currentView:'dashboard',currentChatType:'class'},
+    document,
+    window,
+    $,
+    requestAnimationFrame:callback=>pendingFrames.push(callback),
+    renderCurrentView:()=>{renderCount+=1;},
+    showToast:()=>{}
+  };
+  runInNewContext(source,sandbox);
+  const flushFrames=()=>pendingFrames.splice(0).forEach(callback=>callback());
+  const roles=Object.keys(sandbox.__menu);
+  assert.deepEqual(roles.slice().sort(),['admin','classTeacher','director','parent','student','subjectTeacher'].sort());
+
+  let totalMenuClicks=0;
+  for (const role of roles) {
+    const menu=sandbox.__menu[role];
+    sandbox.state.currentRole=role;
+    sandbox.state.currentView='dashboard';
+    sandbox.state.currentChatType=sandbox.__defaults[role];
+    navLinks=menu.map(item=>({
+      dataset:{
+        view:item[0].startsWith('chat-')?'common-chat':item[0],
+        menuId:item[0],
+        chat:item[3]
+      },
+      classList:classList(),
+      focusCount:0,
+      focus(){this.focusCount+=1;},
+      setAttribute(){},
+      removeAttribute(){}
+    }));
+    viewPanels=[...new Set(['dashboard',...menu.map(item=>item[0].startsWith('chat-')?'common-chat':item[0])])]
+      .map(view=>({id:'view-'+view,classList:classList()}));
+
+    window.scrollY=210;
+    documentElement.scrollTop=210;
+    for (let index=0; index<menu.length; index+=1) {
+      const item=menu[index];
+      const link=navLinks[index];
+      const beforeView=sandbox.state.currentView;
+      const beforeChat=sandbox.state.currentChatType;
+      const beforeScroll=window.scrollY;
+
+      sandbox.__api.openSidebar();
+      assert.equal(sidebar.classList.contains('open'),true,role+' opens before '+item[2]);
+      assert.equal(body.classList.contains('drawer-open'),true,role+' locks page before '+item[2]);
+      assert.equal(scrim.classList.contains('show'),true,role+' shows scrim before '+item[2]);
+      assert.equal(menuButton.attributes['aria-expanded'],'true');
+      flushFrames();
+
+      sandbox.__api.onMenuClick({target:{closest:selector=>selector==='[data-view]'?link:null}});
+      const destination=item[0].startsWith('chat-')?'common-chat':item[0];
+      assert.equal(sandbox.state.currentView,destination,role+' opens '+item[2]);
+      assert.equal(sidebar.classList.contains('open'),false,role+' closes after '+item[2]);
+      assert.equal(scrim.classList.contains('show'),false,role+' removes scrim after '+item[2]);
+      assert.equal(body.classList.contains('drawer-open'),false,role+' unlocks after '+item[2]);
+      assert.equal(body.style.top,'',role+' clears body offset after '+item[2]);
+      assert.equal(menuButton.attributes['aria-expanded'],'false');
+      assert.equal(sidebar.attributes['aria-hidden'],'true');
+      const chatType=item[3]||beforeChat;
+      const shouldReset=destination!==beforeView||chatType!==beforeChat;
+      assert.equal(window.scrollY,shouldReset?0:beforeScroll,role+' scroll policy after '+item[2]);
+
+      // Critical presentation loop: reopen immediately after every selection.
+      sandbox.__api.openSidebar();
+      assert.equal(sandbox.__api.isSidebarOpen(),true,role+' reopens after '+item[2]);
+      assert.equal(body.classList.contains('drawer-open'),true,role+' relocks after '+item[2]);
+      assert.equal(scrim.classList.contains('show'),true,role+' restores scrim after '+item[2]);
+      assert.equal(menuButton.attributes['aria-expanded'],'true');
+      flushFrames();
+      totalMenuClicks+=1;
+    }
+    sandbox.__api.closeSidebar();
+    assert.equal(sandbox.__api.isSidebarOpen(),false,role+' closes at end of stress run');
+    assert.equal(body.classList.contains('drawer-open'),false,role+' releases page at end of stress run');
+    assert.equal(scrim.classList.contains('show'),false,role+' clears overlay at end of stress run');
+  }
+  assert.equal(totalMenuClicks,Object.values(sandbox.__menu).reduce((sum,menu)=>sum+menu.length,0));
+  assert.ok(renderCount>=totalMenuClicks,'Every menu item should render its destination');
+});
+
+test('2.6.4.3-alpha repairs stale drawer flags and cancels focus queued before an immediate close', () => {
+  assert.match(app,/if \(!sidebar\.classList\.contains\('open'\) \|\| !body\.classList\.contains\('drawer-open'\)\) return;/);
+  assert.match(app,/function isSidebarOpen\(\)/);
+  assert.match(css,/\.sidebar\s*\{[\s\S]*visibility:\s*hidden;[\s\S]*pointer-events:\s*none/);
+  assert.match(css,/\.sidebar\.open\s*\{[\s\S]*visibility:\s*visible;[\s\S]*pointer-events:\s*auto/);
+  assert.match(css,/\.scrim\.show\s*\{[\s\S]*pointer-events:\s*auto/);
+});
+
+test('2.6.4.3-alpha uses role-specific parent greeting even when a student profile name exists', () => {
+  const roleGreetings=objectDeclaration('ROLE_GREETINGS');
+  const roleGreeting=functionSlice('    function roleGreeting(role) {','    // One-time migration');
+  const sandbox={state:{settings:{profileNamesByRole:{student:'Имя ученика'}}}};
+  runInNewContext(roleGreetings+'\\n'+roleGreeting+'\\nglobalThis.__greet=roleGreeting;',sandbox);
+  assert.equal(sandbox.__greet('parent'),'Здравствуйте! Рады видеть вас в родительском кабинете.');
+  assert.equal(sandbox.__greet('student'),'Здравствуйте, ученик!');
+  for (const role of ['classTeacher','subjectTeacher','admin','director']) {
+    assert.ok(sandbox.__greet(role).startsWith('Здравствуйте,'));
+  }
+});
+
+test('2.6.4.3-alpha prevents horizontal journal scrolling and keeps the Android high-DPR viewport readable', () => {
+  assert.match(index,/viewport-fit=cover/);
+  assert.match(css,/@media \(max-width: 850px\)[\s\S]*html,[\s\S]*overflow-x: clip/);
+  assert.match(css,/\.table-wrap\s*\{[\s\S]*overflow: visible/);
+  assert.match(css,/\.table-wrap table\s*\{[\s\S]*min-width: 0/);
+  assert.match(css,/\.table-wrap tbody tr\s*\{[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(css,/@media \(max-width: 480px\)[\s\S]*body \{ font-size: 14px; \}/);
+  assert.match(css,/@media \(max-width: 480px\)[\s\S]*input, select, textarea \{ font-size: 16px; \}/);
+  assert.match(css,/\.sidebar-menu\s*\{[\s\S]*overflow-y: auto/);
+  assert.match(css,/\.sidebar \.account-card/);
+  assert.match(css,/\.sidebar \.sidebar-logout/);
 });
 
