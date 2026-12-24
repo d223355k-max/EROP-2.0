@@ -84,3 +84,24 @@ test('the demo explicitly avoids claiming server-side security', () => {
   assert.match(index, /Авторизация: демонстрационная/);
   assert.match(read('README.md'), /не являются защитой/);
 });
+
+test('mobile layout supports safe areas, keyboard resizing and touch-sized controls', () => {
+  assert.match(index, /viewport-fit=cover/);
+  assert.match(index, /interactive-widget=resizes-content/);
+  assert.match(css, /--safe-top:\s*env\(safe-area-inset-top/);
+  assert.match(css, /--safe-bottom:\s*env\(safe-area-inset-bottom/);
+  assert.match(css, /@media \(max-width: 620px\)/);
+  assert.match(css, /grid-template-areas:[\s\S]*"menu title"[\s\S]*"actions actions"/);
+  assert.match(css, /min-height: var\(--mobile-target\)/);
+  assert.match(css, /overflow-x: clip/);
+  assert.match(css, /overscroll-behavior-x: contain/);
+  assert.match(css, /height: min\(66dvh, 680px\)/);
+});
+
+test('mobile navigation is keyboard accessible and unlocks after rotation', () => {
+  assert.match(app, /firstAction\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(app, /event\.key === 'Tab' && drawerIsOpen/);
+  assert.match(app, /event\.key === 'Escape' && drawerIsOpen/);
+  assert.match(app, /window\.addEventListener\('resize'/);
+  assert.match(app, /closeSidebar\(\);/);
+});

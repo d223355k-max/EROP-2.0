@@ -260,6 +260,10 @@
       $('#sidebar').classList.add('open');
       $('#scrim').classList.add('show');
       $('#menuBtn').setAttribute('aria-expanded','true');
+      requestAnimationFrame(() => {
+        const firstAction = $('#sidebar').querySelector('.nav-link, .sidebar-logout');
+        firstAction?.focus({ preventScroll: true });
+      });
     }
     function closeSidebar(resetToTop=false) {
       const wasOpen = $('#sidebar').classList.contains('open');
@@ -629,9 +633,48 @@
     }
     $('#globalSearch').addEventListener('input', applySearch);
     document.addEventListener('keydown', event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#globalSearch').focus(); }
-      if (event.key === 'Escape') closeSidebar();
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        $('#globalSearch').focus();
+      }
+
+      const drawerIsOpen = document.body.classList.contains('drawer-open');
+      if (event.key === 'Escape' && drawerIsOpen) {
+        event.preventDefault();
+        closeSidebar();
+        $('#menuBtn').focus({ preventScroll: true });
+        return;
+      }
+
+      if (event.key === 'Tab' && drawerIsOpen) {
+        const drawer = $('#sidebar');
+        const focusable = Array.from(drawer.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(element => element.getClientRects().length > 0);
+        if (!focusable.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !drawer.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !drawer.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     });
+
+    // При повороте телефона в широкую ориентацию снимаем мобильную блокировку.
+    window.addEventListener('resize', () => {
+      if (!window.matchMedia('(max-width: 850px)').matches &&
+          document.body.classList.contains('drawer-open')) {
+        closeSidebar();
+      }
+    }, { passive: true });
 
 
 
