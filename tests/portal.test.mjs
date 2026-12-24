@@ -148,8 +148,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-263-alpha3/);
-  assert.match(index, /portal\.js\?v=20261224-263-alpha3/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha4/);
+  assert.match(index, /portal\.js\?v=20261224-263-alpha4/);
 });
 
 
@@ -209,7 +209,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-263-alpha3/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha4/);
 });
 
 
@@ -243,9 +243,9 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 
 test('release metadata reflects the current interface update', () => {
   assert.equal(JSON.parse(read('package.json')).version, '2.6.3-alpha');
-  assert.match(index, /portal\.css\?v=20261224-263-alpha3/);
-  assert.match(index, /portal\.js\?v=20261224-263-alpha3/);
-  assert.match(mobile, /20261224-263-alpha3/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha4/);
+  assert.match(index, /portal\.js\?v=20261224-263-alpha4/);
+  assert.match(mobile, /20261224-263-alpha4/);
 });
 
 
