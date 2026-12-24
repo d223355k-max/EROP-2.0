@@ -156,7 +156,7 @@
         button.classList.toggle('selected', selected);
       });
       const browserColor = document.querySelector('meta[name="theme-color"]');
-      if (browserColor) browserColor.setAttribute('content', mode === 'dark' ? '#101b2b' : '#eaf4ff');
+      if (browserColor) browserColor.setAttribute('content', mode === 'dark' ? '#000000' : '#eaf4ff');
     }
     function setAccentTheme(accent) {
       if (!Object.prototype.hasOwnProperty.call(ACCENT_THEME_NAMES, accent)) return;
