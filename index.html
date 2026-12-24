@@ -7,7 +7,7 @@
   <meta name="description" content="Расширенный локальный демонстрационный прототип школьного портала">
   <meta name="color-scheme" content="light dark">
   <title>Школьный портал — единая система</title>
-  <link rel="stylesheet" href="assets/css/portal.css?v=20261224-motion-drawer1">
+  <link rel="stylesheet" href="assets/css/portal.css?v=20261224-dashboard-polish1">
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -50,7 +50,10 @@
             <h2>Вход в портал</h2>
             <p>Выберите, в каком кабинете хотите посмотреть систему.</p>
           </div>
-          <button type="button" class="codes-help-button" id="codesHelpBtn">А где коды входа?</button>
+          <div class="auth-heading-actions">
+            <button type="button" class="icon-btn auth-theme-button" id="authThemeBtn" title="Сменить тему" aria-label="Сменить тему">☾</button>
+            <button type="button" class="codes-help-button" id="codesHelpBtn">А где коды входа?</button>
+          </div>
         </div>
         <div id="roleGrid" class="role-grid" aria-label="Выбор роли">
           <button type="button" class="role-option" data-role="student"><span class="role-icon">🎓</span><span class="role-name">Ученик</span></button>
@@ -63,7 +66,7 @@
         <div class="role-selection-hint">Нажмите на карточку роли, чтобы сразу открыть соответствующий кабинет.</div>
       </div>
     </div>
-    <div class="auth-version-badge" aria-label="Версия EROP 2.5.0">
+    <div class="auth-version-badge" aria-label="Версия EROP 2.6.0">
       <span class="auth-version-pulse" aria-hidden="true"></span>
       <span class="auth-version-name">EROP</span>
       <span class="auth-version-divider" aria-hidden="true"></span>
@@ -86,7 +89,7 @@
   <div id="app" class="app-shell hidden">
     <aside id="sidebar" class="sidebar" aria-label="Основная навигация">
       <div class="sidebar-brand">
-        <div class="brand-mark">ШП</div>
+        <img class="sidebar-logo" src="assets/images/erop-logo.svg" alt="" width="48" height="48">
         <div><strong>Школьный портал</strong><small>Единая система</small></div>
       </div>
       <div class="sidebar-caption">Рабочее пространство</div>
@@ -97,7 +100,7 @@
         <small><span class="status-dot"></span>Локальная демо-сессия</small>
         <small id="sidebarSubject"></small>
       </div>
-      <button id="logoutBtn" class="outline-btn sidebar-logout">↩ Выйти из кабинета</button>
+      <button id="logoutBtn" class="outline-btn sidebar-logout">⇄ Сменить роль</button>
     </aside>
     <div id="scrim" class="scrim"></div>
 
@@ -118,31 +121,23 @@
         <!-- Обзор -->
         <section id="view-dashboard" class="view-panel active">
           <div class="hero-card">
+            <div class="auth-contours auth-contours-welcome" aria-hidden="true">
+              <span class="auth-contour auth-contour-white"></span>
+              <span class="auth-contour auth-contour-sky"></span>
+              <span class="auth-contour auth-contour-black"></span>
+            </div>
             <div class="hero-copy"><div class="eyebrow">ВАШ ШКОЛЬНЫЙ ДЕНЬ</div><h2 id="dashboardGreeting">Рады видеть вас!</h2><p id="dashboardSubtitle">Вся важная информация собрана на одной странице.</p></div>
             <div class="hero-mark">✦</div>
           </div>
           <div id="dashboardStats" class="stats-grid"></div>
-          <div class="dashboard-grid">
-            <div class="card">
-              <div class="card-head"><div><h3>Быстрый доступ</h3><p>Переходите к нужному разделу одним нажатием</p></div></div>
+          <div class="dashboard-grid dashboard-grid-clean">
+            <div class="card dashboard-quick-card">
+              <div class="card-head"><div><h3>Быстрый доступ</h3><p>Нужные разделы в одном нажатии</p></div></div>
               <div id="quickActions" class="quick-grid"></div>
             </div>
-            <div class="card">
-              <div class="card-head"><div><h3>Последние объявления</h3><p>Новости и сообщения школы</p></div><button class="text-button" data-go="announcements">Все объявления →</button></div>
-              <div id="dashboardAnnouncements" class="list-stack"></div>
-            </div>
-            <div class="card">
-              <div class="card-head"><div><h3>Ближайшие задания</h3><p>Не забудьте выполнить домашнюю работу</p></div><button class="text-button" data-go="student-homework">Все задания →</button></div>
-              <div id="dashboardHomework" class="list-stack"></div>
-            </div>
-            <div class="card">
-              <div class="card-head"><div><h3>Ближайшие события</h3><p>Школьный календарь</p></div><button class="text-button" data-go="calendar">Открыть календарь →</button></div>
-              <div id="dashboardEvents" class="list-stack"></div>
-            </div>
-            <div class="card">
-              <div class="card-head"><div><h3>Подсказка</h3><p>Как работает этот прототип</p></div></div>
-              <div class="mini-item"><strong>Данные сохраняются автоматически</strong><small>Оценки, задания, объявления и сообщения останутся в этом браузере после перезагрузки страницы.</small></div>
-              <div class="mini-item" style="margin-top:8px"><strong>Это пока не сетевой сервис</strong><small>Для одновременной работы нескольких людей понадобится сервер и база данных.</small></div>
+            <div class="card dashboard-highlights-card">
+              <div class="card-head"><div><h3>Коротко о главном</h3><p>Объявления, задания и ближайшие события — в одной ленте</p></div></div>
+              <div id="dashboardHighlights" class="dashboard-highlights" aria-live="polite"></div>
             </div>
           </div>
         </section>
@@ -367,11 +362,21 @@
         </div>
         <div class="credits-row credits-leads">
           <article class="credit-card lead">
+            <div class="auth-contours auth-contours-login" aria-hidden="true">
+              <span class="auth-contour auth-contour-white"></span>
+              <span class="auth-contour auth-contour-sky"></span>
+              <span class="auth-contour auth-contour-black"></span>
+            </div>
             <span class="credit-badge">Владелец проекта</span>
             <h3 class="credit-name">Кузнецов Даниил Александрович</h3>
             <p class="credit-role">Владелец проекта, защитник проекта.</p>
           </article>
           <article class="credit-card lead">
+            <div class="auth-contours auth-contours-login" aria-hidden="true">
+              <span class="auth-contour auth-contour-white"></span>
+              <span class="auth-contour auth-contour-sky"></span>
+              <span class="auth-contour auth-contour-black"></span>
+            </div>
             <span class="credit-badge">Защитник проекта</span>
             <h3 class="credit-name">Илюшин Фёдор Алексеевич</h3>
             <p class="credit-role">Защитник проекта.</p>
@@ -404,8 +409,8 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="assets/js/core/utils.js?v=20261224-motion-drawer1"></script>
-  <script defer src="assets/js/core/storage.js?v=20261224-motion-drawer1"></script>
-  <script defer src="assets/js/portal.js?v=20261224-motion-drawer1"></script>
+  <script defer src="assets/js/core/utils.js?v=20261224-dashboard-polish1"></script>
+  <script defer src="assets/js/core/storage.js?v=20261224-dashboard-polish1"></script>
+  <script defer src="assets/js/portal.js?v=20261224-dashboard-polish1"></script>
 </body>
 </html>
