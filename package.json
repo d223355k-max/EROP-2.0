@@ -1,8 +1,8 @@
 {
   "name": "erop-2.0",
-  "version": "2.0.3",
+  "version": "2.3.5",
   "private": true,
-  "description": "Адаптивный демонстрационный школьный портал EROP 2.0",
+  "description": "EROP — адаптивная демонстрационная платформа школьного пространства с интерфейсами для учеников, родителей, учителей и администрации.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node --check assets/js/core/utils.js && node --check assets/js/core/storage.js && node --check assets/js/portal.js"
