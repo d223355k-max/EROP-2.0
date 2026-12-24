@@ -7,7 +7,7 @@
   <meta name="description" content="Расширенный локальный демонстрационный прототип школьного портала">
   <meta name="color-scheme" content="light dark">
   <title>Школьный портал — единая система</title>
-  <link rel="stylesheet" href="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/css/portal.css?v=20261224-sky-launch1">
+  <link rel="stylesheet" href="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/css/portal.css?v=20261224-motion-drawer1">
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -21,6 +21,11 @@
     </div>
     <div class="auth-layout">
       <div class="auth-intro">
+        <div class="auth-contours auth-contours-welcome" aria-hidden="true">
+          <span class="auth-contour auth-contour-white"></span>
+          <span class="auth-contour auth-contour-sky"></span>
+          <span class="auth-contour auth-contour-black"></span>
+        </div>
         <div class="brand-mark">ШП</div>
         <div class="auth-intro-content">
           <div class="eyebrow" style="color:rgba(255,255,255,.72)">ЕДИНОЕ ШКОЛЬНОЕ ПРОСТРАНСТВО</div>
@@ -35,6 +40,11 @@
       </div>
 
       <div class="auth-card">
+        <div class="auth-contours auth-contours-login" aria-hidden="true">
+          <span class="auth-contour auth-contour-white"></span>
+          <span class="auth-contour auth-contour-sky"></span>
+          <span class="auth-contour auth-contour-black"></span>
+        </div>
         <div class="auth-card-heading">
           <div>
             <h2>Вход в портал</h2>
@@ -53,7 +63,7 @@
         <div class="role-selection-hint">Нажмите на карточку роли, чтобы сразу открыть соответствующий кабинет.</div>
       </div>
     </div>
-    <div class="auth-version-badge" aria-label="Версия EROP 2.4.0">
+    <div class="auth-version-badge" aria-label="Версия EROP 2.5.0">
       <span class="auth-version-pulse" aria-hidden="true"></span>
       <span class="auth-version-name">EROP</span>
       <span class="auth-version-divider" aria-hidden="true"></span>
@@ -93,7 +103,7 @@
 
     <main class="app-main">
       <header class="topbar">
-        <button id="menuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <button id="menuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Открыть боковую панель" aria-expanded="false" aria-controls="sidebar">☰</button>
         <div class="topbar-title"><h1 id="viewTitle">Обзор</h1><small id="dateLabel">Школьное пространство</small></div>
         <div class="topbar-actions">
           <div class="search-wrap"><span class="search-symbol">⌕</span><input id="globalSearch" class="search-input" type="search" placeholder="Поиск по разделу…" autocomplete="off" aria-label="Поиск по разделу" title="Поиск по текущему разделу · Ctrl+K"></div>
@@ -394,8 +404,8 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/utils.js?v=20261224-sky-launch1"></script>
-  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/storage.js?v=20261224-sky-launch1"></script>
-  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/portal.js?v=20261224-sky-launch1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/utils.js?v=20261224-motion-drawer1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/storage.js?v=20261224-motion-drawer1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/portal.js?v=20261224-motion-drawer1"></script>
 </body>
 </html>
