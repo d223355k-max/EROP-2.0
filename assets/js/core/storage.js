@@ -98,7 +98,7 @@ function normalizePortalData(input) {
   const settings = {
     ...defaults.settings,
     theme: settingsInput.theme === 'dark' ? 'dark' : 'light',
-    accent: allowedAccents.includes(settingsInput.accent) ? settingsInput.accent : 'orange',
+    accent: allowedAccents.includes(settingsInput.accent) ? settingsInput.accent : 'sky',
     profileName: String(settingsInput.profileName || '').slice(0, 80),
     fontScale: settingsInput.fontScale === 'large' ? 'large' : 'normal',
     density: settingsInput.density === 'compact' ? 'compact' : 'comfortable',
