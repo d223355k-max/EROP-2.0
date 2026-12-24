@@ -374,14 +374,13 @@ test('the EROP vector logo is part of the project assets', () => {
   assert.match(logo, /<title id="title">EROP/);
 });
 
-test('2.6.3-alpha sidebar keeps role identity and grouped menu without embedded search', () => {
+test('2.6.3-alpha removes global search from desktop and mobile interfaces', () => {
   for (const page of [index, mobile]) {
     assert.match(page, /id="sidebarRoleBadge"/);
     assert.match(page, /id="sidebarMenu" class="sidebar-menu"/);
-    assert.doesNotMatch(page, /sidebarSearch|sidebar-search|sidebarEmptyState|sidebar-empty/);
-    assert.match(page, /id="globalSearch"/);
+    assert.doesNotMatch(page, /sidebarSearch|sidebar-search|sidebarEmptyState|sidebar-empty|globalSearch|search-wrap|searchEmptyState|Поиск по разделу/);
   }
-  assert.doesNotMatch(app, /sidebarSearch|sidebarEmptyState|filterSidebarMenu|resetSidebarSearch|data-search-text/);
+  assert.doesNotMatch(app, /applySearch|globalSearch|searchEmptyState|data-search=/);
   assert.match(app, /function buildSidebar\(\)/);
 });
 
@@ -449,7 +448,7 @@ test('role switching directly returns to the chooser with or without an open dra
       removeAttribute(name) { delete this.attributes[name]; },
       focus() { this.focused = true; }
     });
-    for (const id of ['sidebar','scrim','menuBtn','logoutBtn','globalSearch','sidebarRoleBadge','sidebarUser','sidebarSubject','app','authScreen']) {
+    for (const id of ['sidebar','scrim','menuBtn','logoutBtn','sidebarRoleBadge','sidebarUser','sidebarSubject','app','authScreen']) {
       const classes = id === 'sidebar' && openDrawer ? ['open'] :
         id === 'app' ? [] : id === 'authScreen' ? ['hidden'] : [];
       elements.set('#' + id, makeElement(id,classes));
