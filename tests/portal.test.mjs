@@ -132,7 +132,7 @@ test('mobile layout supports safe areas, keyboard resizing and touch-sized contr
   assert.match(css, /--safe-top:\s*env\(safe-area-inset-top/);
   assert.match(css, /--safe-bottom:\s*env\(safe-area-inset-bottom/);
   assert.match(css, /@media \(max-width: 620px\)/);
-  assert.match(css, /grid-template-areas:[\s\S]*"menu title"[\s\S]*"actions actions"/);
+  assert.match(css, /grid-template-areas:\s*"menu title actions"/);
   assert.match(css, /min-height: var\(--mobile-target\)/);
   assert.match(css, /overflow-x: clip/);
   assert.match(css, /overscroll-behavior-x: contain/);
