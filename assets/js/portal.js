@@ -53,36 +53,36 @@
         ['dashboard','⌂','Обзор'],['teacher-students','▦','Журнал и ученики'],['teacher-analytics','▤','Аналитика'],
         ['student-homework','✓','Домашние задания'],['schedule','▦','Расписание'],['announcements','▤','Объявления'],
         ['chat-teacher','✉','Чат с родителями','teacher'],['chat-class','☏','Чат класса','class'],
-        ['gradelog','↻','История оценок'],['notifications','♧','Уведомления'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['gradelog','↻','История оценок'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       subjectTeacher: [
         ['dashboard','⌂','Обзор'],['teacher-students','▦','Журнал по предмету'],['teacher-analytics','▤','Аналитика'],
         ['student-homework','✓','Домашние задания'],['schedule','▦','Расписание'],['announcements','▤','Объявления'],
-        ['chat-class','☏','Чат класса','class'],['notifications','♧','Уведомления'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['chat-class','☏','Чат класса','class'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       student: [
         ['dashboard','⌂','Обзор'],['student-diary','▤','Оценки и дневник'],['student-homework','✓','Домашние задания'],
         ['schedule','▦','Расписание'],['announcements','▤','Объявления'],['chat-class','☏','Чат класса','class'],
-        ['calendar','▦','Календарь'],['notifications','♧','Уведомления'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
+        ['calendar','▦','Календарь'],['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       parent: [
         ['dashboard','⌂','Обзор'],['parent-control','◉','Оценки ребёнка'],['student-homework','✓','Домашние задания'],
         ['schedule','▦','Расписание'],['announcements','▤','Объявления'],['chat-teacher','✉','Чат с учителем','teacher'],
-        ['chat-parent','☏','Чат родителей','parent'],['calendar','▦','Календарь'],['notifications','♧','Уведомления'],
+        ['chat-parent','☏','Чат родителей','parent'],['calendar','▦','Календарь'],
         ['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       admin: [
         ['dashboard','⌂','Обзор'],['teacher-students','▦','Ученики и оценки'],['teacher-analytics','▤','Аналитика'],
         ['gradelog','↻','История оценок'],['student-homework','✓','Домашние задания'],['schedule','▦','Расписание'],
         ['announcements','▤','Объявления'],['chat-staff','✉','Чат персонала','staff'],['attendance','◷','Посещаемость'],
-        ['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],
+        ['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],
         ['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ],
       director: [
         ['dashboard','⌂','Обзор'],['teacher-analytics','▤','Отчёты успеваемости'],['teacher-students','▦','Список учеников'],
         ['gradelog','↻','История оценок'],['schedule','▦','Расписание'],['student-homework','✓','Домашние задания'],
         ['announcements','▤','Объявления'],['chat-staff','✉','Чат персонала','staff'],['attendance','◷','Посещаемость'],
-        ['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],['notifications','♧','Уведомления'],
+        ['calendar','▦','Календарь'],['classes','▧','Классы'],['library','▤','Библиотека'],
         ['authors','✦','Авторы проекта'],['profile','◎','Профиль'],['settings','⚙','Настройки']
       ]
     };
@@ -272,7 +272,6 @@
     }
     let drawerScrollY = 0;
     function openSidebar() {
-      if (!window.matchMedia('(max-width: 850px)').matches) return;
       if ($('#sidebar').classList.contains('open')) return;
       drawerScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       document.body.style.top = `-${drawerScrollY}px`;
@@ -295,9 +294,7 @@
         document.body.style.top = '';
         if (wasOpen) {
           window.scrollTo({top:resetToTop ? 0 : drawerScrollY,left:0,behavior:'instant'});
-          if (window.matchMedia('(max-width: 850px)').matches) {
-            $('#menuBtn').focus({ preventScroll: true });
-          }
+          $('#menuBtn').focus({ preventScroll: true });
         }
       }
     }
@@ -696,11 +693,11 @@
       }
     });
 
-    // При повороте телефона в широкую ориентацию снимаем мобильную блокировку.
+    // При изменении размера окна сохраняем фиксацию прокрутки, пока панель открыта.
+    // Теперь боковая панель работает одинаково на компьютерах и мобильных устройствах.
     window.addEventListener('resize', () => {
-      if (!window.matchMedia('(max-width: 850px)').matches &&
-          document.body.classList.contains('drawer-open')) {
-        closeSidebar();
+      if (document.body.classList.contains('drawer-open')) {
+        document.body.style.top = `-${drawerScrollY}px`;
       }
     }, { passive: true });
 
