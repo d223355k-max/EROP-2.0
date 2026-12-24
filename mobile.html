@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#a9430c">
+  <meta name="description" content="Расширенный локальный демонстрационный прототип школьного портала">
+  <meta name="color-scheme" content="light dark">
+  <title>Школьный портал — единая система</title>
+  <link rel="stylesheet" href="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/css/portal.css?v=20261224-mobile1">
+</head>
+<body>
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-layout">
+      <div class="auth-intro">
+        <div class="brand-mark">ШП</div>
+        <div class="auth-intro-content">
+          <div class="eyebrow" style="color:rgba(255,255,255,.72)">ЕДИНОЕ ШКОЛЬНОЕ ПРОСТРАНСТВО</div>
+          <h1>Школа. Учёба. Общение.</h1>
+          <p>Один портал для учеников, родителей, учителей и администрации. Всё важное — в одном понятном месте.</p>
+          <div class="intro-points">
+            <div class="intro-point"><span>✓</span><span>Электронный журнал и дневник</span></div>
+            <div class="intro-point"><span>✓</span><span>Домашние задания и расписание</span></div>
+            <div class="intro-point"><span>✓</span><span>Объявления и школьные чаты</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-card-heading">
+          <div>
+            <h2>Вход в портал</h2>
+            <p>Выберите, в каком кабинете хотите посмотреть систему.</p>
+          </div>
+          <button type="button" class="codes-help-button" id="codesHelpBtn">А где коды входа?</button>
+        </div>
+        <div id="roleGrid" class="role-grid" aria-label="Выбор роли">
+          <button type="button" class="role-option" data-role="student"><span class="role-icon">🎓</span><span class="role-name">Ученик</span></button>
+          <button type="button" class="role-option" data-role="parent"><span class="role-icon">👨‍👩‍👧</span><span class="role-name">Родитель</span></button>
+          <button type="button" class="role-option" data-role="classTeacher"><span class="role-icon">📚</span><span class="role-name">Классный учитель</span></button>
+          <button type="button" class="role-option" data-role="subjectTeacher"><span class="role-icon">🧪</span><span class="role-name">Предметный учитель</span></button>
+          <button type="button" class="role-option" data-role="admin"><span class="role-icon">🛠️</span><span class="role-name">Администратор</span></button>
+          <button type="button" class="role-option" data-role="director"><span class="role-icon">🏫</span><span class="role-name">Директор</span></button>
+        </div>
+        <div class="role-selection-hint">Нажмите на карточку роли, чтобы сразу открыть соответствующий кабинет.</div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="codesInfoDialog" class="codes-info-dialog" aria-labelledby="codesInfoTitle">
+    <div class="codes-dialog-top">
+      <span class="codes-dialog-kicker">ИНФОРМАЦИЯ О ДОСТУПЕ</span>
+      <button type="button" class="codes-dialog-close" id="closeCodesInfo" aria-label="Закрыть">×</button>
+    </div>
+    <h2 id="codesInfoTitle">А где коды входа?</h2>
+    <p>Сейчас портал работает в демонстрационном режиме, поэтому для просмотра кабинета достаточно выбрать нужную роль.</p>
+    <p>Когда проект будет размещён на сервере, появятся индивидуальные коды входа. Их проверка будет выполняться на сервере, чтобы ограничивать доступ к кабинетам.</p>
+    <button type="button" class="primary-btn codes-dialog-ok" id="closeCodesInfoOk">Понятно</button>
+  </dialog>
+
+  <div id="app" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar" aria-label="Основная навигация">
+      <div class="sidebar-brand">
+        <div class="brand-mark">ШП</div>
+        <div><strong>Школьный портал</strong><small>Единая система</small></div>
+      </div>
+      <div class="sidebar-caption">Рабочее пространство</div>
+      <nav><ul id="sidebarMenu" class="sidebar-menu"></ul></nav>
+      <div class="sidebar-spacer"></div>
+      <div class="account-card">
+        <strong id="sidebarUser">Пользователь</strong>
+        <small><span class="status-dot"></span>Локальная демо-сессия</small>
+        <small id="sidebarSubject"></small>
+      </div>
+      <button id="logoutBtn" class="outline-btn sidebar-logout">↩ Выйти из кабинета</button>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <main class="app-main">
+      <header class="topbar">
+        <button id="menuBtn" class="icon-btn mobile-menu-btn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="topbar-title"><h1 id="viewTitle">Обзор</h1><small id="dateLabel">Школьное пространство</small></div>
+        <div class="topbar-actions">
+          <div class="search-wrap"><span class="search-symbol">⌕</span><input id="globalSearch" class="search-input" type="search" placeholder="Поиск по разделу…" autocomplete="off" aria-label="Поиск по разделу" title="Поиск по текущему разделу · Ctrl+K"></div>
+          <span class="local-chip" title="Данные хранятся в этом браузере">Демо · локально</span>
+          <button id="themeBtn" class="icon-btn" type="button" title="Сменить тему" aria-label="Сменить тему">☾</button>
+          <button id="bellBtn" class="icon-btn" type="button" title="Уведомления" aria-label="Уведомления">🔔<span id="bellCount" class="notification-count hidden">0</span></button>
+          <button id="clockBtn" class="icon-btn" type="button" title="Текущее время" aria-label="Текущее время">◷</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Обзор -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="hero-card">
+            <div class="hero-copy"><div class="eyebrow">ВАШ ШКОЛЬНЫЙ ДЕНЬ</div><h2 id="dashboardGreeting">Рады видеть вас!</h2><p id="dashboardSubtitle">Вся важная информация собрана на одной странице.</p></div>
+            <div class="hero-mark">✦</div>
+          </div>
+          <div id="dashboardStats" class="stats-grid"></div>
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-head"><div><h3>Быстрый доступ</h3><p>Переходите к нужному разделу одним нажатием</p></div></div>
+              <div id="quickActions" class="quick-grid"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Последние объявления</h3><p>Новости и сообщения школы</p></div><button class="text-button" data-go="announcements">Все объявления →</button></div>
+              <div id="dashboardAnnouncements" class="list-stack"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Ближайшие задания</h3><p>Не забудьте выполнить домашнюю работу</p></div><button class="text-button" data-go="student-homework">Все задания →</button></div>
+              <div id="dashboardHomework" class="list-stack"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Ближайшие события</h3><p>Школьный календарь</p></div><button class="text-button" data-go="calendar">Открыть календарь →</button></div>
+              <div id="dashboardEvents" class="list-stack"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Подсказка</h3><p>Как работает этот прототип</p></div></div>
+              <div class="mini-item"><strong>Данные сохраняются автоматически</strong><small>Оценки, задания, объявления и сообщения останутся в этом браузере после перезагрузки страницы.</small></div>
+              <div class="mini-item" style="margin-top:8px"><strong>Это пока не сетевой сервис</strong><small>Для одновременной работы нескольких людей понадобится сервер и база данных.</small></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Журнал -->
+        <section id="view-teacher-students" class="view-panel">
+          <div class="page-heading"><div><h2>Ученики и оценки</h2><p>Добавляйте учеников, выставляйте отметки и отслеживайте результаты.</p></div><button id="exportCsvBtn" class="outline-btn">⇩ Экспорт CSV</button></div>
+          <div id="addStudentCard" class="card">
+            <div class="card-head"><div><h3>Добавить ученика</h3><p>Укажите полное имя нового ученика.</p></div><span class="subject-pill">Классный журнал</span></div>
+            <form id="addStudentForm" class="toolbar"><div class="field" style="flex:1"><label for="newStudentName">ФИО ученика</label><input id="newStudentName" maxlength="120" placeholder="Например, Иванов Иван Иванович" required></div><button class="primary-btn" type="submit">＋ Добавить ученика</button></form>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3 id="journalTitle">Классный журнал</h3><p>Выставляйте оценки и управляйте отдельными отметками.</p></div></div>
+            <div class="toolbar journal-toolbar"><div class="field"><label for="journalClassFilter">Показать класс</label><select id="journalClassFilter"><option value="all">Все классы</option></select></div><span class="inline-note" id="journalCountLabel">Все ученики</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Ученик</th><th>Оценки</th><th>Действия</th></tr></thead><tbody id="teacherTableBody"></tbody></table></div>
+            <div id="journalEmpty" class="empty-state hidden">В журнале пока нет учеников.</div>
+            <div class="journal-delete-hint">Чтобы удалить ошибочную отметку, нажмите на маленький крестик рядом с ней. Удаление запрашивает подтверждение и записывается в историю изменений.</div>
+          </div>
+        </section>
+
+        <!-- Аналитика -->
+        <section id="view-teacher-analytics" class="view-panel">
+          <div class="page-heading"><div><h2>Аналитика и отчёты</h2><p>Сводные показатели рассчитываются на основе оценок в журнале.</p></div></div>
+          <div id="analyticsStats" class="stats-grid"></div>
+          <div class="card"><div class="card-head"><div><h3>Успеваемость по ученикам</h3><p>Средний балл и визуальное сравнение без сложных графиков.</p></div></div><div id="analyticsReportList"></div></div>
+          <div class="card"><div class="card-head"><div><h3>Средний балл по предметам</h3><p>Агрегированные данные по всем ученикам.</p></div></div><div id="subjectAveragesList" class="subject-pills"></div></div>
+        </section>
+
+        <!-- Расписание -->
+        <section id="view-schedule" class="view-panel">
+          <div class="page-heading"><div><h2>Расписание уроков</h2><p>Текущий день подсвечивается автоматически по календарю устройства.</p></div></div>
+          <div class="card"><div class="schedule-grid" id="scheduleContent"></div></div>
+          <div class="card" id="timetableEditorCard">
+            <div class="card-head"><div><h3>Конструктор расписания</h3><p>Добавляйте и удаляйте уроки, меняйте предметы местами перетаскиванием или стрелками.</p></div><span class="subject-pill">Локальный редактор</span></div>
+            <form id="lessonForm" class="form-grid no-print">
+              <div class="field"><label for="lessonDay">День недели</label><select id="lessonDay"></select></div>
+              <div class="field"><label for="lessonTime">Начало урока</label><input id="lessonTime" type="time" value="13:10" required></div>
+              <div class="field"><label for="lessonSubject">Предмет</label><select id="lessonSubject"></select></div>
+              <div class="field"><label for="lessonRoom">Кабинет</label><input id="lessonRoom" maxlength="30" placeholder="Например, 204"></div>
+              <div class="wide"><button class="primary-btn" type="submit">＋ Добавить урок</button><button id="resetTimetableBtn" class="outline-btn" type="button" style="margin-left:6px">Вернуть исходное расписание</button></div>
+            </form>
+            <div id="timetableEditor" class="no-print"></div>
+          </div>
+        </section>
+
+        <!-- События -->
+        <section id="view-gradelog" class="view-panel">
+          <div class="page-heading"><div><h2>История изменений</h2><p>Кто и когда выставил или удалил отметку в текущей демо-базе.</p></div></div>
+          <div class="card">
+            <div class="toolbar"><div class="field"><label for="logStudentFilter">Фильтр по ученику</label><select id="logStudentFilter"><option value="all">Все ученики</option></select></div></div>
+            <div id="gradeLogList" class="log-list"></div>
+          </div>
+        </section>
+
+        <!-- Объявления -->
+        <section id="view-announcements" class="view-panel">
+          <div class="page-heading"><div><h2>Объявления школы</h2><p>Важные новости, события и напоминания.</p></div></div>
+          <div id="announceComposer" class="card hidden">
+            <div class="card-head"><div><h3>Новое объявление</h3><p>Сообщение появится в общем списке.</p></div></div>
+            <form id="announceForm" class="form-grid"><div class="field wide"><label for="announceText">Текст объявления</label><textarea id="announceText" maxlength="1200" placeholder="Напишите сообщение для участников школьного портала…" required></textarea></div><div class="wide"><button class="primary-btn" type="submit">Опубликовать объявление</button></div></form>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Лента объявлений</h3><p>Сначала показываются самые новые публикации.</p></div></div><div id="announcementsList"></div></div>
+        </section>
+
+        <!-- Домашние задания -->
+        <section id="view-student-homework" class="view-panel">
+          <div class="page-heading"><div><h2>Домашние задания</h2><p>Сроки, предметы и статус выполнения собраны вместе.</p></div></div>
+          <div id="homeworkComposer" class="card hidden">
+            <div class="card-head"><div><h3>Добавить задание</h3><p>Задайте предмет, описание и срок сдачи.</p></div></div>
+            <form id="homeworkForm" class="form-grid">
+              <div class="field"><label for="homeworkSubject">Предмет</label><select id="homeworkSubject"></select></div>
+              <div class="field"><label for="homeworkDue">Срок сдачи</label><input id="homeworkDue" type="date" required></div>
+              <div class="field wide"><label for="homeworkText">Описание задания</label><textarea id="homeworkText" maxlength="500" placeholder="Например, решить номера 125 и 127" required></textarea></div>
+              <div class="wide"><button class="primary-btn" type="submit">＋ Опубликовать задание</button></div>
+            </form>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Список заданий</h3><p id="homeworkSummary">Задания на ближайшее время.</p></div><div class="field" style="min-width:145px"><label for="homeworkFilter">Показать</label><select id="homeworkFilter"><option value="all">Все задания</option><option value="active">Не выполнено</option><option value="done">Выполнено</option></select></div></div><div id="homeworkList" class="task-list"></div></div>
+        </section>
+
+        <!-- Дневник -->
+        <section id="view-student-diary" class="view-panel">
+          <div class="page-heading"><div><h2>Электронный дневник</h2><p>Оценки по предметам и средний балл выбранного ученика.</p></div></div>
+          <div class="card"><div class="toolbar"><div class="field" style="min-width:min(100%,300px)"><label for="diaryStudentSelect">Демо-профиль ученика</label><select id="diaryStudentSelect"></select></div></div><div id="studentDiaryContent"></div></div>
+        </section>
+
+        <!-- Родитель -->
+        <section id="view-parent-control" class="view-panel">
+          <div class="page-heading"><div><h2>Успеваемость ребёнка</h2><p>Просмотр оценок и текущего среднего балла.</p></div></div>
+          <div class="card"><div class="toolbar"><div class="field" style="min-width:min(100%,300px)"><label for="parentStudentSelect">Выберите профиль ребёнка</label><select id="parentStudentSelect"></select></div></div><div id="parentControlContent"></div></div>
+        </section>
+
+        <!-- Чат -->
+        <section id="view-common-chat" class="view-panel">
+          <div class="page-heading"><div><h2 id="chatViewHeader">Школьный чат</h2><p>Демонстрационная переписка сохраняется в этом браузере.</p></div></div>
+          <div class="card"><div class="chat-shell"><div class="chat-info" id="chatOnlineInfo">Локальная демо-переписка · другие пользователи не подключены</div><div id="chatMessages" class="chat-messages" aria-live="polite"></div><form id="chatForm" class="chat-compose"><input id="chatInputField" maxlength="1000" placeholder="Напишите сообщение…" autocomplete="off" aria-label="Текст сообщения"><button class="primary-btn" type="submit">Отправить</button></form></div></div>
+        </section>
+
+        <!-- Настройки -->
+        <section id="view-settings" class="view-panel">
+          <div class="page-heading"><div><h2>Настройки и данные</h2><p>Внешний вид, резервные копии и управление демонстрационной базой.</p></div></div>
+          <div class="card appearance-card"><div class="card-head"><div><h3>Внешний вид</h3><p>Настройки оформления сохраняются на этом устройстве и применяются ко всем разделам портала.</p></div></div><div class="setting-card"><div><strong>Режим отображения</strong><small>Светлая или тёмная поверхность интерфейса.</small></div><button id="settingsThemeBtn" class="tonal-btn">Сменить тему</button></div><div class="accent-setting"><div class="accent-setting-heading"><div><strong>Цветовая система</strong><small>Выберите единый акцент для кнопок, навигации, карточек и выделений.</small></div><span class="accent-current" id="accentCurrentLabel">Оранжевая</span></div><div class="accent-picker" id="accentThemePicker" role="group" aria-label="Цветовая схема"><button type="button" class="accent-choice" data-accent-choice="orange" aria-pressed="true"><span class="accent-preview accent-preview-orange"><i></i><i></i><i></i></span><span>Оранжевая</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="red" aria-pressed="false"><span class="accent-preview accent-preview-red"><i></i><i></i><i></i></span><span>Красная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="mono" aria-pressed="false"><span class="accent-preview accent-preview-mono"><i></i><i></i><i></i></span><span>Монохромная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="blue" aria-pressed="false"><span class="accent-preview accent-preview-blue"><i></i><i></i><i></i></span><span>Синяя</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="purple" aria-pressed="false"><span class="accent-preview accent-preview-purple"><i></i><i></i><i></i></span><span>Фиолетовая</span><span class="accent-check" aria-hidden="true">✓</span></button></div><p class="accent-footnote">Каждая схема использует согласованные светлые и тёмные оттенки в духе Material 3.</p>
+            <div class="settings-grid preference-grid" aria-label="Дополнительные настройки отображения">
+              <div class="setting-card preference-card">
+                <div><strong>Размер текста</strong><small>Увеличивает основной текст интерфейса.</small></div>
+                <select id="fontScaleSelect" aria-label="Размер текста">
+                  <option value="normal">Обычный</option>
+                  <option value="large">Крупный</option>
+                </select>
+              </div>
+              <div class="setting-card preference-card">
+                <div><strong>Плотность интерфейса</strong><small>Компактный режим показывает больше информации.</small></div>
+                <select id="densitySelect" aria-label="Плотность интерфейса">
+                  <option value="comfortable">Комфортная</option>
+                  <option value="compact">Компактная</option>
+                </select>
+              </div>
+              <label class="setting-card preference-card motion-setting" for="reduceMotionToggle">
+                <span><strong>Уменьшить анимации</strong><small>Подходит тем, кому комфортнее спокойные переходы.</small></span>
+                <input id="reduceMotionToggle" type="checkbox">
+              </label>
+            </div>
+          </div></div>
+          <div class="card"><div class="card-head"><div><h3>Резервная копия</h3><p>Экспортируйте данные перед крупными изменениями.</p></div></div><div class="settings-grid">
+            <div class="setting-card"><div><strong>Скачать копию данных</strong><small>Ученики, оценки, посещаемость, расписание, события, чаты и настройки в JSON.</small></div><button id="exportJsonBtn" class="tonal-btn">Экспорт</button></div>
+            <div class="setting-card"><div><strong>Восстановить данные</strong><small>Загрузить ранее созданную JSON-копию.</small></div><button id="importJsonBtn" class="outline-btn">Импорт</button></div>
+            <div class="setting-card"><div><strong>Экспорт журнала</strong><small>Скачать оценки в формате CSV для таблиц.</small></div><button id="settingsCsvBtn" class="outline-btn">CSV</button></div>
+            <div class="setting-card"><div><strong>Сбросить демо-данные</strong><small>Вернуть исходных учеников, оценки и примеры.</small></div><button id="resetDataBtn" class="danger-btn">Сброс</button></div>
+          </div><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div>
+          <div class="card"><div class="card-head"><div><h3>О проекте</h3><p>Текущие технические ограничения.</p></div></div><div class="mini-item"><strong>Хранилище: браузерное</strong><small>Информация сохраняется через localStorage на одном устройстве. Очистка данных браузера удалит демо-базу.</small></div><div class="mini-item" style="margin-top:8px"><strong>Синхронизация: не подключена</strong><small>Чаты, уведомления, посещаемость, календарь и роли пока не работают между разными устройствами или браузерами.</small></div><div class="mini-item" style="margin-top:8px"><strong>Авторизация: демонстрационная</strong><small>Коды находятся в исходном HTML и доступны для просмотра. Для реального запуска понадобится серверная проверка доступа.</small></div><div class="mini-item" style="margin-top:8px"><strong>Новые разделы</strong><small>Посещаемость, календарь, классы, учебная библиотека, уведомления и редактор расписания также хранятся локально.</small></div></div>
+        </section>
+
+        <!-- Посещаемость -->
+        <section id="view-attendance" class="view-panel">
+          <div class="page-heading"><div><h2>Посещаемость</h2><p>Отмечайте присутствие и просматривайте историю по датам.</p></div><div class="action-row no-print"><button class="outline-btn" type="button" data-print>⇧ Печать / PDF</button></div></div>
+          <div class="card">
+            <div class="toolbar toolbar-card no-print">
+              <div class="field"><label for="attendanceDate">Дата занятий</label><input id="attendanceDate" type="date"></div>
+              <div class="field" id="attendanceClassWrap"><label for="attendanceClass">Класс</label><select id="attendanceClass"></select></div>
+              <div class="field hidden" id="attendanceStudentWrap"><label for="attendanceStudent">Профиль ученика</label><select id="attendanceStudent"></select></div>
+              <button id="attendanceTodayBtn" class="tonal-btn" type="button">Сегодня</button>
+            </div>
+            <div id="attendanceSummary" class="summary-strip"></div>
+            <div id="attendanceList" class="attendance-list"></div>
+            <div class="privacy-note">Демо-отметки сохраняются только в этом браузере. Для реального школьного учёта потребуется серверная база данных и разграничение доступа.</div>
+          </div>
+        </section>
+
+        <!-- Календарь -->
+        <section id="view-calendar" class="view-panel">
+          <div class="page-heading"><div><h2>Календарь событий</h2><p>Контрольные, собрания, олимпиады и другие школьные даты.</p></div><div class="action-row no-print"><button class="outline-btn" type="button" data-print>⇧ Печать / PDF</button></div></div>
+          <div id="eventComposer" class="card hidden no-print">
+            <div class="card-head"><div><h3>Добавить событие</h3><p>Новое событие появится в общем календаре.</p></div></div>
+            <form id="eventForm" class="form-grid">
+              <div class="field"><label for="eventTitle">Название</label><input id="eventTitle" maxlength="100" placeholder="Например, контрольная по физике" required></div>
+              <div class="field"><label for="eventDate">Дата</label><input id="eventDate" type="date" required></div>
+              <div class="field"><label for="eventCategory">Тип события</label><select id="eventCategory"><option>Событие</option><option>Контрольная</option><option>Олимпиада</option><option>Собрание</option><option>Каникулы</option><option>Другое</option></select></div>
+              <div class="field wide"><label for="eventDescription">Описание</label><textarea id="eventDescription" maxlength="500" placeholder="Кабинет, материалы, важные подробности…"></textarea></div>
+              <div class="wide"><button class="primary-btn" type="submit">＋ Добавить в календарь</button></div>
+            </form>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Ближайшие события</h3><p>События отсортированы по дате.</p></div><span class="subject-pill" id="eventCount">0 событий</span></div><div id="eventList" class="event-list"></div></div>
+        </section>
+
+        <!-- Управление классами -->
+        <section id="view-classes" class="view-panel">
+          <div class="page-heading"><div><h2>Управление классами</h2><p>Создавайте классы и распределяйте учеников.</p></div></div>
+          <div class="card no-print" id="classComposer">
+            <div class="card-head"><div><h3>Новый класс</h3><p>Например, 9В или 10Б.</p></div></div>
+            <form id="classForm" class="toolbar"><div class="field" style="flex:1"><label for="newClassName">Название класса</label><input id="newClassName" maxlength="12" placeholder="9В" required></div><button class="primary-btn" type="submit">＋ Создать класс</button></form>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Список классов и учеников</h3><p>Изменения сохраняются в локальной демо-базе.</p></div></div><div id="classList" class="class-list"></div></div>
+        </section>
+
+        <!-- Библиотека -->
+        <section id="view-library" class="view-panel">
+          <div class="page-heading"><div><h2>Учебная библиотека</h2><p>Собирайте памятки, ссылки и полезные материалы по предметам.</p></div><div class="action-row no-print"><button class="outline-btn" type="button" data-print>⇧ Печать / PDF</button></div></div>
+          <div id="materialComposer" class="card hidden no-print">
+            <div class="card-head"><div><h3>Добавить материал</h3><p>Ссылка необязательна — можно сохранить обычную памятку.</p></div></div>
+            <form id="materialForm" class="form-grid">
+              <div class="field"><label for="materialTitle">Название</label><input id="materialTitle" maxlength="100" required placeholder="Название материала"></div>
+              <div class="field"><label for="materialSubject">Предмет</label><select id="materialSubject"></select></div>
+              <div class="field wide"><label for="materialDescription">Описание</label><textarea id="materialDescription" maxlength="700" placeholder="Краткое содержание или полезные заметки…"></textarea></div>
+              <div class="field wide"><label for="materialUrl">Ссылка (необязательно)</label><input id="materialUrl" type="url" maxlength="500" placeholder="https://…"></div>
+              <div class="wide"><button class="primary-btn" type="submit">＋ Сохранить материал</button></div>
+            </form>
+          </div>
+          <div class="card"><div class="toolbar"><div class="field" style="min-width:180px"><label for="libraryFilter">Фильтр по предмету</label><select id="libraryFilter"><option value="all">Все предметы</option></select></div></div><div id="materialList" class="material-list"></div></div>
+        </section>
+
+        <!-- Уведомления -->
+        <section id="view-notifications" class="view-panel">
+          <div class="page-heading"><div><h2>Центр уведомлений</h2><p>Здесь собраны новые объявления, задания и события портала.</p></div><div class="action-row no-print"><button id="markAllReadBtn" class="tonal-btn" type="button">Отметить всё прочитанным</button></div></div>
+          <div class="card"><div class="card-head"><div><h3>Последние уведомления</h3><p id="notificationSummary">Новых уведомлений нет.</p></div></div><div id="notificationList" class="notification-list"></div></div>
+        </section>
+
+        <!-- Профиль -->
+        <section id="view-profile" class="view-panel">
+          <div class="page-heading"><div><h2>Мой профиль</h2><p>Локальные настройки демонстрационного кабинета.</p></div></div>
+          <div class="card">
+            <div class="profile-banner"><div class="profile-avatar" id="profileAvatar">ШП</div><div><h3 id="profileDisplayName">Пользователь портала</h3><p id="profileRoleName">Демонстрационная роль</p></div></div>
+            <form id="profileForm" class="form-grid" style="margin-top:18px">
+              <div class="field wide"><label for="profileNameInput">Отображаемое имя</label><input id="profileNameInput" maxlength="60" placeholder="Как к вам обращаться в интерфейсе"></div>
+              <div class="wide"><button class="primary-btn" type="submit">Сохранить профиль</button></div>
+            </form>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Сведения о сессии</h3><p>Это информация текущего локального демо-входа.</p></div></div><div class="settings-grid"><div class="setting-card"><div><strong>Текущая роль</strong><small id="profileRoleDetail">—</small></div><span class="stat-icon">◎</span></div><div class="setting-card"><div><strong>Режим работы</strong><small>Один браузер · локальная база</small></div><span class="stat-icon">▣</span></div></div><div class="privacy-note">Имя профиля не проверяется сервером и не является настоящей учётной записью. Не сохраняйте здесь личные или конфиденциальные данные.</div></div>
+        </section>
+
+        <!-- Авторы проекта -->
+        <section id="view-authors" class="view-panel">
+          <div class="page-heading"><div><h2>Команда проекта</h2><p>Люди, которые внесли вклад в создание и подготовку школьного портала.</p></div><span class="subject-pill">Команда · 5 участников</span></div>
+          <div class="authors-intro card">
+            <span class="credits-kicker">Создано вместе</span>
+            <h3>Один проект — несколько важных вкладов</h3>
+            <p>Здесь собраны авторы, защитники и помощники проекта.</p>
+          </div>
+          <footer class="project-credits" aria-label="Участники проекта">
+        <div class="credits-heading">
+          <span class="credits-kicker">Команда проекта</span>
+          <h2>В проекте участвовали</h2>
+          <p>Люди, которые внесли вклад в создание и подготовку школьного портала.</p>
+        </div>
+        <div class="credits-row credits-leads">
+          <article class="credit-card lead">
+            <span class="credit-badge">Владелец проекта</span>
+            <h3 class="credit-name">Кузнецов Даниил Александрович</h3>
+            <p class="credit-role">Владелец проекта, защитник проекта.</p>
+          </article>
+          <article class="credit-card lead">
+            <span class="credit-badge">Защитник проекта</span>
+            <h3 class="credit-name">Илюшин Фёдор Алексеевич</h3>
+            <p class="credit-role">Защитник проекта.</p>
+          </article>
+        </div>
+        <div class="credits-row credits-team">
+          <article class="credit-card support">
+            <span class="credit-badge">Помощник</span>
+            <h3 class="credit-name">Горбушина Александра Павловна</h3>
+            <p class="credit-role">Помощник проекта.</p>
+          </article>
+          <article class="credit-card support">
+            <span class="credit-badge">Помощник</span>
+            <h3 class="credit-name">Илюшина Варвара Матвеевна</h3>
+            <p class="credit-role">Помощник проекта.</p>
+          </article>
+          <article class="credit-card support">
+            <span class="credit-badge">Помощник</span>
+            <h3 class="credit-name">Бернштейн Лилия Андреевна</h3>
+            <p class="credit-role">Помощник проекта.</p>
+          </article>
+        </div>
+          </footer>
+        </section>
+
+        <div id="searchEmptyState" class="search-empty hidden" role="status" aria-live="polite">По вашему запросу ничего не найдено.</div>
+      </div>
+
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/utils.js?v=20261224-mobile1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/storage.js?v=20261224-mobile1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/portal.js?v=20261224-mobile1"></script>
+</body>
+</html>
