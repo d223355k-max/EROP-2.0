@@ -109,8 +109,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-sky-launch1/);
-  assert.match(index, /portal\.js\?v=20261224-sky-launch1/);
+  assert.match(index, /portal\.css\?v=20261224-motion-drawer1/);
+  assert.match(index, /portal\.js\?v=20261224-motion-drawer1/);
 });
 
 
@@ -170,7 +170,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-sky-launch1/);
+  assert.match(index, /portal\.css\?v=20261224-motion-drawer1/);
 });
 
 
@@ -203,10 +203,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.4.0');
-  assert.match(index, /portal\.css\?v=20261224-sky-launch1/);
-  assert.match(index, /portal\.js\?v=20261224-sky-launch1/);
-  assert.match(mobile, /20261224-sky-launch1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.5.0');
+  assert.match(index, /portal\.css\?v=20261224-motion-drawer1/);
+  assert.match(index, /portal\.js\?v=20261224-motion-drawer1/);
+  assert.match(mobile, /20261224-motion-drawer1/);
 });
 
 
@@ -243,4 +243,45 @@ test('launch-screen motion follows the selected theme and respects reduced motio
   const launch = css.slice(css.lastIndexOf('EROP 2.4.0'));
   assert.match(launch, /color-mix\(in srgb, var\(--primary\)/);
   assert.match(launch, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.auth-atmosphere::before/);
+});
+
+test('2.5.0 start screens have three animated contour layers on both panels', () => {
+  for (const page of [index, mobile]) {
+    assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 6);
+    assert.match(page, /auth-contours-welcome/);
+    assert.match(page, /auth-contours-login/);
+    assert.match(page, /EROP 2\.5\.0/);
+  }
+  const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
+  assert.match(release, /@keyframes contour-drift-one/);
+  assert.match(release, /@keyframes contour-drift-two/);
+  assert.match(release, /@keyframes contour-drift-three/);
+  assert.match(release, /auth-contour-white/);
+  assert.match(release, /auth-contour-sky/);
+  assert.match(release, /auth-contour-black/);
+  assert.match(release, /html\[data-theme="light"\] \.auth-intro[\s\S]*border-color: #111923/);
+  assert.match(release, /html\[data-theme="dark"\] \.auth-contour-sky[\s\S]*box-shadow/);
+});
+
+test('role cards expand on hover and motion preferences remain respected', () => {
+  const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
+  assert.match(release, /\.role-option:hover\s*\{[\s\S]*scale\(1\.045\)/);
+  assert.match(release, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+test('the sidebar is a hamburger-controlled drawer on desktop and mobile', () => {
+  const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
+  assert.match(release, /\.sidebar\s*\{[\s\S]*position: fixed[\s\S]*transform: translate3d\(calc\(-100% - 14px\)/);
+  assert.match(release, /\.sidebar\.open\s*\{[\s\S]*translate3d\(0, 0, 0\)/);
+  assert.match(release, /\.mobile-menu-btn\s*\{[\s\S]*display: grid/);
+  assert.match(release, /\.scrim\.show\s*\{[\s\S]*visibility: visible/);
+  assert.match(app, /function openSidebar\(\)\s*\{\s*if \(\$\('#sidebar'\)\.classList\.contains\('open'\)\) return;/);
+  assert.doesNotMatch(app, /if \(!window\.matchMedia\('\(max-width: 850px\)'\)\.matches\) return;/);
+  assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(true\)/);
+  assert.equal((app.match(/\['notifications','♧','Уведомления'\]/g) || []).length, 0);
+  assert.match(app, /\$\('#bellBtn'\)\.addEventListener/);
+  for (const page of [index, mobile]) {
+    assert.match(page, /id="menuBtn" class="icon-btn mobile-menu-btn"/);
+    assert.match(page, /aria-label="Открыть боковую панель"/);
+  }
 });
