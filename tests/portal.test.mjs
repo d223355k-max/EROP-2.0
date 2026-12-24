@@ -109,8 +109,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-dashboard-polish1/);
-  assert.match(index, /portal\.js\?v=20261224-dashboard-polish1/);
+  assert.match(index, /portal\.css\?v=20261224-sidebar-optimized1/);
+  assert.match(index, /portal\.js\?v=20261224-sidebar-optimized1/);
 });
 
 
@@ -170,7 +170,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-dashboard-polish1/);
+  assert.match(index, /portal\.css\?v=20261224-sidebar-optimized1/);
 });
 
 
@@ -203,10 +203,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.0');
-  assert.match(index, /portal\.css\?v=20261224-dashboard-polish1/);
-  assert.match(index, /portal\.js\?v=20261224-dashboard-polish1/);
-  assert.match(mobile, /20261224-dashboard-polish1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.1');
+  assert.match(index, /portal\.css\?v=20261224-sidebar-optimized1/);
+  assert.match(index, /portal\.js\?v=20261224-sidebar-optimized1/);
+  assert.match(mobile, /20261224-sidebar-optimized1/);
 });
 
 
@@ -231,7 +231,7 @@ test('desktop and mobile start screens share animated atmosphere and release bad
   for (const page of [index,mobile]) {
     assert.match(page, /class="auth-atmosphere"/);
     assert.match(page, /class="auth-version-badge"/);
-        assert.match(page, /EROP 2\.6.0/);
+        assert.match(page, /EROP 2\.6.1/);
   }
   assert.match(css, /\.auth-atmosphere::before/);
   assert.match(css, /\.auth-orbit-one/);
@@ -250,7 +250,7 @@ test('2.6.0 release preserves the role-screen animation have three animated cont
     assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 15);
     assert.match(page, /auth-contours-welcome/);
     assert.match(page, /auth-contours-login/);
-        assert.match(page, /EROP 2\.6.0/);
+        assert.match(page, /EROP 2\.6.1/);
   }
   const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
   assert.match(release, /@keyframes contour-drift-one/);
@@ -333,4 +333,55 @@ test('the EROP vector logo is part of the project assets', () => {
   const logo = read('assets/images/erop-logo.svg');
   assert.match(logo, /<svg[^>]+viewBox="0 0 128 128"/);
   assert.match(logo, /<title id="title">EROP/);
+});
+
+test('2.6.1 sidebar markup exposes search, role identity and a clear empty state', () => {
+  for (const page of [index, mobile]) {
+    assert.match(page, /id="sidebarRoleBadge"/);
+    assert.match(page, /id="sidebarSearch"/);
+    assert.match(page, /id="sidebarSearchClear"/);
+    assert.match(page, /id="sidebarEmptyState"/);
+    assert.match(page, /id="sidebarMenu" class="sidebar-menu"/);
+  }
+});
+
+test('sidebar navigation is grouped without removing role destinations', () => {
+  const release = css.slice(css.lastIndexOf('EROP 2.6.1'));
+  for (const group of ['Главное','Учебный процесс','Общение','Система']) {
+    assert.ok(app.includes("label:'" + group + "'"), 'Missing sidebar group ' + group);
+  }
+  assert.match(app, /const SIDEBAR_GROUPS = \[/);
+  assert.match(app, /function sidebarGroupFor\(view\)/);
+  assert.match(app, /const entries = menu\.filter/);
+  assert.match(release, /\.sidebar-group-label/);
+  assert.match(app, /const menu = MENU\[state\.currentRole\] \|\| \[\]/);
+});
+
+test('sidebar search filters menu items and hides empty groups', () => {
+  assert.match(app, /function filterSidebarMenu\(\)/);
+  assert.match(app, /visibleGroups\.add\(item\.dataset\.sidebarGroup\)/);
+  assert.match(app, /label\.hidden = Boolean\(query\)/);
+  assert.match(app, /\$\('#sidebarSearch'\)\.addEventListener\('input', filterSidebarMenu\)/);
+  assert.match(app, /\$\('#sidebarSearchClear'\)\.addEventListener\('click'/);
+  assert.match(app, /Разделы не найдены/);
+});
+
+test('sidebar glass discs and keyboard shortcuts remain lightweight and accessible', () => {
+  const release = css.slice(css.lastIndexOf('EROP 2.6.1'));
+  assert.match(release, /\.sidebar::before,[\s\S]*\.sidebar::after/);
+  assert.match(release, /@keyframes sidebar-glass-drift-a/);
+  assert.match(release, /backdrop-filter: blur\(22px\) saturate\(1\.22\)/);
+  assert.match(release, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.sidebar::before, \.sidebar::after/);
+  assert.match(app, /event\.key === '\\/'/);
+  assert.match(app, /event\.key === 'Escape' && drawerIsOpen/);
+  assert.match(app, /if \(\$\('#sidebarSearch'\)\.value\)/);
+});
+
+test('sidebar account controls remain pinned while the menu scrolls independently', () => {
+  const release = css.slice(css.lastIndexOf('EROP 2.6.1'));
+  assert.match(release, /\.sidebar > nav\[aria-label="Разделы портала"\][\s\S]*min-height: 0/);
+  assert.match(release, /\.sidebar-menu[\s\S]*overflow-y: auto/);
+  assert.match(release, /\.sidebar \.account-card[\s\S]*margin:/);
+  assert.match(release, /\.sidebar \.sidebar-logout[\s\S]*min-height: 42px/);
+  assert.match(app, /function resetSidebarSearch\(\)/);
 });
