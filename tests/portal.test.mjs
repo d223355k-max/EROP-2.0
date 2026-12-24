@@ -108,8 +108,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-device2/);
-  assert.match(index, /portal\.js\?v=20261224-device2/);
+  assert.match(index, /portal\.css\?v=20261224-amoled1/);
+  assert.match(index, /portal\.js\?v=20261224-amoled1/);
 });
 
 
@@ -160,4 +160,14 @@ test('responsive rules include small phones, tablets, landscape and high-contras
   assert.match(css, /@media \(max-width: 850px\) and \(orientation: landscape\)/);
   assert.match(css, /@media \(forced-colors: active\)/);
   assert.match(css, /--control-target:\s*44px/);
+});
+
+
+test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () => {
+  assert.match(css, /html\[data-theme="dark"\]\s*\{[\s\S]*--bg:\s*#000000/);
+  assert.match(css, /--surface:\s*#080808/);
+  assert.match(css, /--surface-2:\s*#101010/);
+  assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
+  assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
+  assert.match(index, /portal\.css\?v=20261224-amoled1/);
 });
