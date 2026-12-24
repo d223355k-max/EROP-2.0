@@ -2819,3 +2819,277 @@ html[data-theme="dark"] .auth-spark-four {
 @media (prefers-reduced-motion: reduce) {
   .auth-atmosphere::before, .auth-atmosphere::after, .auth-orbit, .auth-spark, .auth-version-pulse { animation:none !important; }
 }
+
+/* ==========================================================================
+   EROP 2.5.0 · живые контуры, мягкая динамика и единая боковая панель
+   ========================================================================== */
+:root {
+  --motion-smooth: cubic-bezier(.22, .72, .18, 1);
+  --motion-spring: cubic-bezier(.18, 1.08, .28, 1);
+  --motion-slow: 620ms;
+}
+
+/* The welcome and sign-in panels share the same three animated contour colours. */
+.auth-intro,
+.auth-card {
+  position: relative;
+  isolation: isolate;
+}
+.auth-card { overflow: hidden; }
+.auth-intro .brand-mark { position: relative; z-index: 1; }
+.auth-intro-content { z-index: 1; }
+.auth-card > *:not(.auth-contours) { position: relative; z-index: 1; }
+
+.auth-contours {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  contain: paint;
+  opacity: .94;
+}
+.auth-contour {
+  position: absolute;
+  display: block;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.auth-contour-white {
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1px rgb(8 18 31 / 72%), 0 0 16px rgb(255 255 255 / 22%);
+}
+.auth-contour-sky {
+  color: #96d4ff;
+  border-color: #96d4ff;
+  box-shadow: 0 0 0 1px rgb(8 18 31 / 68%), 0 0 23px rgb(103 184 255 / 34%);
+}
+.auth-contour-black {
+  color: #101820;
+  border-color: #101820;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 78%), 0 0 15px rgb(12 24 38 / 16%);
+}
+.auth-contours-welcome .auth-contour:nth-child(1) {
+  width: 146%; height: 68%; left: -25%; top: 9%;
+  transform: rotate(-17deg);
+  animation: contour-drift-one 13s var(--motion-smooth) infinite alternate;
+}
+.auth-contours-welcome .auth-contour:nth-child(2) {
+  width: 132%; height: 59%; left: -17%; top: 27%;
+  border-style: dashed;
+  transform: rotate(11deg);
+  animation: contour-drift-two 15s var(--motion-smooth) infinite alternate;
+}
+.auth-contours-welcome .auth-contour:nth-child(3) {
+  width: 116%; height: 74%; left: -7%; top: 20%;
+  transform: rotate(-7deg);
+  animation: contour-drift-three 17s var(--motion-smooth) infinite alternate;
+}
+.auth-contours-login .auth-contour:nth-child(1) {
+  width: 145%; height: 76%; left: -30%; top: -4%;
+  transform: rotate(17deg);
+  animation: contour-drift-two 14s var(--motion-smooth) infinite alternate-reverse;
+}
+.auth-contours-login .auth-contour:nth-child(2) {
+  width: 129%; height: 64%; left: -15%; top: 22%;
+  border-style: dashed;
+  transform: rotate(-13deg);
+  animation: contour-drift-one 16s var(--motion-smooth) infinite alternate-reverse;
+}
+.auth-contours-login .auth-contour:nth-child(3) {
+  width: 116%; height: 77%; left: -5%; top: 12%;
+  transform: rotate(8deg);
+  animation: contour-drift-three 18s var(--motion-smooth) infinite alternate;
+}
+@keyframes contour-drift-one {
+  from { translate: -64px -9px; rotate: -3deg; scale: .985; }
+  to   { translate: 68px 15px; rotate: 4deg; scale: 1.025; }
+}
+@keyframes contour-drift-two {
+  from { translate: 62px 12px; rotate: 3deg; scale: 1.015; }
+  to   { translate: -70px -13px; rotate: -4deg; scale: .98; }
+}
+@keyframes contour-drift-three {
+  from { translate: -42px 17px; rotate: 2deg; }
+  to   { translate: 53px -18px; rotate: -3deg; }
+}
+
+/* In light mode the moving contours receive a crisp dark rim; dark mode gets a soft glow. */
+html[data-theme="light"] .auth-intro,
+html[data-theme="light"] .auth-card {
+  border-color: #111923;
+  box-shadow: 0 0 0 1px rgb(9 18 28 / 72%), var(--shadow);
+}
+html[data-theme="dark"] .auth-intro,
+html[data-theme="dark"] .auth-card {
+  border-color: rgb(183 219 255 / 38%);
+  box-shadow: 0 0 0 1px rgb(157 207 255 / 10%), 0 0 24px rgb(105 178 255 / 12%), var(--shadow);
+}
+html[data-theme="dark"] .auth-contour-white {
+  box-shadow: 0 0 17px rgb(255 255 255 / 42%), 0 0 38px rgb(145 203 255 / 25%);
+}
+html[data-theme="dark"] .auth-contour-sky {
+  box-shadow: 0 0 22px rgb(117 190 255 / 48%), 0 0 48px rgb(117 190 255 / 22%);
+}
+html[data-theme="dark"] .auth-contour-black {
+  border-color: #05090e;
+  box-shadow: 0 0 0 1.5px rgb(226 242 255 / 76%), 0 0 20px rgb(117 190 255 / 25%);
+}
+
+/* The role cards respond with a visible but restrained spring-like expansion. */
+.role-option {
+  transform: translateZ(0);
+  transform-origin: center;
+  transition: transform .46s var(--motion-spring), box-shadow .46s var(--motion-smooth),
+    border-color .38s ease, background-color .38s ease;
+}
+.role-option:hover {
+  transform: translate3d(0, -3px, 0) scale(1.045);
+  border-color: color-mix(in srgb, var(--primary) 54%, var(--outline));
+  background: var(--surface);
+  box-shadow: var(--shadow-hover), 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.role-option:focus-visible { transform: translate3d(0, -2px, 0) scale(1.025); }
+.role-option:active { transform: scale(.985); }
+
+/* Airier surfaces and consistent micro-interactions across the workspace. */
+html { scroll-behavior: smooth; }
+.card, .stat-card, .task-card, .day-card, .mini-item, .quick-action, .setting-card,
+.event-item, .material-item, .class-item, .notification-item, .announcement,
+.chat-shell, .hero-card {
+  transition: transform .42s var(--motion-spring), box-shadow .46s var(--motion-smooth),
+    border-color .38s ease, background-color .38s ease;
+}
+.card:hover, .stat-card:hover, .setting-card:hover, .event-item:hover, .announcement:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.nav-link {
+  min-height: 49px;
+  transition: transform .42s var(--motion-spring), background-color .36s ease,
+    color .36s ease, box-shadow .36s ease;
+}
+.nav-link:hover { transform: translateX(4px); }
+.nav-link.active {
+  box-shadow: inset 3px 0 0 var(--primary), 0 5px 16px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+.icon-btn, .primary-btn, .tonal-btn, .outline-btn, .danger-btn, .codes-help-button, .text-button {
+  transition: transform .38s var(--motion-spring), box-shadow .42s var(--motion-smooth),
+    background-color .34s ease, border-color .34s ease, color .34s ease;
+}
+.icon-btn:hover, .primary-btn:hover, .tonal-btn:hover, .outline-btn:hover,
+.danger-btn:hover, .codes-help-button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.field input, .field select, .field textarea, .search-input {
+  transition: border-color .34s ease, background-color .34s ease, box-shadow .38s var(--motion-smooth);
+}
+.field input:focus, .field select:focus, .field textarea:focus, .search-input:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.auth-screen:not(.hidden) { animation: auth-screen-arrive .72s var(--motion-spring) both; }
+.app-shell:not(.hidden) { animation: workspace-arrive .64s var(--motion-spring) both; }
+@keyframes auth-screen-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes workspace-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view-panel.active > .page-heading,
+.view-panel.active > .card,
+.view-panel.active > .stats-grid,
+.view-panel.active > .dashboard-grid,
+.view-panel.active > .hero-card {
+  animation: section-content-arrive .58s var(--motion-spring) both;
+}
+.view-panel.active > :nth-child(2) { animation-delay: 55ms; }
+.view-panel.active > :nth-child(3) { animation-delay: 105ms; }
+.view-panel.active > :nth-child(4) { animation-delay: 155ms; }
+@keyframes section-content-arrive {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* One drawer for desktop, tablet and phone: the hamburger is always the entry point. */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(304px, calc(100vw - 48px));
+  height: 100dvh;
+  min-height: 100dvh;
+  flex: 0 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 40;
+  transform: translate3d(calc(-100% - 14px), 0, 0);
+  transition: transform .58s var(--motion-spring), box-shadow .5s var(--motion-smooth);
+  box-shadow: none;
+  padding: 24px 16px max(18px, env(safe-area-inset-bottom));
+}
+.sidebar.open {
+  transform: translate3d(0, 0, 0);
+  box-shadow: 18px 0 54px rgb(8 18 31 / 18%);
+}
+.sidebar-menu { overscroll-behavior: contain; padding: 2px 0 8px; }
+.scrim {
+  display: block;
+  z-index: 35;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .48s var(--motion-smooth), visibility 0s linear .48s;
+}
+.scrim.show {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .48s var(--motion-smooth), visibility 0s;
+}
+.mobile-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 16px;
+}
+.app-main { width: 100%; min-width: 0; }
+body.drawer-open { overflow: hidden; overscroll-behavior: none; }
+
+@media (max-width: 850px) {
+  .sidebar { width: min(320px, calc(100vw - 48px)); }
+  .auth-intro, .auth-card { border-radius: 26px; }
+  .nav-link { min-height: 50px; }
+}
+@media (max-width: 620px) {
+  .auth-contours-welcome .auth-contour:nth-child(1),
+  .auth-contours-login .auth-contour:nth-child(1) { width: 158%; left: -32%; }
+  .auth-contours-welcome .auth-contour:nth-child(2),
+  .auth-contours-login .auth-contour:nth-child(2) { width: 148%; left: -24%; }
+  .auth-contour { border-width: 1.2px; }
+  .role-option:hover { transform: translate3d(0, -2px, 0) scale(1.025); }
+  .card:hover, .stat-card:hover, .setting-card:hover, .event-item:hover, .announcement:hover {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-contours, .auth-contour, .role-option, .card, .stat-card, .task-card, .day-card,
+  .mini-item, .quick-action, .setting-card, .event-item, .material-item, .class-item,
+  .notification-item, .announcement, .chat-shell, .hero-card, .nav-link, .icon-btn,
+  .primary-btn, .tonal-btn, .outline-btn, .danger-btn, .codes-help-button, .text-button {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+  .auth-screen:not(.hidden), .app-shell:not(.hidden) { animation: none !important; }
+}
+@media (max-width: 620px) and (prefers-reduced-motion: reduce) {
+  .auth-contours { display: none; }
+}
