@@ -14,6 +14,7 @@ const css = read('assets/css/portal.css');
 const utils = read('assets/js/core/utils.js');
 const storage = read('assets/js/core/storage.js');
 const app = read('assets/js/portal.js');
+const mobile = read('mobile.html');
 
 test('HTML loads the separated assets in dependency order', () => {
   assert.match(index, /assets\/css\/portal\.css/);
@@ -52,8 +53,8 @@ test('JavaScript files pass the Node syntax parser', () => {
   }
 });
 
-test('the visual system retains five accents and adds the sky workspace', () => {
-  for (const accent of ['orange', 'red', 'mono', 'blue', 'purple']) {
+test('the visual system provides six selectable accents including Sky', () => {
+  for (const accent of ['orange', 'red', 'mono', 'blue', 'purple', 'sky']) {
     assert.ok(css.includes(`data-accent="${accent}"`), `Missing accent: ${accent}`);
   }
   assert.ok(css.includes('#eaf4ff'));
@@ -108,8 +109,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-amoled1/);
-  assert.match(index, /portal\.js\?v=20261224-amoled1/);
+  assert.match(index, /portal\.css\?v=20261224-spring-sky1/);
+  assert.match(index, /portal\.js\?v=20261224-spring-sky1/);
 });
 
 
@@ -169,5 +170,41 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-amoled1/);
+  assert.match(index, /portal\.css\?v=20261224-spring-sky1/);
+});
+
+
+test('Sky accent is available in the UI, application state and normalized storage', () => {
+  assert.match(index, /data-accent-choice="sky"/);
+  assert.match(index, /accent-preview-sky/);
+  assert.match(app, /sky:'Небесная'/);
+  assert.match(storage, /'purple', 'sky'/);
+  assert.match(css, /html\[data-accent="sky"\]/);
+  assert.match(css, /html\[data-theme="dark"\]\[data-accent="sky"\]/);
+});
+
+test('mobile drawer uses a neutral matte scrim without the old warm tint', () => {
+  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'));
+  assert.match(refinement, /\.scrim\s*\{[\s\S]*background:\s*rgb\(13 17 23 \/ 44%\)/);
+  assert.match(refinement, /backdrop-filter:\s*blur\(13px\) saturate\(\.78\)/);
+});
+
+test('dark dashboard greeting receives a subtle white rim light', () => {
+  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'));
+  assert.match(refinement, /html\[data-theme="dark"\] \.hero-card\s*\{[\s\S]*border:\s*1px solid rgb\(255 255 255 \/ 64%\)/);
+  assert.match(refinement, /0 0 18px rgb\(255 255 255 \/ 18%\)/);
+});
+
+test('navigation uses spring-like transitions and respects reduced motion', () => {
+  const refinement = css.slice(css.lastIndexOf('EROP 2.3.6'));
+  assert.match(refinement, /\.view-panel\.active\s*\{[\s\S]*view-arrive \.62s var\(--spring-ios\)/);
+  assert.match(refinement, /@keyframes view-arrive\s*\{[\s\S]*scale\(\.986\)[\s\S]*scale\(1\.002\)/);
+  assert.match(refinement, /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.view-panel\.active \{ animation: none !important; \}/);
+});
+
+test('release metadata reflects the current interface update', () => {
+  assert.equal(JSON.parse(read('package.json')).version, '2.3.6');
+  assert.match(index, /portal\.css\?v=20261224-spring-sky1/);
+  assert.match(index, /portal\.js\?v=20261224-spring-sky1/);
+  assert.match(mobile, /20261224-spring-sky1/);
 });
