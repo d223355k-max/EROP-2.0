@@ -2601,3 +2601,115 @@ html[data-theme="dark"] ::selection {
     --outline: #555555;
   }
 }
+
+
+/* ==========================================================================
+   EROP 2.3.6 · Spring motion, neutral mobile glass and Sky accent
+   ========================================================================== */
+:root {
+  --spring-ios: cubic-bezier(.18, 1.14, .32, 1);
+}
+
+/* The drawer scrim stays neutral: blur only, with no warm/orange color cast. */
+.scrim {
+  background: rgb(13 17 23 / 44%);
+  -webkit-backdrop-filter: blur(13px) saturate(.78);
+  backdrop-filter: blur(13px) saturate(.78);
+  animation: scrim-materialize .44s var(--spring-ios) both;
+}
+
+@keyframes scrim-materialize {
+  from { opacity: 0; -webkit-backdrop-filter: blur(0) saturate(.78); backdrop-filter: blur(0) saturate(.78); }
+  to { opacity: 1; -webkit-backdrop-filter: blur(13px) saturate(.78); backdrop-filter: blur(13px) saturate(.78); }
+}
+
+/* A restrained white rim light makes the dashboard greeting stand out in AMOLED mode. */
+html[data-theme="dark"] .hero-card {
+  border: 1px solid rgb(255 255 255 / 64%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 12%),
+    0 0 0 1px rgb(255 255 255 / 10%),
+    0 0 18px rgb(255 255 255 / 18%),
+    0 0 38px rgb(255 255 255 / 9%),
+    0 18px 42px rgb(0 0 0 / 44%);
+}
+
+/* Calm, elastic movement for section changes and touch interactions on every screen size. */
+.view-panel.active {
+  animation: view-arrive .62s var(--spring-ios) both;
+  transform-origin: 50% 0;
+}
+
+@keyframes view-arrive {
+  0% { opacity: 0; transform: translate3d(0, 17px, 0) scale(.986); }
+  68% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.002); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.sidebar {
+  transition: transform .5s var(--spring-ios), box-shadow .42s ease;
+}
+
+.nav-link,
+.role-option,
+.quick-action,
+.icon-btn,
+.primary-btn,
+.tonal-btn,
+.outline-btn,
+.danger-btn,
+.codes-help-button {
+  transition-timing-function: var(--spring-ios);
+  transition-duration: .38s;
+}
+
+.nav-link:active,
+.role-option:active,
+.quick-action:active,
+.icon-btn:active,
+.primary-btn:active,
+.tonal-btn:active,
+.outline-btn:active,
+.danger-btn:active {
+  transform: scale(.975);
+}
+
+/* A separate pale-blue palette, with matching night accents and AMOLED black surfaces. */
+html[data-accent="sky"] {
+  --primary: #397fb5;
+  --primary-strong: #245f91;
+  --on-primary: #f8fcff;
+  --primary-soft: #d8edff;
+  --secondary: #526b80;
+  --tertiary: #5f7e94;
+  --accent-gradient: linear-gradient(118deg, #245c87 0%, #438bbd 58%, #9bd4f1 100%);
+  --accent-gradient-auth: linear-gradient(145deg, #17486f 0%, #377eae 58%, #8fc9e9 100%);
+}
+
+html[data-theme="dark"][data-accent="sky"] {
+  --primary: #b7e1ff;
+  --primary-strong: #d9efff;
+  --on-primary: #073858;
+  --primary-soft: #173f5c;
+  --secondary: #c4dceb;
+  --tertiary: #cfdfec;
+  --accent-gradient: linear-gradient(118deg, #0b2d49 0%, #1c5278 58%, #397da5 100%);
+  --accent-gradient-auth: linear-gradient(145deg, #09243a 0%, #174a6b 58%, #32769b 100%);
+}
+
+.accent-preview-sky {
+  --preview-bg: #edf8ff;
+  --preview-main: #397fb5;
+  --preview-mid: #79b8df;
+  --preview-soft: #c5e8fb;
+}
+
+@media (min-width: 901px) {
+  .accent-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim { animation: none !important; }
+  .view-panel.active { animation: none !important; }
+}
+
