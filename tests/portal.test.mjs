@@ -231,7 +231,7 @@ test('desktop and mobile start screens share animated atmosphere and release bad
   for (const page of [index,mobile]) {
     assert.match(page, /class="auth-atmosphere"/);
     assert.match(page, /class="auth-version-badge"/);
-    assert.match(page, /EROP 2\.4\.0/);
+        assert.match(page, /EROP 2\.5.0/);
   }
   assert.match(css, /\.auth-atmosphere::before/);
   assert.match(css, /\.auth-orbit-one/);
@@ -250,7 +250,7 @@ test('2.5.0 start screens have three animated contour layers on both panels', ()
     assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 6);
     assert.match(page, /auth-contours-welcome/);
     assert.match(page, /auth-contours-login/);
-    assert.match(page, /EROP 2\.5\.0/);
+        assert.match(page, /EROP 2\.5.0/);
   }
   const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
   assert.match(release, /@keyframes contour-drift-one/);
