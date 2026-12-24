@@ -10,7 +10,7 @@
   <meta name="project-owner-signature" content="EROP|Kuznetsov Daniil Aleksandrovich|2026">
   <meta name="color-scheme" content="light dark">
   <title>Школьный портал — единая система</title>
-  <link rel="stylesheet" href="assets/css/portal.css?v=20261225-2641-alpha2">
+  <link rel="stylesheet" href="assets/css/portal.css?v=20261225-2642-alpha1">
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -69,12 +69,12 @@
         <div class="role-selection-hint">Нажмите на карточку роли, чтобы сразу открыть соответствующий кабинет.</div>
       </div>
     </div>
-    <div class="auth-version-badge" aria-label="Версия EROP 2.6.4.1-alpha">
+    <div class="auth-version-badge" aria-label="Версия EROP 2.6.4.2-alpha">
       <span class="auth-version-pulse" aria-hidden="true"></span>
       <span class="auth-version-name">EROP</span>
       <span class="auth-version-divider" aria-hidden="true"></span>
       <span class="auth-version-label">ALPHA</span>
-      <strong>2.6.4.1-alpha</strong>
+      <strong>2.6.4.2-alpha</strong>
       <span class="auth-version-ornament" aria-hidden="true">❧</span>
     </div>
   </section>
@@ -156,26 +156,26 @@
 
         <!-- Журнал -->
         <section id="view-teacher-students" class="view-panel">
-          <div class="page-heading"><div><h2>Ученики и оценки</h2><p>Добавляйте учеников, выставляйте отметки и отслеживайте результаты.</p></div><button id="exportCsvBtn" class="outline-btn">⇩ Экспорт CSV</button></div>
+          <div class="page-heading"><div><h2 id="journalPageTitle">Ученики и оценки</h2><p id="journalPageDescription">Добавляйте учеников, выставляйте отметки и отслеживайте результаты.</p></div><button id="exportCsvBtn" class="outline-btn">⇩ Экспорт CSV</button></div>
           <div id="addStudentCard" class="card">
             <div class="card-head"><div><h3>Добавить ученика</h3><p>Укажите полное имя нового ученика.</p></div><span class="subject-pill">Классный журнал</span></div>
             <form id="addStudentForm" class="toolbar"><div class="field" style="flex:1"><label for="newStudentName">ФИО ученика</label><input id="newStudentName" maxlength="120" placeholder="Например, Иванов Иван Иванович" required></div><button class="primary-btn" type="submit">＋ Добавить ученика</button></form>
           </div>
           <div class="card">
-            <div class="card-head"><div><h3 id="journalTitle">Классный журнал</h3><p>Выставляйте оценки и управляйте отдельными отметками.</p></div></div>
+            <div class="card-head"><div><h3 id="journalTitle">Классный журнал</h3><p id="journalCardDescription">Выставляйте оценки и управляйте отдельными отметками.</p></div></div>
             <div class="toolbar journal-toolbar"><div class="field"><label for="journalClassFilter">Показать класс</label><select id="journalClassFilter"><option value="all">Все классы</option></select></div><span class="inline-note" id="journalCountLabel">Все ученики</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Ученик</th><th>Оценки</th><th>Действия</th></tr></thead><tbody id="teacherTableBody"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Ученик</th><th>Оценки</th><th id="journalActionsHeading">Действия</th></tr></thead><tbody id="teacherTableBody"></tbody></table></div>
             <div id="journalEmpty" class="empty-state hidden">В журнале пока нет учеников.</div>
-            <div class="journal-delete-hint">Чтобы удалить ошибочную отметку, нажмите на маленький крестик рядом с ней. Удаление запрашивает подтверждение и записывается в историю изменений.</div>
+            <div id="journalDeleteHint" class="journal-delete-hint">Чтобы удалить ошибочную отметку, нажмите на маленький крестик рядом с ней. Удаление запрашивает подтверждение и записывается в историю изменений.</div>
           </div>
         </section>
 
         <!-- Аналитика -->
         <section id="view-teacher-analytics" class="view-panel">
-          <div class="page-heading"><div><h2>Аналитика и отчёты</h2><p>Сводные показатели рассчитываются на основе оценок в журнале.</p></div></div>
+          <div class="page-heading"><div><h2 id="analyticsPageTitle">Аналитика и отчёты</h2><p id="analyticsPageDescription">Сводные показатели рассчитываются на основе оценок в журнале.</p></div></div>
           <div id="analyticsStats" class="stats-grid"></div>
-          <div class="card"><div class="card-head"><div><h3>Успеваемость по ученикам</h3><p>Средний балл и визуальное сравнение без сложных графиков.</p></div></div><div id="analyticsReportList"></div></div>
-          <div class="card"><div class="card-head"><div><h3>Средний балл по предметам</h3><p>Агрегированные данные по всем ученикам.</p></div></div><div id="subjectAveragesList" class="subject-pills"></div></div>
+          <div class="card"><div class="card-head"><div><h3 id="analyticsStudentsTitle">Успеваемость по ученикам</h3><p id="analyticsStudentsDescription">Средний балл и визуальное сравнение без сложных графиков.</p></div></div><div id="analyticsReportList"></div></div>
+          <div class="card"><div class="card-head"><div><h3 id="analyticsSubjectsTitle">Средний балл по предметам</h3><p id="analyticsSubjectsDescription">Агрегированные данные по всем ученикам.</p></div></div><div id="subjectAveragesList" class="subject-pills"></div></div>
         </section>
 
         <!-- Расписание -->
@@ -249,7 +249,7 @@
 
         <!-- Настройки -->
         <section id="view-settings" class="view-panel">
-          <div class="page-heading"><div><h2>Настройки и данные</h2><p>Внешний вид, резервные копии и управление демонстрационной базой.</p></div></div>
+          <div class="page-heading"><div><h2 id="settingsPageTitle">Настройки</h2><p id="settingsPageDescription">Внешний вид и параметры интерфейса.</p></div></div>
           <div class="card appearance-card"><div class="card-head"><div><h3>Внешний вид</h3><p>Настройки оформления сохраняются на этом устройстве и применяются ко всем разделам портала.</p></div></div><div class="setting-card"><div><strong>Режим отображения</strong><small>Светлая или тёмная поверхность интерфейса.</small></div><button id="settingsThemeBtn" class="tonal-btn">Сменить тему</button></div><div class="accent-setting"><div class="accent-setting-heading"><div><strong>Цветовая система</strong><small>Выберите единый акцент для кнопок, навигации, карточек и выделений.</small></div><span class="accent-current" id="accentCurrentLabel">Оранжевая</span></div><div class="accent-picker" id="accentThemePicker" role="group" aria-label="Цветовая схема"><button type="button" class="accent-choice selected" data-accent-choice="sky" aria-pressed="true"><span class="accent-preview accent-preview-sky"><i></i><i></i><i></i></span><span>Небесная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="red" aria-pressed="false"><span class="accent-preview accent-preview-red"><i></i><i></i><i></i></span><span>Красная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="mono" aria-pressed="false"><span class="accent-preview accent-preview-mono"><i></i><i></i><i></i></span><span>Монохромная</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="blue" aria-pressed="false"><span class="accent-preview accent-preview-blue"><i></i><i></i><i></i></span><span>Синяя</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="purple" aria-pressed="false"><span class="accent-preview accent-preview-purple"><i></i><i></i><i></i></span><span>Фиолетовая</span><span class="accent-check" aria-hidden="true">✓</span></button><button type="button" class="accent-choice" data-accent-choice="orange" aria-pressed="false"><span class="accent-preview accent-preview-orange"><i></i><i></i><i></i></span><span>Оранжевая</span><span class="accent-check" aria-hidden="true">✓</span></button></div><p class="accent-footnote">Каждая схема использует согласованные светлые и тёмные оттенки в духе Material 3.</p>
             <div class="settings-grid preference-grid" aria-label="Дополнительные настройки отображения">
               <div class="setting-card preference-card">
@@ -272,7 +272,7 @@
               </label>
             </div>
           </div></div>
-          <div class="card"><div class="card-head"><div><h3>Резервная копия</h3><p>Экспортируйте данные перед крупными изменениями.</p></div></div><div class="settings-grid">
+          <div id="settingsDataCard" class="card"><div class="card-head"><div><h3>Резервная копия</h3><p>Экспортируйте данные перед крупными изменениями.</p></div></div><div class="settings-grid">
             <div class="setting-card"><div><strong>Скачать копию данных</strong><small>Ученики, оценки, посещаемость, расписание, события, чаты и настройки в JSON.</small></div><button id="exportJsonBtn" class="tonal-btn">Экспорт</button></div>
             <div class="setting-card"><div><strong>Восстановить данные</strong><small>Загрузить ранее созданную JSON-копию.</small></div><button id="importJsonBtn" class="outline-btn">Импорт</button></div>
             <div class="setting-card"><div><strong>Экспорт журнала</strong><small>Скачать оценки в формате CSV для таблиц.</small></div><button id="settingsCsvBtn" class="outline-btn">CSV</button></div>
@@ -420,8 +420,8 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="assets/js/core/utils.js?v=20261225-2641-alpha2"></script>
-  <script defer src="assets/js/core/storage.js?v=20261225-2641-alpha2"></script>
-  <script defer src="assets/js/portal.js?v=20261225-2641-alpha2"></script>
+  <script defer src="assets/js/core/utils.js?v=20261225-2642-alpha1"></script>
+  <script defer src="assets/js/core/storage.js?v=20261225-2642-alpha1"></script>
+  <script defer src="assets/js/portal.js?v=20261225-2642-alpha1"></script>
 </body>
 </html>
