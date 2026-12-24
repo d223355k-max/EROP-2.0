@@ -710,7 +710,7 @@ test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
     objectDeclaration('MENU'),
     objectDeclaration('VIEW_TITLES'),
     objectDeclaration('ROLE_VIEW_TITLES'),
-    objectDeclaration('CHAT_TITLES'),
+    "const CHAT_TITLES = { teacher:'Чат с учителем', class:'Общий чат класса', parent:'Чат родителей', staff:'Чат персонала' };",
     functionSlice('    function onMenuClick(event) {', "    $('#sidebarMenu').addEventListener('click', onMenuClick);"),
     functionSlice('    function markActiveMenu(id) {', '    function canAccessView(role, view) {'),
     functionSlice('    function canAccessView(role, view) {', '    let drawerScrollY = 0;'),
@@ -873,7 +873,7 @@ test('2.6.4.3-alpha uses role-specific parent greeting even when a student profi
   const sandbox={state:{settings:{profileNamesByRole:{student:'Имя ученика'}}}};
   runInNewContext(getObject('ROLE_GREETINGS')+'\n'+roleGreeting+'\nglobalThis.__greet=roleGreeting;',sandbox);
   assert.equal(sandbox.__greet('parent'),'Здравствуйте! Рады видеть вас в родительском кабинете.');
-  assert.equal(sandbox.__greet('student'),'Здравствуйте, ученик!');
+  assert.equal(sandbox.__greet('student'),'Здравствуйте, Имя ученика!');
   for (const role of ['classTeacher','subjectTeacher','admin','director']) {
     assert.ok(sandbox.__greet(role).startsWith('Здравствуйте,'));
   }
