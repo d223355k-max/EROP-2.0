@@ -109,8 +109,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-motion-drawer1/);
-  assert.match(index, /portal\.js\?v=20261224-motion-drawer1/);
+  assert.match(index, /portal\.css\?v=20261224-dashboard-polish1/);
+  assert.match(index, /portal\.js\?v=20261224-dashboard-polish1/);
 });
 
 
@@ -170,7 +170,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-motion-drawer1/);
+  assert.match(index, /portal\.css\?v=20261224-dashboard-polish1/);
 });
 
 
@@ -203,10 +203,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.5.0');
-  assert.match(index, /portal\.css\?v=20261224-motion-drawer1/);
-  assert.match(index, /portal\.js\?v=20261224-motion-drawer1/);
-  assert.match(mobile, /20261224-motion-drawer1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.0');
+  assert.match(index, /portal\.css\?v=20261224-dashboard-polish1/);
+  assert.match(index, /portal\.js\?v=20261224-dashboard-polish1/);
+  assert.match(mobile, /20261224-dashboard-polish1/);
 });
 
 
@@ -245,7 +245,7 @@ test('launch-screen motion follows the selected theme and respects reduced motio
   assert.match(launch, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.auth-atmosphere::before/);
 });
 
-test('2.5.0 start screens have three animated contour layers on both panels', () => {
+test('2.6.0 release preserves the role-screen animation have three animated contour layers on both panels', () => {
   for (const page of [index, mobile]) {
     assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 6);
     assert.match(page, /auth-contours-welcome/);
@@ -285,4 +285,52 @@ test('the sidebar is a hamburger-controlled drawer on desktop and mobile', () =>
     assert.match(page, /id="menuBtn" class="icon-btn mobile-menu-btn"/);
     assert.match(page, /aria-label="Открыть боковую панель"/);
   }
+});
+
+test('the role chooser can switch and persist the light/dark theme', () => {
+  for (const page of [index, mobile]) assert.match(page, /id="authThemeBtn"/);
+  assert.match(app, /\$\('#authThemeBtn'\)\.addEventListener\('click', toggleTheme\)/);
+  assert.match(app, /const authThemeBtn = \$\('#authThemeBtn'\)/);
+  assert.match(app, /authThemeBtn\.setAttribute\('aria-label', themeAction\)/);
+});
+
+test('the dashboard uses one compact highlights feed and reuses the welcome contours', () => {
+  for (const page of [index, mobile]) {
+    assert.match(page, /id="dashboardHighlights"/);
+    assert.match(page, /class="auth-contours auth-contours-welcome"/);
+    assert.doesNotMatch(page, /id="dashboardAnnouncements"|id="dashboardHomework"|id="dashboardEvents"/);
+    assert.doesNotMatch(page, /<h3>Подсказка<\/h3>/);
+  }
+  assert.match(app, /const highlights = \[\]/);
+  assert.match(app, /dashboardHighlights'\)\.innerHTML/);
+  assert.match(app, /kind:'Объявление'/);
+  assert.match(app, /kind:'Задание'/);
+  assert.match(app, /kind:'Событие'/);
+});
+
+test('orange lead author cards reuse the animated white, sky and black contours', () => {
+  for (const page of [index, mobile]) {
+    assert.equal((page.match(/class="auth-contours auth-contours-login"/g) || []).length, 3);
+  }
+  const release = css.slice(css.lastIndexOf('EROP 2.6.0'));
+  assert.match(release, /\.hero-card \.auth-contours/);
+  assert.match(release, /\.credit-card\.lead \.auth-contours/);
+  assert.match(release, /\.credit-card\.lead \.auth-contour-sky/);
+});
+
+test('the sidebar keeps its menu scrollable and its role-switch button reachable', () => {
+  for (const page of [index, mobile]) {
+    assert.match(page, /assets\/images\/erop-logo\.svg/);
+    assert.match(page, /id="logoutBtn" class="outline-btn sidebar-logout">⇄ Сменить роль/);
+  }
+  assert.match(css, /\.sidebar > nav\[aria-label="Разделы портала"\]\s*\{[\s\S]*min-height: 0/);
+  assert.match(css, /\.sidebar-menu\s*\{[\s\S]*min-height: 0[\s\S]*overflow-y: auto/);
+  assert.match(css, /\.sidebar \.sidebar-logout\s*\{[\s\S]*flex: 0 0 auto/);
+  assert.match(app, /\$\('#logoutBtn'\)\.addEventListener\('click'/);
+});
+
+test('the EROP vector logo is part of the project assets', () => {
+  const logo = read('assets/images/erop-logo.svg');
+  assert.match(logo, /<svg[^>]+viewBox="0 0 128 128"/);
+  assert.match(logo, /<title id="title">EROP/);
 });
