@@ -3578,7 +3578,7 @@ body.drawer-open { overflow: hidden; overscroll-behavior: none; }
 }
 
 
-/* EROP 2.6.3-alpha — porcelain-blue release details and dashboard rhythm */
+/* EROP 2.6.3-alpha — blue-white version badge and dashboard rhythm */
 .auth-version-badge {
   gap: 8px;
   min-height: 44px;
@@ -3960,3 +3960,12 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
   transform: none;
   box-shadow: none;
 }
+
+
+/* EROP 2.6.3-alpha · role-switch control feedback */
+.sidebar .sidebar-logout {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.sidebar .sidebar-logout:active { transform: scale(.985); }
