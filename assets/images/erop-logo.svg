@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">EROP — знак школьного портала</title>
+  <desc id="desc">Небесно-голубой знак с раскрытой книгой и орбитальной линией.</desc>
+  <defs>
+    <linearGradient id="bg" x1="12" y1="9" x2="116" y2="121" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8ED5FF"/><stop offset=".53" stop-color="#397FD0"/><stop offset="1" stop-color="#172F55"/>
+    </linearGradient>
+    <linearGradient id="page" x1="30" y1="34" x2="99" y2="91" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEFFF"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="39" y1="53" x2="88" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#75CBFF"/><stop offset="1" stop-color="#3477C5"/>
+    </linearGradient>
+    <filter id="shadow" x="8" y="10" width="112" height="112" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+  <rect x="9" y="10" width="110" height="110" rx="34" fill="#07172C" opacity=".25" filter="url(#shadow)"/>
+  <rect x="7" y="7" width="114" height="114" rx="34" fill="url(#bg)"/>
+  <rect x="8" y="8" width="112" height="112" rx="33" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M64 39c-11-9-24-12-37-8v46c14-3 26 0 37 10 11-10 23-13 37-10V31c-13-4-26-1-37 8Z" fill="url(#page)"/>
+  <path d="M64 39v48" stroke="#2F5F9A" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M37 46c8-1 15 1 21 5M37 57c8-1 15 1 21 5M91 46c-8-1-15 1-21 5M91 57c-8-1-15 1-21 5" stroke="url(#accent)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M25 94c18 9 37 8 56-1 10-5 18-12 25-22" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="105" cy="68" r="6" fill="#FFFFFF"/>
+  <path d="m91 24 3.4 7.6L102 35l-7.6 3.4L91 46l-3.4-7.6L80 35l7.6-3.4L91 24Z" fill="#EAF7FF"/>
+</svg>
