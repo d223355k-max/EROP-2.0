@@ -7,7 +7,7 @@
   <meta name="description" content="Расширенный локальный демонстрационный прототип школьного портала">
   <meta name="color-scheme" content="light dark">
   <title>Школьный портал — единая система</title>
-  <link rel="stylesheet" href="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/css/portal.css?v=20261224-dashboard-polish1">
+  <link rel="stylesheet" href="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/css/portal.css?v=20261224-sidebar-optimized1">
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -66,7 +66,7 @@
         <div class="role-selection-hint">Нажмите на карточку роли, чтобы сразу открыть соответствующий кабинет.</div>
       </div>
     </div>
-    <div class="auth-version-badge" aria-label="Версия EROP 2.6.0">
+    <div class="auth-version-badge" aria-label="Версия EROP 2.6.1">
       <span class="auth-version-pulse" aria-hidden="true"></span>
       <span class="auth-version-name">EROP</span>
       <span class="auth-version-divider" aria-hidden="true"></span>
@@ -92,8 +92,19 @@
         <img class="sidebar-logo" src="assets/images/erop-logo.svg" alt="" width="48" height="48">
         <div><strong>Школьный портал</strong><small>Единая система</small></div>
       </div>
-      <div class="sidebar-caption">Рабочее пространство</div>
-      <nav aria-label="Разделы портала"><ul id="sidebarMenu" class="sidebar-menu"></ul></nav>
+      <div class="sidebar-caption">
+        <span>РАБОЧЕЕ ПРОСТРАНСТВО</span>
+        <span class="sidebar-role-badge" id="sidebarRoleBadge">Кабинет</span>
+      </div>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon" aria-hidden="true">⌕</span>
+        <input id="sidebarSearch" type="search" placeholder="Найти раздел…" autocomplete="off" aria-label="Поиск по разделам">
+        <button id="sidebarSearchClear" type="button" class="sidebar-search-clear hidden" aria-label="Очистить поиск" title="Очистить поиск">×</button>
+      </div>
+      <nav aria-label="Разделы портала">
+        <ul id="sidebarMenu" class="sidebar-menu"></ul>
+        <div id="sidebarEmptyState" class="sidebar-empty hidden" role="status" aria-live="polite">Разделы не найдены. Попробуйте другой запрос.</div>
+      </nav>
       <div class="sidebar-spacer"></div>
       <div class="account-card">
         <strong id="sidebarUser">Пользователь</strong>
@@ -409,8 +420,8 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/utils.js?v=20261224-dashboard-polish1"></script>
-  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/storage.js?v=20261224-dashboard-polish1"></script>
-  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/portal.js?v=20261224-dashboard-polish1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/utils.js?v=20261224-sidebar-optimized1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/core/storage.js?v=20261224-sidebar-optimized1"></script>
+  <script defer src="https://raw.githubusercontent.com/d223355k-max/EROP-2.0/main/assets/js/portal.js?v=20261224-sidebar-optimized1"></script>
 </body>
 </html>
