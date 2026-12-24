@@ -109,8 +109,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-262-alpha1/);
-  assert.match(index, /portal\.js\?v=20261224-262-alpha1/);
+  assert.match(index, /portal\.css\?v=20261224-262-alpha2/);
+  assert.match(index, /portal\.js\?v=20261224-262-alpha2/);
 });
 
 
@@ -170,7 +170,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-262-alpha1/);
+  assert.match(index, /portal\.css\?v=20261224-262-alpha2/);
 });
 
 
@@ -204,9 +204,9 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 
 test('release metadata reflects the current interface update', () => {
   assert.equal(JSON.parse(read('package.json')).version, '2.6.2-alpha');
-  assert.match(index, /portal\.css\?v=20261224-262-alpha1/);
-  assert.match(index, /portal\.js\?v=20261224-262-alpha1/);
-  assert.match(mobile, /20261224-262-alpha1/);
+  assert.match(index, /portal\.css\?v=20261224-262-alpha2/);
+  assert.match(index, /portal\.js\?v=20261224-262-alpha2/);
+  assert.match(mobile, /20261224-262-alpha2/);
 });
 
 
@@ -388,12 +388,14 @@ test('sidebar account controls remain pinned while the menu scrolls independentl
 });
 
 
-test('2.6.2-alpha waits for the drawer slide-out before switching roles', () => {
-  assert.match(app, /let roleSwitchPending = false/);
-  assert.match(app, /function finishRoleSwitch\(\)/);
-  assert.match(app, /sidebar\.addEventListener\('transitionend', onClosed\)/);
-  assert.match(app, /fallback = setTimeout\(\(\) =>/);
+test('2.6.2-alpha role switching waits for the measured drawer transition and has a fallback', () => {
+  assert.match(app, /function sidebarTransitionDurationMs\(sidebar\)/);
+  assert.match(app, /sidebar\.addEventListener\('transitionend', onTransitionFinished\)/);
+  assert.match(app, /sidebar\.addEventListener\('transitioncancel', onTransitionFinished\)/);
+  assert.match(app, /await closeSidebar\(true\)/);
   assert.match(app, /if \(roleSwitchPending\) return/);
+  assert.match(app, /\$\('#logoutBtn'\)\.disabled = true/);
+  assert.match(app, /\$\('#sidebarRoleBadge'\)\.textContent = 'Кабинет'/);
 });
 
 test('sidebar section selection changes the view and closes the drawer', () => {
@@ -407,6 +409,9 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(mobile, /class="dashboard-grid dashboard-grid-clean"/);
   assert.match(css, /\.dashboard-grid-clean\s*\{[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@keyframes dashboard-card-arrive/);
+  assert.match(css, /grid-template-rows: repeat\(2, minmax\(104px, 1fr\)\)/);
+  assert.match(css, /@keyframes dashboard-tile-arrive/);
+  assert.match(app, /highlights\.length < 4/);
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
