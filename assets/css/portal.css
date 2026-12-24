@@ -2713,3 +2713,109 @@ html[data-theme="dark"][data-accent="sky"] {
   .view-panel.active { animation: none !important; }
 }
 
+
+
+
+/* ==========================================================================
+   EROP 2.4.0 · Sky-first identity and animated start screen
+   ========================================================================== */
+.auth-screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: max(78px, calc(58px + env(safe-area-inset-bottom)));
+  background:
+    radial-gradient(ellipse at 14% 12%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 38%),
+    radial-gradient(ellipse at 88% 82%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 36%),
+    var(--bg);
+}
+.auth-layout { position: relative; z-index: 1; }
+.auth-atmosphere { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; contain: paint; }
+.auth-atmosphere::before,
+.auth-atmosphere::after { content: ""; position: absolute; display: block; border-radius: 50%; pointer-events: none; }
+.auth-atmosphere::before {
+  width: clamp(260px, 38vw, 560px); aspect-ratio: 1; top: -14%; right: -7%;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  background:
+    radial-gradient(circle at 34% 34%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 64%),
+    color-mix(in srgb, var(--surface) 10%, transparent);
+  box-shadow: inset 0 0 55px color-mix(in srgb, var(--primary) 8%, transparent), 0 0 90px color-mix(in srgb, var(--primary) 7%, transparent);
+  animation: auth-orbit-float 20s var(--spring-soft) infinite alternate;
+}
+.auth-atmosphere::after {
+  width: clamp(190px, 27vw, 390px); aspect-ratio: 1; left: -8%; bottom: -24%;
+  border: 1px solid color-mix(in srgb, var(--primary) 13%, transparent);
+  background: radial-gradient(circle at 60% 38%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 68%);
+  animation: auth-orbit-float-reverse 25s var(--spring-soft) infinite alternate;
+}
+.auth-orbit {
+  position: absolute; display: block;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  border-radius: 50%; opacity: .75; transform-origin: center;
+}
+.auth-orbit-one {
+  width: clamp(300px, 46vw, 660px); height: clamp(170px, 24vw, 340px);
+  top: 8%; left: 18%; transform: rotate(-18deg);
+  animation: auth-orbit-turn 36s linear infinite;
+}
+.auth-orbit-two {
+  width: clamp(240px, 33vw, 470px); height: clamp(140px, 19vw, 270px);
+  right: 3%; bottom: 4%; transform: rotate(26deg);
+  border-style: dashed; opacity: .38;
+  animation: auth-orbit-turn 48s linear infinite reverse;
+}
+.auth-spark {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 10%, transparent), 0 0 20px color-mix(in srgb, var(--primary) 35%, transparent);
+  animation: auth-spark-pulse 4.8s ease-in-out infinite;
+}
+.auth-spark-one { top: 22%; left: 17%; }
+.auth-spark-two { top: 67%; right: 16%; width: 5px; height: 5px; animation-delay: -1.3s; }
+.auth-spark-three { top: 16%; right: 34%; width: 4px; height: 4px; background: #fff; animation-delay: -2.6s; }
+.auth-spark-four { bottom: 18%; left: 39%; width: 5px; height: 5px; background: #151515; animation-delay: -3.4s; }
+.auth-version-badge {
+  position: absolute; z-index: 2;
+  right: max(20px, env(safe-area-inset-right)); bottom: max(15px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 8px 13px;
+  border: 1px solid color-mix(in srgb, var(--primary) 19%, var(--outline)); border-radius: 999px;
+  color: var(--text); background: color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 9%, transparent);
+  font-size: 9px; letter-spacing: .08em;
+}
+.auth-version-name { font-weight: 950; letter-spacing: .12em; }
+.auth-version-label { color: var(--muted); font-size: 8px; font-weight: 800; }
+.auth-version-divider { width: 1px; height: 14px; background: var(--outline); }
+.auth-version-badge strong { color: var(--primary-strong); font-size: 11px; letter-spacing: .02em; }
+.auth-version-pulse {
+  width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 12%, transparent);
+  animation: auth-spark-pulse 3.2s ease-in-out infinite;
+}
+@keyframes auth-orbit-float { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-22px,19px,0) scale(1.035); } }
+@keyframes auth-orbit-float-reverse { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(20px,-17px,0) scale(1.045); } }
+@keyframes auth-orbit-turn { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes auth-spark-pulse { 0%,100% { opacity:.48; scale:.88; } 50% { opacity:1; scale:1.16; } }
+html[data-theme="dark"] .auth-atmosphere { opacity: .76; }
+html[data-theme="dark"] .auth-spark-three,
+html[data-theme="dark"] .auth-spark-four {
+  background: #fff;
+  box-shadow: 0 0 0 5px rgb(255 255 255 / 8%), 0 0 20px rgb(255 255 255 / 28%);
+}
+@media (max-width: 850px) {
+  .auth-screen { padding-bottom: max(82px, calc(66px + env(safe-area-inset-bottom))); }
+  .auth-atmosphere::before { width: clamp(230px,64vw,390px); top: -5%; right: -22%; }
+  .auth-orbit-one { left: -12%; top: 26%; }
+  .auth-version-badge { right: max(14px,env(safe-area-inset-right)); bottom: max(12px,env(safe-area-inset-bottom)); }
+}
+@media (max-width: 620px) {
+  .auth-screen { padding-bottom: max(84px, calc(68px + env(safe-area-inset-bottom))); }
+  .auth-atmosphere::after { width:250px; left:-34%; bottom:-12%; }
+  .auth-orbit-two { right:-30%; bottom:14%; }
+  .auth-version-badge { gap:7px; min-height:35px; padding:7px 10px; }
+  .auth-version-label { display:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-atmosphere::before, .auth-atmosphere::after, .auth-orbit, .auth-spark, .auth-version-pulse { animation:none !important; }
+}
