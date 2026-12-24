@@ -3578,7 +3578,7 @@ body.drawer-open { overflow: hidden; overscroll-behavior: none; }
 }
 
 
-/* EROP 2.6.2-alpha — porcelain-blue release details and dashboard rhythm */
+/* EROP 2.6.3-alpha — porcelain-blue release details and dashboard rhythm */
 .auth-version-badge {
   gap: 8px;
   min-height: 44px;
@@ -3760,7 +3760,7 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
   .scrim { transition-duration: .01ms !important; }
 }
 
-/* EROP 2.6.2-alpha · final dashboard balance */
+/* EROP 2.6.3-alpha · final dashboard balance */
 .dashboard-grid-clean {
   grid-auto-rows: 1fr;
   align-items: stretch;
@@ -3936,3 +3936,27 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
   transition: opacity .48s var(--motion-smooth), visibility 0s;
 }
 
+
+
+/* EROP 2.6.3-alpha · interface finish */
+.dashboard-grid-clean > .card {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.dashboard-grid-clean .card-head,
+.dashboard-grid-clean .card-head > div {
+  min-width: 0;
+}
+.dashboard-grid-clean .card-head {
+  min-height: 66px;
+}
+.dashboard-grid-clean .quick-grid,
+.dashboard-grid-clean .dashboard-highlights {
+  min-width: 0;
+}
+.sidebar .sidebar-logout:disabled {
+  opacity: .62;
+  cursor: progress;
+  transform: none;
+  box-shadow: none;
+}
