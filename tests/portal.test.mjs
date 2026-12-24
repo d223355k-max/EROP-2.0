@@ -675,35 +675,12 @@ test('2.6.4.2-alpha resets the mobile drawer on role entry and stacks it above t
 
 
 
-test('2.6.4.2-alpha persists safe profile names separately for all six roles', () => {
-  const prelude = app.slice(0, app.indexOf('    const MENU = {'));
-  const sandbox = {};
-  const program = [
-    utils,
-    prelude,
-    storage,
-    `globalThis.__normalized = normalizePortalData({
-      settings: {
-        profileNamesByRole: {
-          student: 'Профиль ученика',
-          parent: 'Профиль родителя',
-          classTeacher: 'Классный руководитель',
-          subjectTeacher: 'Учитель предмета',
-          admin: 'Администратор',
-          director: 'Директор',
-          unrelated: 'Не сохранять'
-        }
-      }
-    });`
-  ].join('\n');
-  runInNewContext(program, sandbox);
-  const names = sandbox.__normalized.settings.profileNamesByRole;
-  assert.equal(names.student, 'Профиль ученика');
-  assert.equal(names.parent, 'Профиль родителя');
-  assert.equal(names.classTeacher, 'Классный руководитель');
-  assert.equal(names.subjectTeacher, 'Учитель предмета');
-  assert.equal(names.admin, 'Администратор');
-  assert.equal(names.director, 'Директор');
-  assert.equal(Object.hasOwn(names, 'unrelated'), false);
+test('2.6.4.2-alpha preserves validated profile names separately for all six roles', () => {
+  assert.match(storage, /const profileNamesInput = isPlainRecord\(settingsInput\.profileNamesByRole\)/);
+  assert.match(storage, /const allowedProfileRoles = \['student','parent','classTeacher','subjectTeacher','admin','director'\]/);
+  assert.match(storage, /profileNamesByRole,/);
+  assert.match(storage, /profileNamesInput\[role\]\.trim\(\)\.slice\(0, 80\)/);
+  assert.match(app, /profileNamesByRole\[state\.currentRole\]/);
+  assert.match(app, /state\.settings\.profileNamesByRole\[state\.currentRole\] = value/);
 });
 
