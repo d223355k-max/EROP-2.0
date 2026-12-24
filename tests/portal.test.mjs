@@ -372,7 +372,7 @@ test('sidebar glass discs and keyboard shortcuts remain lightweight and accessib
   assert.match(release, /@keyframes sidebar-glass-drift-a/);
   assert.match(release, /backdrop-filter: blur\(22px\) saturate\(1\.22\)/);
   assert.match(release, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.sidebar::before, \.sidebar::after/);
-  assert.match(app, /event\.key === '\\/'/);
+  assert.ok(app.includes("event.key === '/'"));
   assert.match(app, /event\.key === 'Escape' && drawerIsOpen/);
   assert.match(app, /if \(\$\('#sidebarSearch'\)\.value\)/);
 });
