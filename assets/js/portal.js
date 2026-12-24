@@ -787,6 +787,10 @@
       const input = $('#chatInputField');
       const text = input.value.trim();
       if (!text || !state.currentRole) return;
+      if (!chatAccessTypes(state.currentRole).includes(state.currentChatType)) {
+        showToast('Этот чат недоступен для выбранной роли', 'error');
+        return;
+      }
       state.chatHistory[state.currentChatType] ||= [];
       state.chatHistory[state.currentChatType].push({role:state.currentRole,text,time:nowTime()});
       state.chatHistory[state.currentChatType] = state.chatHistory[state.currentChatType].slice(-250);
