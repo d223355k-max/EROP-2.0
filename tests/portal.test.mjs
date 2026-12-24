@@ -140,7 +140,7 @@ test('mobile layout supports safe areas, keyboard resizing and touch-sized contr
 });
 
 test('mobile navigation is keyboard accessible and unlocks after rotation', () => {
-  assert.match(app, /\$\('#sidebarSearch'\)\.focus\(\{ preventScroll:true \}\)/);
+  assert.match(app, /\$\('#sidebarMenu \.nav-link\.active'\)\?\.focus\(\{ preventScroll:true \}\)/);
   assert.match(app, /event\.key === 'Tab' && drawerIsOpen/);
   assert.match(app, /event\.key === 'Escape' && drawerIsOpen/);
   assert.match(app, /window\.addEventListener\('resize'/);
@@ -148,8 +148,8 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses a fresh asset cache version', () => {
-  assert.match(index, /portal\.css\?v=20261224-263-alpha2/);
-  assert.match(index, /portal\.js\?v=20261224-263-alpha2/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha3/);
+  assert.match(index, /portal\.js\?v=20261224-263-alpha3/);
 });
 
 
@@ -209,7 +209,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261224-263-alpha2/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha3/);
 });
 
 
@@ -243,9 +243,9 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 
 test('release metadata reflects the current interface update', () => {
   assert.equal(JSON.parse(read('package.json')).version, '2.6.3-alpha');
-  assert.match(index, /portal\.css\?v=20261224-263-alpha2/);
-  assert.match(index, /portal\.js\?v=20261224-263-alpha2/);
-  assert.match(mobile, /20261224-263-alpha2/);
+  assert.match(index, /portal\.css\?v=20261224-263-alpha3/);
+  assert.match(index, /portal\.js\?v=20261224-263-alpha3/);
+  assert.match(mobile, /20261224-263-alpha3/);
 });
 
 
@@ -374,14 +374,15 @@ test('the EROP vector logo is part of the project assets', () => {
   assert.match(logo, /<title id="title">EROP/);
 });
 
-test('2.6.1 sidebar markup exposes search, role identity and a clear empty state', () => {
+test('2.6.3-alpha sidebar keeps role identity and grouped menu without embedded search', () => {
   for (const page of [index, mobile]) {
     assert.match(page, /id="sidebarRoleBadge"/);
-    assert.match(page, /id="sidebarSearch"/);
-    assert.match(page, /id="sidebarSearchClear"/);
-    assert.match(page, /id="sidebarEmptyState"/);
     assert.match(page, /id="sidebarMenu" class="sidebar-menu"/);
+    assert.doesNotMatch(page, /sidebarSearch|sidebar-search|sidebarEmptyState|sidebar-empty/);
+    assert.match(page, /id="globalSearch"/);
   }
+  assert.doesNotMatch(app, /sidebarSearch|sidebarEmptyState|filterSidebarMenu|resetSidebarSearch|data-search-text/);
+  assert.match(app, /function buildSidebar\(\)/);
 });
 
 test('sidebar navigation is grouped without removing role destinations', () => {
@@ -396,25 +397,23 @@ test('sidebar navigation is grouped without removing role destinations', () => {
   assert.match(app, /const menu = MENU\[state\.currentRole\] \|\| \[\]/);
 });
 
-test('sidebar search filters menu items and hides empty groups', () => {
-  assert.match(app, /function filterSidebarMenu\(\)/);
-  assert.match(app, /visibleGroups\.add\(item\.dataset\.sidebarGroup\)/);
-  assert.match(app, /label\.hidden = Boolean\(query\)/);
-  assert.match(app, /\$\('#sidebarSearch'\)\.addEventListener\('input', filterSidebarMenu\)/);
-  assert.match(app, /\$\('#sidebarSearchClear'\)\.addEventListener\('click'/);
-  assert.match(index, /Разделы не найдены/);
-  assert.match(mobile, /Разделы не найдены/);
+test('sidebar navigation retains all grouped destinations without an embedded search', () => {
+  assert.doesNotMatch(app, /filterSidebarMenu|resetSidebarSearch|sidebarSearch|sidebarEmptyState|data-search-text/);
+  assert.doesNotMatch(index, /sidebarSearch|sidebar-search|sidebarEmptyState/);
+  assert.doesNotMatch(mobile, /sidebarSearch|sidebar-search|sidebarEmptyState/);
+  assert.match(app, /const entries = menu\.filter/);
+  assert.match(app, /data-sidebar-group="\$\{group\.id\}"/);
 });
 
-test('sidebar glass discs and keyboard shortcuts remain lightweight and accessible', () => {
+test('sidebar glass discs remain animated and Escape closes the search-free drawer', () => {
   const release = css.slice(css.lastIndexOf('EROP 2.6.1'));
   assert.match(release, /\.sidebar::before,[\s\S]*\.sidebar::after/);
   assert.match(release, /@keyframes sidebar-glass-drift-a/);
   assert.match(release, /backdrop-filter: blur\(22px\) saturate\(1\.22\)/);
   assert.match(release, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.sidebar::before, \.sidebar::after/);
-  assert.ok(app.includes("event.key === '/'"));
+  assert.doesNotMatch(app, /event\.key === '\/'|sidebarSearch/);
   assert.match(app, /event\.key === 'Escape' && drawerIsOpen/);
-  assert.match(app, /if \(\$\('#sidebarSearch'\)\.value\)/);
+  assert.match(app, /closeSidebar\(\);[\s\S]*\$\('#menuBtn'\)\.focus/);
 });
 
 test('sidebar account controls remain pinned while the menu scrolls independently', () => {
@@ -423,7 +422,6 @@ test('sidebar account controls remain pinned while the menu scrolls independentl
   assert.match(release, /\.sidebar-menu[\s\S]*overflow-y: auto/);
   assert.match(release, /\.sidebar \.account-card[\s\S]*margin:/);
   assert.match(release, /\.sidebar \.sidebar-logout[\s\S]*min-height: 42px/);
-  assert.match(app, /function resetSidebarSearch\(\)/);
 });
 
 
@@ -458,14 +456,12 @@ test('role switching directly returns to the chooser with or without an open dra
     }
     const firstRole = makeElement('first-role');
     const body = {classList:makeClassList(openDrawer ? ['drawer-open'] : []),style:{}};
-    let searchWasReset = false;
     const sandbox = {
       $: selector => selector === '#roleGrid [data-role]' ? firstRole : elements.get(selector),
       state:{currentRole:'student',currentView:'authors',currentChatType:'staff'},
       document:{body,documentElement:{scrollTop:120}},
       window:{scrollY:120,scrollTo(){}},
       requestAnimationFrame(callback){callback();},
-      resetSidebarSearch(){searchWasReset=true;}
     };
     sandbox.elementsLogout = elements.get('#logoutBtn');
     runInNewContext(block + `
@@ -491,7 +487,6 @@ test('role switching directly returns to the chooser with or without an open dra
     assert.equal(elements.get('#sidebarSubject').textContent,'');
     assert.equal(elements.get('#logoutBtn').disabled,false);
     assert.equal(firstRole.focused,true);
-    assert.equal(searchWasReset,true);
   }
 
   exercise(true);
