@@ -2257,3 +2257,281 @@ textarea {
     backdrop-filter: none;
   }
 }
+
+
+/* ==========================================================================
+   EROP 2.0 · Cross-device UX refinement
+   Общие правила для промежуточных экранов, доступности и устойчивой ширины.
+   ========================================================================== */
+
+:root {
+  --control-target: 44px;
+  --focus-outline: 3px solid color-mix(in srgb, var(--primary) 58%, transparent);
+}
+
+.app-shell,
+.app-main,
+.content,
+.view-panel,
+.card,
+.card-head,
+.page-heading,
+.form-grid,
+.toolbar,
+.dashboard-grid,
+.settings-grid,
+.field {
+  min-width: 0;
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.view-panel {
+  width: 100%;
+  max-width: 100%;
+}
+
+.page-heading > div,
+.card-head > div {
+  min-width: 0;
+}
+
+.page-heading p,
+.card-head p {
+  max-width: 68ch;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.field input,
+.field select,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 3px;
+}
+
+.nav-link {
+  min-height: var(--control-target);
+}
+
+.search-input {
+  min-width: 0;
+}
+
+.table-wrap {
+  max-width: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline) transparent;
+}
+
+.table-wrap:focus-within {
+  outline: 2px solid color-mix(in srgb, var(--primary) 50%, transparent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 851px) and (max-width: 1100px) {
+  .topbar {
+    gap: 9px;
+    padding-inline: 16px;
+  }
+
+  .topbar-title {
+    min-width: 110px;
+  }
+
+  .topbar-title h1 {
+    font-size: clamp(16px, 1.8vw, 20px);
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .search-wrap {
+    width: clamp(155px, 19vw, 220px);
+  }
+
+  .local-chip {
+    display: none;
+  }
+
+  .content {
+    padding-inline: clamp(16px, 2vw, 24px);
+  }
+}
+
+@media (min-width: 621px) and (max-width: 850px) {
+  .topbar {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+
+  .topbar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    flex: 0 1 auto;
+    gap: 6px;
+  }
+
+  .search-wrap {
+    width: clamp(155px, 25vw, 225px);
+  }
+
+  .local-chip {
+    display: none;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content {
+    padding-inline: clamp(16px, 3vw, 24px);
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    gap: 7px 9px;
+  }
+
+  .content {
+    padding-inline: max(var(--mobile-gutter), var(--safe-left));
+  }
+
+  .page-heading .action-row > button,
+  .card-head > button {
+    min-height: var(--control-target);
+  }
+
+  .form-grid .wide {
+    min-width: 0;
+  }
+
+  .inline-controls {
+    flex-wrap: wrap;
+  }
+
+  .inline-controls > button,
+  .inline-controls > select {
+    min-height: var(--control-target);
+  }
+
+  .chat-shell {
+    height: min(68dvh, 720px);
+    min-height: min(320px, 48dvh);
+  }
+}
+
+@media (max-width: 380px) {
+  .stats-grid,
+  .quick-grid,
+  .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card,
+  .summary-tile {
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .stat-top {
+    gap: 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-hint {
+    line-height: 1.35;
+  }
+
+  .quick-action {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .auth-card {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 850px) and (orientation: landscape) {
+  .auth-screen {
+    place-items: start center;
+  }
+
+  .auth-layout {
+    gap: 10px;
+  }
+
+  .auth-intro {
+    min-height: 0;
+  }
+
+  .auth-intro-content {
+    margin-block: 12px 6px;
+  }
+
+  .intro-points {
+    display: none;
+  }
+
+  .chat-shell {
+    height: min(62dvh, 520px);
+    min-height: 230px;
+  }
+}
+
+@media (forced-colors: active) {
+  .nav-link.active,
+  .status-btn[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-panel,
+  .sidebar,
+  .scrim,
+  .toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
