@@ -307,8 +307,12 @@
       markActiveMenu('dashboard');
     }
     function onMenuClick(event) {
-      const button = event.target.closest('[data-view]');
+      // Capture-phase delegation keeps navigation reliable on touch browsers,
+      // even if a nested control or another listener stops bubbling.
+      const target = event.target?.closest ? event.target : event.target?.parentElement;
+      const button = target?.closest?.('#sidebarMenu [data-view]');
       if (!button) return;
+      event.preventDefault?.();
 
       const previousView = state.currentView;
       const previousChatType = state.currentChatType;
@@ -321,7 +325,7 @@
       const destinationChanged = destination !== previousView || state.currentChatType !== previousChatType;
       closeSidebar(destinationChanged);
     }
-    $('#sidebarMenu').addEventListener('click', onMenuClick);
+    $('#sidebarMenu').addEventListener('click', onMenuClick, true);
     function markActiveMenu(id) {
       $('.nav-link').forEach(button => {
         const active = button.dataset.menuId === id || (id === 'dashboard' && button.dataset.view === 'dashboard');
