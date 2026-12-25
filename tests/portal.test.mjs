@@ -711,7 +711,7 @@ test('2.6.4.4-alpha stress-tests every sidebar item for all six roles', () => {
     objectDeclaration('VIEW_TITLES'),
     objectDeclaration('ROLE_VIEW_TITLES'),
     "const CHAT_TITLES = { teacher:'Чат с учителем', class:'Общий чат класса', parent:'Чат родителей', staff:'Чат персонала' };",
-    functionSlice('    function onMenuClick(event) {', "    $('#sidebarMenu').addEventListener('click', onMenuClick);"),
+    functionSlice('    function onMenuClick(event) {', "    $('#sidebarMenu').addEventListener('click', onMenuClick, true);"),
     functionSlice('    function markActiveMenu(id) {', '    function canAccessView(role, view) {'),
     functionSlice('    function canAccessView(role, view) {', '    let drawerScrollY = 0;'),
     functionSlice('    let drawerScrollY = 0;', "    $('#menuBtn').addEventListener('click'")
@@ -852,7 +852,7 @@ test('2.6.4.4-alpha stress-tests every sidebar item for all six roles', () => {
 });
 
 test('2.6.4.4-alpha handles mobile menu taps in capture phase and closes after selection', () => {
-  assert.match(app, /const button = target\?\.closest\?\.\('#sidebarMenu \\[data-view\\]'\)/);
+  assert.ok(app.includes("const button = target?.closest?.('#sidebarMenu [data-view]');"));
   assert.match(app, /\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/);
   assert.match(app, /closeSidebar\(destinationChanged\)/);
   assert.match(css, /#sidebarMenu \.nav-link\s*\{[\s\S]*touch-action:\s*manipulation/);
