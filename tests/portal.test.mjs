@@ -148,10 +148,10 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses shared same-origin assets and a fresh cache version', () => {
-  assert.match(index, /portal\.css\?v=20261225-2643-alpha1/);
-  assert.match(index, /portal\.js\?v=20261225-2643-alpha1/);
-  assert.match(mobile, /portal\.css\?v=20261225-2643-alpha1/);
-  assert.match(mobile, /portal\.js\?v=20261225-2643-alpha1/);
+  assert.match(index, /portal\.css\?v=20261225-2644-alpha1/);
+  assert.match(index, /portal\.js\?v=20261225-2644-alpha1/);
+  assert.match(mobile, /portal\.css\?v=20261225-2644-alpha1/);
+  assert.match(mobile, /portal\.js\?v=20261225-2644-alpha1/);
   assert.doesNotMatch(mobile, /raw\.githubusercontent\.com/);
 });
 
@@ -212,7 +212,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261225-2643-alpha1/);
+  assert.match(index, /portal\.css\?v=20261225-2644-alpha1/);
 });
 
 
@@ -245,10 +245,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.3-alpha');
-  assert.match(index, /portal\.css\?v=20261225-2643-alpha1/);
-  assert.match(index, /portal\.js\?v=20261225-2643-alpha1/);
-  assert.match(mobile, /20261225-2643-alpha1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.4-alpha');
+  assert.match(index, /portal\.css\?v=20261225-2644-alpha1/);
+  assert.match(index, /portal\.js\?v=20261225-2644-alpha1/);
+  assert.match(mobile, /20261225-2644-alpha1/);
 });
 
 
@@ -518,11 +518,11 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.4.3-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4.4-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
     assert.match(page, /EROP 2\.6.4\.3-alpha/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.4.3-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4.4-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
 });
@@ -690,7 +690,7 @@ test('2.6.4.2-alpha preserves validated profile names separately for all six rol
 
 
 
-test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
+test('2.6.4.4-alpha stress-tests every sidebar item for all six roles', () => {
   const objectDeclaration = name => {
     const start = app.indexOf('    const ' + name + ' = {');
     const end = app.indexOf('\n    };', start);
@@ -851,7 +851,16 @@ test('2.6.4.3-alpha stress-tests every sidebar item for all six roles', () => {
   assert.ok(renderCount>=totalMenuClicks,'Every menu item should render its destination');
 });
 
-test('2.6.4.3-alpha repairs stale drawer flags and cancels focus queued before an immediate close', () => {
+test('2.6.4.4-alpha handles mobile menu taps in capture phase and closes after selection', () => {
+  assert.match(app, /const button = target\?\.closest\?\.\('#sidebarMenu \\[data-view\\]'\)/);
+  assert.match(app, /\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/);
+  assert.match(app, /closeSidebar\(destinationChanged\)/);
+  assert.match(css, /#sidebarMenu \.nav-link\s*\{[\s\S]*touch-action:\s*manipulation/);
+  assert.match(css, /#sidebar\s*\{\s*z-index:\s*80/);
+  assert.match(css, /#scrim\s*\{\s*z-index:\s*70/);
+});
+
+test('2.6.4.4-alpha repairs stale drawer flags and cancels focus queued before an immediate close', () => {
   assert.match(app,/if \(!sidebar\.classList\.contains\('open'\) \|\| !body\.classList\.contains\('drawer-open'\)\) return;/);
   assert.match(app,/function isSidebarOpen\(\)/);
   assert.match(css,/\.sidebar\s*\{[\s\S]*visibility:\s*hidden;[\s\S]*pointer-events:\s*none/);
@@ -859,7 +868,7 @@ test('2.6.4.3-alpha repairs stale drawer flags and cancels focus queued before a
   assert.match(css,/\.scrim\.show\s*\{[\s\S]*pointer-events:\s*auto/);
 });
 
-test('2.6.4.3-alpha uses role-specific parent greeting even when a student profile name exists', () => {
+test('2.6.4.4-alpha uses role-specific parent greeting even when a student profile name exists', () => {
   const getObject = name => {
     const start = app.indexOf('    const ' + name + ' = {');
     const end = app.indexOf('\n    };', start);
@@ -879,7 +888,7 @@ test('2.6.4.3-alpha uses role-specific parent greeting even when a student profi
   }
 });
 
-test('2.6.4.3-alpha prevents horizontal journal scrolling and keeps the Android high-DPR viewport readable', () => {
+test('2.6.4.4-alpha prevents horizontal journal scrolling and keeps the Android high-DPR viewport readable', () => {
   assert.match(index,/viewport-fit=cover/);
   assert.match(css,/@media \(max-width: 850px\)[\s\S]*html,[\s\S]*overflow-x: clip/);
   assert.match(css,/\.table-wrap\s*\{[\s\S]*overflow: visible/);
