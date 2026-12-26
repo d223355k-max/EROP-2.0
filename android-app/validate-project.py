@@ -12,7 +12,7 @@ assert activity is not None and activity.attrib["{http://schemas.android.com/apk
 gradle = (root / "app/build.gradle").read_text(encoding="utf-8")
 main = (root / "app/src/main/java/ru/erop/nativeapp/MainActivity.kt").read_text(encoding="utf-8")
 store = (root / "app/src/main/java/ru/erop/nativeapp/PortalStore.kt").read_text(encoding="utf-8")
-assert "versionCode 26412" in gradle and "versionName '2.6.4.12-alpha'" in gradle
+assert "versionCode 26413" in gradle and "versionName '2.6.4.13-alpha'" in gradle
 assert "class MainActivity" in main and "setContent" in main
 assert "ModalNavigationDrawer" in main and "RoleChooser" in main
 assert "class PortalStore" in store and "SQLiteOpenHelper" in store

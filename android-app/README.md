@@ -1,4 +1,4 @@
-# EROP Native 2.6.4.12-alpha
+# EROP Native 2.6.4.13-alpha
 
 Отдельная нативная версия школьного портала на Kotlin и Jetpack Compose.
 

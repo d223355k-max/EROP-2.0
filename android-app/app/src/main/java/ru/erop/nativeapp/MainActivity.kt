@@ -69,7 +69,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-private const val APP_VERSION = "2.6.4.12-alpha"
+private const val APP_VERSION = "2.6.4.13-alpha"
 
 private data class UserRole(val id: String, val title: String, val emoji: String, val hint: String)
 private data class MenuEntry(val id: String, val title: String, val glyph: String)
