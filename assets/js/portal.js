@@ -423,7 +423,11 @@
       return wasOpen;
     }
 
-    $('#menuBtn').addEventListener('click', () => {
+    // One direct handler owns the hamburger. Stop bubbling so document-level
+    // click delegates cannot reinterpret the same tap as an outside interaction.
+    $('#menuBtn').addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
       if (isSidebarOpen()) closeSidebar();
       else openSidebar();
     });
