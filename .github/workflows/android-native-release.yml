@@ -3,7 +3,7 @@ name: EROP Native Android release
 on:
   push:
     branches:
-      - build/android-native-2.6.4.11-alpha
+      - build/android-native-2.6.4.12-alpha
   workflow_dispatch:
 
 permissions:
@@ -55,7 +55,7 @@ jobs:
             adb install -r android-app/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -W -n ru.erop.nativeapp/.MainActivity
             sleep 8
-            adb logcat -d -s EROP_NATIVE:I | grep -F "EROP_NATIVE_READY 2.6.4.11-alpha"
+            adb logcat -d -s EROP_NATIVE:I | grep -F "EROP_NATIVE_READY 2.6.4.12-alpha"
             adb shell pidof ru.erop.nativeapp
 
       - name: Verify APK metadata and checksum
@@ -64,27 +64,27 @@ jobs:
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='ru.erop.nativeapp' versionCode='26411' versionName='2.6.4.11-alpha'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='ru.erop.nativeapp' versionCode='26411' versionName='2.6.4.12-alpha'"
           mkdir -p release
-          cp "$APK" release/EROP-Native-2.6.4.11-alpha.apk
-          sha256sum release/EROP-Native-2.6.4.11-alpha.apk
+          cp "$APK" release/EROP-Native-2.6.4.12-alpha.apk
+          sha256sum release/EROP-Native-2.6.4.12-alpha.apk
 
       - name: Upload CI artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EROP-Native-2.6.4.11-alpha
-          path: android-app/release/EROP-Native-2.6.4.11-alpha.apk
+          name: EROP-Native-2.6.4.12-alpha
+          path: android-app/release/EROP-Native-2.6.4.12-alpha.apk
           if-no-files-found: error
           retention-days: 14
 
       - name: Publish APK to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v2.6.4.11-alpha
-          APK: android-app/release/EROP-Native-2.6.4.11-alpha.apk
+          TAG: v2.6.4.12-alpha
+          APK: android-app/release/EROP-Native-2.6.4.12-alpha.apk
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "EROP Native 2.6.4.11-alpha" --notes "Нативная офлайн-версия EROP на Kotlin и Jetpack Compose. Данные хранятся локально на устройстве." --prerelease
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "EROP Native 2.6.4.12-alpha" --notes "Нативная офлайн-версия EROP на Kotlin и Jetpack Compose. Данные хранятся локально на устройстве." --prerelease
           fi

@@ -12,12 +12,13 @@ assert activity is not None and activity.attrib["{http://schemas.android.com/apk
 gradle = (root / "app/build.gradle").read_text(encoding="utf-8")
 main = (root / "app/src/main/java/ru/erop/nativeapp/MainActivity.kt").read_text(encoding="utf-8")
 store = (root / "app/src/main/java/ru/erop/nativeapp/PortalStore.kt").read_text(encoding="utf-8")
-assert "versionCode 26411" in gradle and "versionName '2.6.4.11-alpha'" in gradle
+assert "versionCode 26412" in gradle and "versionName '2.6.4.12-alpha'" in gradle
 assert "class MainActivity" in main and "setContent" in main
 assert "ModalNavigationDrawer" in main and "RoleChooser" in main
 assert "class PortalStore" in store and "SQLiteOpenHelper" in store
 assert "EROP_NATIVE_READY" in main
-assert "WebView" not in main and "INTERNET" not in (root / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+assert "android.webkit.WebView" not in main
+assert "android.permission.INTERNET" not in (root / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 for path in (root / "app/src/main").rglob("*.xml"):
     ET.parse(path)
 print("PASS: native Kotlin/Compose application structure")

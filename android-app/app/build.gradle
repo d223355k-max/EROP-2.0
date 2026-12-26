@@ -11,8 +11,8 @@ android {
         applicationId 'ru.erop.nativeapp'
         minSdk 26
         targetSdk 36
-        versionCode 26411
-        versionName '2.6.4.11-alpha'
+        versionCode 26412
+        versionName '2.6.4.12-alpha'
     }
 
     buildFeatures {

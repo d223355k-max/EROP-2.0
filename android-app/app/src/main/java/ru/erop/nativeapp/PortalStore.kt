@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.concurrent.Executors
 
 data class Mark(val subject: String, val value: Int, val date: String)
 data class Student(val id: String, val name: String, val className: String, val marks: List<Mark>)
@@ -59,6 +60,9 @@ object PortalDefaults {
 }
 
 class PortalStore(context: Context) : SQLiteOpenHelper(context, "erop_native.db", null, 1) {
+    private val writer = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "EROP-SQLite-writer").apply { isDaemon = true }
+    }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE portal_state (id INTEGER PRIMARY KEY CHECK(id = 1), payload TEXT NOT NULL)")
     }
@@ -73,11 +77,14 @@ class PortalStore(context: Context) : SQLiteOpenHelper(context, "erop_native.db"
     }
 
     fun save(data: PortalData) {
-        val values = ContentValues().apply {
-            put("id", 1)
-            put("payload", encode(data).toString())
+        // Serialize writes off the UI thread to keep Compose interactions responsive.
+        writer.execute {
+            val values = ContentValues().apply {
+                put("id", 1)
+                put("payload", encode(data).toString())
+            }
+            writableDatabase.insertWithOnConflict("portal_state", null, values, SQLiteDatabase.CONFLICT_REPLACE)
         }
-        writableDatabase.insertWithOnConflict("portal_state", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     private fun encode(data: PortalData) = JSONObject().apply {
@@ -132,11 +139,11 @@ class PortalStore(context: Context) : SQLiteOpenHelper(context, "erop_native.db"
 
         fun readStudents(): List<Student> {
             val source = root.optJSONArray("students") ?: return defaults.students
-            return (0 until source.length()).mapNotNull { index ->
-                val item = source.optJSONObject(index) ?: return@mapNotNull null
+            return (0 until source.length()).mapNotNull studentEntry@{ index ->
+                val item = source.optJSONObject(index) ?: return@studentEntry null
                 val marksJson = item.optJSONArray("marks") ?: JSONArray()
-                val marks = (0 until marksJson.length()).mapNotNull { markIndex ->
-                    val mark = marksJson.optJSONObject(markIndex) ?: return@mapNotNull null
+                val marks = (0 until marksJson.length()).mapNotNull markEntry@{ markIndex ->
+                    val mark = marksJson.optJSONObject(markIndex) ?: return@markEntry null
                     val value = mark.optInt("value")
                     if (value !in 2..5) null else Mark(mark.optString("subject"), value, mark.optString("date"))
                 }

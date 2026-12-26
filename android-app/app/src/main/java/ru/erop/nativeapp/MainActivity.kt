@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -68,7 +69,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-private const val APP_VERSION = "2.6.4.11-alpha"
+private const val APP_VERSION = "2.6.4.12-alpha"
 
 private data class UserRole(val id: String, val title: String, val emoji: String, val hint: String)
 private data class MenuEntry(val id: String, val title: String, val glyph: String)
@@ -106,6 +107,8 @@ private fun menuFor(role: String): List<MenuEntry> {
         MenuEntry("schedule", "Расписание", "▦"),
         MenuEntry("announcements", "Объявления", "▤"),
         MenuEntry("chat", "Школьный чат", "✉"),
+        MenuEntry("authors", "Авторы проекта", "✦"),
+        MenuEntry("profile", "Профиль", "◎"),
         MenuEntry("settings", "Настройки", "⚙")
     )
     val additions = when (role) {
@@ -319,7 +322,7 @@ private fun PageList(padding: PaddingValues, content: androidx.compose.foundatio
 }
 
 @Composable
-private fun NativeCard(content: @Composable Column.() -> Unit) {
+private fun NativeCard(content: @Composable ColumnScope.() -> Unit) {
     ElevatedCard(colors = androidx.compose.material3.CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(17.dp), content = content)
     }
