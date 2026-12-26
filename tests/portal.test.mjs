@@ -148,10 +148,10 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses shared same-origin assets and a fresh cache version', () => {
-  assert.match(index, /portal\.css\?v=20261226-2645-alpha1/);
-  assert.match(index, /portal\.js\?v=20261226-2645-alpha1/);
-  assert.match(mobile, /portal\.css\?v=20261226-2645-alpha1/);
-  assert.match(mobile, /portal\.js\?v=20261226-2645-alpha1/);
+  assert.match(index, /portal\.css\?v=20261226-2646-alpha1/);
+  assert.match(index, /portal\.js\?v=20261226-2646-alpha1/);
+  assert.match(mobile, /portal\.css\?v=20261226-2646-alpha1/);
+  assert.match(mobile, /portal\.js\?v=20261226-2646-alpha1/);
   assert.doesNotMatch(mobile, /raw\.githubusercontent\.com/);
 });
 
@@ -212,7 +212,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261226-2645-alpha1/);
+  assert.match(index, /portal\.css\?v=20261226-2646-alpha1/);
 });
 
 
@@ -245,10 +245,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.5-alpha');
-  assert.match(index, /portal\.css\?v=20261226-2645-alpha1/);
-  assert.match(index, /portal\.js\?v=20261226-2645-alpha1/);
-  assert.match(mobile, /20261226-2645-alpha1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.6-alpha');
+  assert.match(index, /portal\.css\?v=20261226-2646-alpha1/);
+  assert.match(index, /portal\.js\?v=20261226-2646-alpha1/);
+  assert.match(mobile, /20261226-2646-alpha1/);
 });
 
 
@@ -518,11 +518,11 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.4.5-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4.6-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
     assert.match(page, /EROP 2\.6.4\.5-alpha/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.4.5-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4.6-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
 });
@@ -711,7 +711,7 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
     objectDeclaration('VIEW_TITLES'),
     objectDeclaration('ROLE_VIEW_TITLES'),
     "const CHAT_TITLES = { teacher:'Чат с учителем', class:'Общий чат класса', parent:'Чат родителей', staff:'Чат персонала' };",
-    functionSlice('    function onMenuClick(event) {', "    $('#sidebarMenu').addEventListener('click', onMenuClick, true);"),
+    functionSlice('    function getSidebarMenuButton(event) {', "    $('#sidebarMenu').addEventListener('click', onMenuClick, true);"),
     functionSlice('    function markActiveMenu(id) {', '    function canAccessView(role, view) {'),
     functionSlice('    function canAccessView(role, view) {', '    let drawerScrollY = 0;'),
     functionSlice('    let drawerScrollY = 0;', "    $('#menuBtn').addEventListener('click'")
@@ -798,6 +798,7 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
       classList:classList(),
       focusCount:0,
       focus(){this.focusCount+=1;},
+      matches(selector){return selector==='#sidebarMenu [data-view]';},
       setAttribute(){},
       removeAttribute(){}
     }));
@@ -820,7 +821,13 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
       assert.equal(menuButton.attributes['aria-expanded'],'true');
       flushFrames();
 
-      sandbox.__api.onMenuClick({target:{closest:selector=>selector==='#sidebarMenu [data-view]'?link:null}});
+      const nestedTarget={nodeType:1,closest:()=>null};
+      sandbox.__api.onMenuClick({
+        target:nestedTarget,
+        composedPath:()=>[nestedTarget,link],
+        preventDefault(){},
+        stopPropagation(){}
+      });
       const destination=item[0].startsWith('chat-')?'common-chat':item[0];
       assert.equal(sandbox.state.currentView,destination,role+' opens '+item[2]);
       assert.equal(sidebar.classList.contains('open'),false,role+' closes after '+item[2]);
@@ -851,8 +858,19 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
   assert.ok(renderCount>=totalMenuClicks,'Every menu item should render its destination');
 });
 
+test('2.6.4.6-alpha keeps nav clicks interactive above the scrim and delegates once across nested targets', () => {
+  assert.match(app, /function getSidebarMenuButton\\(event\\)[\\s\\S]*event\\?\\.composedPath\\?\\.\\(\\)/);
+  assert.equal((app.match(/\\$\\('#sidebarMenu'\\)\\.addEventListener\\('click', onMenuClick, true\\)/g) || []).length, 1);
+  assert.match(css, /#sidebar\\s*\\{[\\s\\S]*z-index:\\s*100/);
+  assert.match(css, /#scrim\\s*\\{[\\s\\S]*z-index:\\s*90/);
+  assert.match(css, /#sidebarMenu,\\s*#sidebarMenu \\.nav-link,\\s*#sidebarMenu \\.nav-link \\*/);
+  assert.match(css, /#sidebarMenu \\.nav-link,\\s*#sidebarMenu \\.nav-link \\*[\\s\\S]*pointer-events:\\s*auto/);
+  assert.match(css, /@keyframes enter\\s*\\{[\\s\\S]*translate3d\\(0, 7px, 0\\)/);
+  assert.match(css, /@keyframes dashboard-card-arrive\\s*\\{[\\s\\S]*translate3d\\(0, 13px, 0\\)/);
+});
+
 test('2.6.4.5-alpha handles mobile menu taps in capture phase and closes after selection', () => {
-  assert.ok(app.includes("const button = target?.closest?.('#sidebarMenu [data-view]');"));
+  assert.match(app, /function getSidebarMenuButton\(event\)[\s\S]*event\?\.composedPath\?\.\(\)/);
   assert.match(app, /\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/);
   assert.match(app, /closeSidebar\(destinationChanged\)/);
   assert.match(css, /#sidebarMenu \.nav-link\s*\{[\s\S]*touch-action:\s*manipulation/);
