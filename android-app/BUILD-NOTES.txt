@@ -1,0 +1,12 @@
+EROP Android build notes
+Version: 2.6.4.10-alpha
+Package: ru.erop.portal
+Minimum Android: 6.0 (API 23)
+Target SDK: 35
+Compile SDK: 36
+Android Gradle Plugin: 9.4.1
+Gradle: 9.6.0
+JDK: 17
+Web origin: https://d223355k-max.github.io/EROP-2.0/
+Build variant: debug (installable, debug-signed)
+Portal source on main branch: unchanged.
