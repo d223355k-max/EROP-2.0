@@ -1,0 +1,90 @@
+name: EROP Native Android release
+
+on:
+  push:
+    branches:
+      - build/android-native-2.6.4.11-alpha
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout native application branch
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Validate project structure
+        working-directory: android-app
+        run: python3 validate-project.py
+
+      - name: Build APK
+        working-directory: android-app
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Launch on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            adb install -r android-app/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n ru.erop.nativeapp/.MainActivity
+            sleep 8
+            adb logcat -d -s EROP_NATIVE:I | grep -F "EROP_NATIVE_READY 2.6.4.11-alpha"
+            adb shell pidof ru.erop.nativeapp
+
+      - name: Verify APK metadata and checksum
+        working-directory: android-app
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -F "package: name='ru.erop.nativeapp' versionCode='26411' versionName='2.6.4.11-alpha'"
+          mkdir -p release
+          cp "$APK" release/EROP-Native-2.6.4.11-alpha.apk
+          sha256sum release/EROP-Native-2.6.4.11-alpha.apk
+
+      - name: Upload CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EROP-Native-2.6.4.11-alpha
+          path: android-app/release/EROP-Native-2.6.4.11-alpha.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v2.6.4.11-alpha
+          APK: android-app/release/EROP-Native-2.6.4.11-alpha.apk
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "EROP Native 2.6.4.11-alpha" --notes "Нативная офлайн-версия EROP на Kotlin и Jetpack Compose. Данные хранятся локально на устройстве." --prerelease
+          fi
