@@ -337,7 +337,7 @@
     }
     $('#sidebarMenu').addEventListener('click', onMenuClick, true);
     function markActiveMenu(id) {
-      $('.nav-link').forEach(button => {
+      $$('.nav-link').forEach(button => {
         const active = button.dataset.menuId === id || (id === 'dashboard' && button.dataset.view === 'dashboard');
         button.classList.toggle('active', active);
         if (active) button.setAttribute('aria-current', 'page');
@@ -361,7 +361,7 @@
       }
       const previousView = state.currentView;
       state.currentView = view;
-      $('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === `view-${view}`));
+      $$('.view-panel').forEach(panel => panel.classList.toggle('active', panel.id === `view-${view}`));
       if (previousView !== view && !document.body.classList.contains('drawer-open')) window.scrollTo({top:0, left:0, behavior:'smooth'});
       const roleTitle = (ROLE_VIEW_TITLES[state.currentRole] || {})[view];
       $('#viewTitle').textContent = view === 'common-chat'
@@ -369,7 +369,7 @@
         : (roleTitle || VIEW_TITLES[view] || 'Школьный портал');
       renderCurrentView();
       if (updateMenu) {
-        const link = $('.nav-link').find(button => button.dataset.view === view && (!button.dataset.chat || button.dataset.chat === state.currentChatType));
+        const link = $$('.nav-link').find(button => button.dataset.view === view && (!button.dataset.chat || button.dataset.chat === state.currentChatType));
         if (link) markActiveMenu(link.dataset.menuId);
       }
       return view;
@@ -484,7 +484,7 @@
       if (!button) return;
       if (button.dataset.quickChat) state.currentChatType = button.dataset.quickChat;
       switchView(button.dataset.go);
-      const matching = $$('.nav-link').find(link => link.dataset.view === button.dataset.go && (!link.dataset.chat || link.dataset.chat === state.currentChatType));
+      const matching = $$$('.nav-link').find(link => link.dataset.view === button.dataset.go && (!link.dataset.chat || link.dataset.chat === state.currentChatType));
       if (matching) markActiveMenu(matching.dataset.menuId);
     });
 

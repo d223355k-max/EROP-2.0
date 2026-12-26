@@ -4580,7 +4580,7 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
 }
 
 
-/* EROP 2.6.4.6-alpha — reliable layered navigation and compositor-friendly transitions. */
+/* EROP 2.6.4.7-alpha — reliable view-panel switching and compositor-friendly transitions. */
 #menuBtn {
   position: relative;
   z-index: 61;

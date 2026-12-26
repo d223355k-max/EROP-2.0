@@ -148,10 +148,10 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses shared same-origin assets and a fresh cache version', () => {
-  assert.match(index, /portal\.css\?v=20261226-2646-alpha1/);
-  assert.match(index, /portal\.js\?v=20261226-2646-alpha1/);
-  assert.match(mobile, /portal\.css\?v=20261226-2646-alpha1/);
-  assert.match(mobile, /portal\.js\?v=20261226-2646-alpha1/);
+  assert.match(index, /portal\.css\?v=20261226-2647-alpha1/);
+  assert.match(index, /portal\.js\?v=20261226-2647-alpha1/);
+  assert.match(mobile, /portal\.css\?v=20261226-2647-alpha1/);
+  assert.match(mobile, /portal\.js\?v=20261226-2647-alpha1/);
   assert.doesNotMatch(mobile, /raw\.githubusercontent\.com/);
 });
 
@@ -212,7 +212,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261226-2646-alpha1/);
+  assert.match(index, /portal\.css\?v=20261226-2647-alpha1/);
 });
 
 
@@ -245,10 +245,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.6-alpha');
-  assert.match(index, /portal\.css\?v=20261226-2646-alpha1/);
-  assert.match(index, /portal\.js\?v=20261226-2646-alpha1/);
-  assert.match(mobile, /20261226-2646-alpha1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.7-alpha');
+  assert.match(index, /portal\.css\?v=20261226-2647-alpha1/);
+  assert.match(index, /portal\.js\?v=20261226-2647-alpha1/);
+  assert.match(mobile, /20261226-2647-alpha1/);
 });
 
 
@@ -518,11 +518,11 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.4.6-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4.7-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
     assert.match(page, /EROP 2\.6.4\.6-alpha/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.4.6-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4.7-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
 });
@@ -690,7 +690,7 @@ test('2.6.4.2-alpha preserves validated profile names separately for all six rol
 
 
 
-test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
+test('2.6.4.7-alpha stress-tests every sidebar item for all six roles', () => {
   const objectDeclaration = name => {
     const start = app.indexOf('    const ' + name + ' = {');
     const end = app.indexOf('\n    };', start);
@@ -765,15 +765,18 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
     if (selector === '#menuBtn') return menuButton;
     if (selector === '#viewTitle') return viewTitle;
     if (selector === '#sidebarMenu .nav-link.active') return navLinks.find(link=>link.classList.contains('active')) || null;
+    throw new Error('Unexpected single-element selector in drawer test: ' + selector);
+  };
+  const $$ = selector => {
     if (selector === '.nav-link') return navLinks;
     if (selector === '.view-panel') return viewPanels;
-    throw new Error('Unexpected selector in drawer test: ' + selector);
+    throw new Error('Unexpected collection selector in drawer test: ' + selector);
   };
   const sandbox = {
     state:{currentRole:null,currentView:'dashboard',currentChatType:'class'},
     document,
     window,
-    $,
+    $, $$,
     requestAnimationFrame:callback=>pendingFrames.push(callback),
     renderCurrentView:()=>{renderCount+=1;},
     showToast:()=>{}
@@ -830,6 +833,10 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
       });
       const destination=item[0].startsWith('chat-')?'common-chat':item[0];
       assert.equal(sandbox.state.currentView,destination,role+' opens '+item[2]);
+      const activePanels=viewPanels.filter(panel=>panel.classList.contains('active'));
+      assert.equal(activePanels.length,1,role+' leaves exactly one active panel after '+item[2]);
+      assert.equal(activePanels[0]?.id,'view-'+destination,role+' displays the requested form for '+item[2]);
+      assert.equal(link.classList.contains('active'),true,role+' highlights the selected menu item '+item[2]);
       assert.equal(sidebar.classList.contains('open'),false,role+' closes after '+item[2]);
       assert.equal(scrim.classList.contains('show'),false,role+' removes scrim after '+item[2]);
       assert.equal(body.classList.contains('drawer-open'),false,role+' unlocks after '+item[2]);
@@ -858,7 +865,7 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
   assert.ok(renderCount>=totalMenuClicks,'Every menu item should render its destination');
 });
 
-test('2.6.4.6-alpha keeps nav clicks interactive above the scrim and delegates once across nested targets', () => {
+test('2.6.4.7-alpha keeps nav clicks interactive above the scrim and delegates once across nested targets', () => {
   assert.match(app, /function getSidebarMenuButton\(event\)[\s\S]*event\?\.composedPath\?\.\(\)/);
   assert.equal((app.match(/\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/g) || []).length, 1);
   assert.match(css, /#sidebar\s*\{[\s\S]*z-index:\s*100/);
@@ -867,6 +874,16 @@ test('2.6.4.6-alpha keeps nav clicks interactive above the scrim and delegates o
   assert.match(css, /#sidebarMenu \.nav-link,\s*#sidebarMenu \.nav-link \*[\s\S]*pointer-events:\s*auto/);
   assert.match(css, /@keyframes enter\s*\{[\s\S]*translate3d\(0, 7px, 0\)/);
   assert.match(css, /@keyframes dashboard-card-arrive\s*\{[\s\S]*translate3d\(0, 13px, 0\)/);
+});
+
+test('2.6.4.7-alpha uses collection-safe DOM queries for every multi-element navigation operation', () => {
+  assert.match(utils, /const \$ = \(selector, root = document\) => root\.querySelector\(selector\);/);
+  assert.match(utils, /const \$\$ = \(selector, root = document\) => Array\.from\(root\.querySelectorAll\(selector\)\);/);
+  assert.match(app, /\$\$\('\.view-panel'\)\.forEach/);
+  assert.match(app, /\$\$\('\.nav-link'\)\.forEach/);
+  assert.match(app, /\$\$\('\.nav-link'\)\.find/);
+  assert.doesNotMatch(app, /\$\(['"](?:\.view-panel|\.nav-link)['"]\)\.(?:forEach|find|map|filter|some|every)/,
+    'The single-node query helper must never be used as a collection');
 });
 
 test('2.6.4.5-alpha handles mobile menu taps in capture phase and closes after selection', () => {
