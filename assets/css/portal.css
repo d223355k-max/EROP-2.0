@@ -4580,14 +4580,40 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
 }
 
 
-/* 2.6.4.4-alpha — make every mobile navigation item a reliable touch target. */
+/* EROP 2.6.4.5-alpha — deterministic hamburger hit-testing and drawer states. */
+#menuBtn {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 @media (max-width: 850px) {
-  #sidebar,
-  #sidebar nav,
-  #sidebarMenu,
-  #sidebarMenu .sidebar-menu-item {
+  #sidebar {
+    z-index: 80;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #sidebar.open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+  }
+
+  #menuBtn {
+    z-index: 61;
     pointer-events: auto;
   }
+
+  .topbar { z-index: 60; }
+
+  #scrim {
+    z-index: 70;
+    pointer-events: none;
+  }
+
+  #scrim.show { pointer-events: auto; }
 
   #sidebarMenu .nav-link {
     position: relative;
@@ -4596,7 +4622,4 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
-
-  #scrim { z-index: 70; }
-  #sidebar { z-index: 80; }
 }
