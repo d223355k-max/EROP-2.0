@@ -484,7 +484,7 @@
       if (!button) return;
       if (button.dataset.quickChat) state.currentChatType = button.dataset.quickChat;
       switchView(button.dataset.go);
-      const matching = $$$('.nav-link').find(link => link.dataset.view === button.dataset.go && (!link.dataset.chat || link.dataset.chat === state.currentChatType));
+      const matching = $$('.nav-link').find(link => link.dataset.view === button.dataset.go && (!link.dataset.chat || link.dataset.chat === state.currentChatType));
       if (matching) markActiveMenu(matching.dataset.menuId);
     });
 
