@@ -4580,7 +4580,7 @@ html[data-theme="dark"] .auth-version-ornament { color: #a9d0ff; }
 }
 
 
-/* EROP 2.6.4.8-alpha — verified sidebar and quick-action view switching. */
+/* EROP 2.6.4.9-alpha — passing regression checks for view switching. */
 #menuBtn {
   position: relative;
   z-index: 61;

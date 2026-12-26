@@ -148,10 +148,10 @@ test('mobile navigation is keyboard accessible and unlocks after rotation', () =
 });
 
 test('mobile release uses shared same-origin assets and a fresh cache version', () => {
-  assert.match(index, /portal\.css\?v=20261226-2648-alpha1/);
-  assert.match(index, /portal\.js\?v=20261226-2648-alpha1/);
-  assert.match(mobile, /portal\.css\?v=20261226-2648-alpha1/);
-  assert.match(mobile, /portal\.js\?v=20261226-2648-alpha1/);
+  assert.match(index, /portal\.css\?v=20261226-2649-alpha1/);
+  assert.match(index, /portal\.js\?v=20261226-2649-alpha1/);
+  assert.match(mobile, /portal\.css\?v=20261226-2649-alpha1/);
+  assert.match(mobile, /portal\.js\?v=20261226-2649-alpha1/);
   assert.doesNotMatch(mobile, /raw\.githubusercontent\.com/);
 });
 
@@ -212,7 +212,7 @@ test('dark mode uses true black and keeps OLED-friendly surface hierarchy', () =
   assert.match(css, /--surface-2:\s*#101010/);
   assert.match(css, /html\[data-theme="dark"\] \.auth-screen\s*\{\s*background:\s*#000000/);
   assert.match(app, /mode === 'dark' \? '#000000' : '#eaf4ff'/);
-  assert.match(index, /portal\.css\?v=20261226-2648-alpha1/);
+  assert.match(index, /portal\.css\?v=20261226-2649-alpha1/);
 });
 
 
@@ -245,10 +245,10 @@ test('navigation uses spring-like transitions and respects reduced motion', () =
 });
 
 test('release metadata reflects the current interface update', () => {
-  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.8-alpha');
-  assert.match(index, /portal\.css\?v=20261226-2648-alpha1/);
-  assert.match(index, /portal\.js\?v=20261226-2648-alpha1/);
-  assert.match(mobile, /20261226-2648-alpha1/);
+  assert.equal(JSON.parse(read('package.json')).version, '2.6.4.9-alpha');
+  assert.match(index, /portal\.css\?v=20261226-2649-alpha1/);
+  assert.match(index, /portal\.js\?v=20261226-2649-alpha1/);
+  assert.match(mobile, /20261226-2649-alpha1/);
 });
 
 
@@ -273,7 +273,7 @@ test('desktop and mobile start screens share animated atmosphere and release bad
   for (const page of [index,mobile]) {
     assert.match(page, /class="auth-atmosphere"/);
     assert.match(page, /class="auth-version-badge"/);
-    assert.match(page, /EROP 2\.6.4\.6-alpha/);
+    assert.match(page, /EROP 2\.6.4\.9-alpha/);
   }
   assert.match(css, /\.auth-atmosphere::before/);
   assert.match(css, /\.auth-orbit-one/);
@@ -292,7 +292,7 @@ test('2.6.0 release preserves the role-screen animation have three animated cont
     assert.equal((page.match(/class="auth-contour auth-contour-/g) || []).length, 15);
     assert.match(page, /auth-contours-welcome/);
     assert.match(page, /auth-contours-login/);
-    assert.match(page, /EROP 2\.6.4\.6-alpha/);
+    assert.match(page, /EROP 2\.6.4\.9-alpha/);
   }
   const release = css.slice(css.lastIndexOf('EROP 2.5.0'));
   assert.match(release, /@keyframes contour-drift-one/);
@@ -518,11 +518,11 @@ test('dashboard quick access and highlights share a responsive animated layout',
   assert.match(css, /@media \(max-width: 850px\)[\s\S]*\.dashboard-grid-clean \{ grid-template-columns: minmax\(0, 1fr\)/);
 });
 
-test('the role chooser displays version 2.6.4.8-alpha in its release badge', () => {
+test('the role chooser displays version 2.6.4.9-alpha in its release badge', () => {
   for (const page of [index,mobile]) {
-    assert.match(page, /EROP 2\.6.4\.6-alpha/);
+    assert.match(page, /EROP 2\.6.4\.9-alpha/);
     assert.match(page, /class="auth-version-label">ALPHA/);
-    assert.ok(page.includes('<strong>2.6.4.8-alpha</strong>'));
+    assert.ok(page.includes('<strong>2.6.4.9-alpha</strong>'));
   }
   assert.match(css,/auth-version-ornament/);
 });
@@ -690,7 +690,7 @@ test('2.6.4.2-alpha preserves validated profile names separately for all six rol
 
 
 
-test('2.6.4.8-alpha stress-tests every sidebar item for all six roles', () => {
+test('2.6.4.9-alpha stress-tests every sidebar item for all six roles', () => {
   const objectDeclaration = name => {
     const start = app.indexOf('    const ' + name + ' = {');
     const end = app.indexOf('\n    };', start);
@@ -865,7 +865,7 @@ test('2.6.4.8-alpha stress-tests every sidebar item for all six roles', () => {
   assert.ok(renderCount>=totalMenuClicks,'Every menu item should render its destination');
 });
 
-test('2.6.4.8-alpha keeps nav clicks interactive above the scrim and delegates once across nested targets', () => {
+test('2.6.4.9-alpha keeps nav clicks interactive above the scrim and delegates once across nested targets', () => {
   assert.match(app, /function getSidebarMenuButton\(event\)[\s\S]*event\?\.composedPath\?\.\(\)/);
   assert.equal((app.match(/\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/g) || []).length, 1);
   assert.match(css, /#sidebar\s*\{[\s\S]*z-index:\s*100/);
@@ -876,7 +876,7 @@ test('2.6.4.8-alpha keeps nav clicks interactive above the scrim and delegates o
   assert.match(css, /@keyframes dashboard-card-arrive\s*\{[\s\S]*translate3d\(0, 13px, 0\)/);
 });
 
-test('2.6.4.8-alpha uses collection-safe DOM queries for every multi-element navigation operation', () => {
+test('2.6.4.9-alpha uses collection-safe DOM queries for every multi-element navigation operation', () => {
   assert.match(utils, /const \$ = \(selector, root = document\) => root\.querySelector\(selector\);/);
   assert.match(utils, /const \$\$ = \(selector, root = document\) => Array\.from\(root\.querySelectorAll\(selector\)\);/);
   assert.match(app, /\$\$\('\.view-panel'\)\.forEach/);
@@ -884,7 +884,7 @@ test('2.6.4.8-alpha uses collection-safe DOM queries for every multi-element nav
   assert.match(app, /\$\$\('\.nav-link'\)\.find/);
   assert.match(app, /\$\$\('\.nav-link'\)\.find\(link => link\.dataset\.view === button\.dataset\.go/);
   assert.doesNotMatch(app, /\$\$\$\(/, 'No accidental triple-dollar DOM helper calls are allowed');
-  assert.doesNotMatch(app, /\$\(['"](?:\.view-panel|\.nav-link)['"]\)\.(?:forEach|find|map|filter|some|every)/,
+  assert.doesNotMatch(app, /(?<!\$)\$\(['"](?:\.view-panel|\.nav-link)['"]\)\.(?:forEach|find|map|filter|some|every)/,
     'The single-node query helper must never be used as a collection');
 });
 
