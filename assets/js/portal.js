@@ -306,24 +306,34 @@
       $('#sidebarRoleBadge').textContent = ROLE_NAMES[state.currentRole] || 'Кабинет';
       markActiveMenu('dashboard');
     }
+    function getSidebarMenuButton(event) {
+      const selector = '#sidebarMenu [data-view]';
+      const path = event?.composedPath?.();
+      if (Array.isArray(path)) {
+        for (const node of path) {
+          if (node?.matches?.(selector)) return node;
+        }
+      }
+      const target = event?.target?.nodeType === 1 ? event.target : event?.target?.parentElement;
+      return target?.closest?.(selector) || null;
+    }
     function onMenuClick(event) {
-      // Capture-phase delegation keeps navigation reliable on touch browsers,
-      // even if a nested control or another listener stops bubbling.
-      const target = event.target?.closest ? event.target : event.target?.parentElement;
-      const button = target?.closest?.('#sidebarMenu [data-view]');
-      if (!button) return;
+      const button = getSidebarMenuButton(event);
+      if (!button || button.disabled) return;
       event.preventDefault?.();
+      event.stopPropagation?.();
 
       const previousView = state.currentView;
       const previousChatType = state.currentChatType;
       if (button.dataset.chat) state.currentChatType = button.dataset.chat;
 
-      const destination = switchView(button.dataset.view);
-      markActiveMenu(destination === button.dataset.view ? button.dataset.menuId : 'dashboard');
-
-      // New pages start at the top; re-selecting the current item restores scroll.
-      const destinationChanged = destination !== previousView || state.currentChatType !== previousChatType;
-      closeSidebar(destinationChanged);
+      try {
+        const destination = switchView(button.dataset.view);
+        markActiveMenu(destination === button.dataset.view ? button.dataset.menuId : 'dashboard');
+      } finally {
+        // Always release the drawer, even if a section renderer throws.
+        closeSidebar(state.currentView !== previousView || state.currentChatType !== previousChatType);
+      }
     }
     $('#sidebarMenu').addEventListener('click', onMenuClick, true);
     function markActiveMenu(id) {
