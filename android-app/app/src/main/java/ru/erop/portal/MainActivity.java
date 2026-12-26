@@ -184,7 +184,10 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
-                if (!mainFrameFailed) offlinePanel.setVisibility(View.GONE);
+                if (!mainFrameFailed) {
+                    offlinePanel.setVisibility(View.GONE);
+                    android.util.Log.i("EROP", "Portal page finished: " + url);
+                }
             }
 
             @Override

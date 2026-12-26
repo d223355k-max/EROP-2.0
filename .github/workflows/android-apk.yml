@@ -42,6 +42,24 @@ jobs:
         working-directory: android-app
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
+      - name: Smoke-test APK on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            adb logcat -c
+            adb install -r android-app/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n ru.erop.portal/.MainActivity
+            sleep 15
+            adb shell pidof ru.erop.portal
+            adb logcat -d -s EROP:I | grep -F "Portal page finished:"
+            if adb logcat -d -s AndroidRuntime:E | grep -F "FATAL EXCEPTION"; then exit 1; fi
+
       - name: Verify APK metadata and checksum
         working-directory: android-app
         shell: bash
