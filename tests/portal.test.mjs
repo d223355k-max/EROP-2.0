@@ -501,7 +501,7 @@ test('role switching directly returns to the chooser with or without an open dra
 });
 
 test('sidebar section selection changes the view and closes the drawer', () => {
-  assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(destinationChanged\)/);
+  assert.match(app, /function onMenuClick\(event\)[\s\S]*finally[\s\S]*closeSidebar\(/);
   assert.match(css, /\.sidebar\s*\{[\s\S]*transition: transform \.48s var\(--motion-spring\)/);
   assert.match(css, /\.scrim\.show\s*\{[\s\S]*opacity: 1/);
   assert.match(css, /visibility 0s linear \.48s/);
@@ -872,7 +872,7 @@ test('2.6.4.6-alpha keeps nav clicks interactive above the scrim and delegates o
 test('2.6.4.5-alpha handles mobile menu taps in capture phase and closes after selection', () => {
   assert.match(app, /function getSidebarMenuButton\(event\)[\s\S]*event\?\.composedPath\?\.\(\)/);
   assert.match(app, /\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/);
-  assert.match(app, /closeSidebar\(destinationChanged\)/);
+  assert.match(app, /finally[\s\S]*closeSidebar\(/);
   assert.match(css, /#sidebarMenu \.nav-link\s*\{[\s\S]*touch-action:\s*manipulation/);
   assert.match(css, /#sidebar\s*\{[\s\S]*z-index:\s*100/);
   assert.match(css, /#scrim\s*\{[\s\S]*z-index:\s*90/);
