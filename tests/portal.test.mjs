@@ -324,7 +324,7 @@ test('the sidebar is a hamburger-controlled drawer on desktop and mobile', () =>
   assert.match(app, /sidebar\.setAttribute\('aria-hidden', 'true'\)/);
   assert.match(app, /requestAnimationFrame\(\(\) => \{[\s\S]*!sidebar\.classList\.contains\('open'\)/);
   assert.doesNotMatch(app, /if \(!window\.matchMedia\('\(max-width: 850px\)'\)\.matches\) return;/);
-  assert.match(app, /function onMenuClick\(event\)[\s\S]*closeSidebar\(destinationChanged\)/);
+  assert.match(app, /function onMenuClick\(event\)[\s\S]*finally[\s\S]*closeSidebar\(/);
   assert.equal((app.match(/\['notifications','♧','Уведомления'\]/g) || []).length, 0);
   assert.match(app, /\$\('#bellBtn'\)\.addEventListener/);
   for (const page of [index, mobile]) {
@@ -859,14 +859,14 @@ test('2.6.4.5-alpha stress-tests every sidebar item for all six roles', () => {
 });
 
 test('2.6.4.6-alpha keeps nav clicks interactive above the scrim and delegates once across nested targets', () => {
-  assert.match(app, /function getSidebarMenuButton\\(event\\)[\\s\\S]*event\\?\\.composedPath\\?\\.\\(\\)/);
-  assert.equal((app.match(/\\$\\('#sidebarMenu'\\)\\.addEventListener\\('click', onMenuClick, true\\)/g) || []).length, 1);
-  assert.match(css, /#sidebar\\s*\\{[\\s\\S]*z-index:\\s*100/);
-  assert.match(css, /#scrim\\s*\\{[\\s\\S]*z-index:\\s*90/);
-  assert.match(css, /#sidebarMenu,\\s*#sidebarMenu \\.nav-link,\\s*#sidebarMenu \\.nav-link \\*/);
-  assert.match(css, /#sidebarMenu \\.nav-link,\\s*#sidebarMenu \\.nav-link \\*[\\s\\S]*pointer-events:\\s*auto/);
-  assert.match(css, /@keyframes enter\\s*\\{[\\s\\S]*translate3d\\(0, 7px, 0\\)/);
-  assert.match(css, /@keyframes dashboard-card-arrive\\s*\\{[\\s\\S]*translate3d\\(0, 13px, 0\\)/);
+  assert.match(app, /function getSidebarMenuButton\(event\)[\s\S]*event\?\.composedPath\?\.\(\)/);
+  assert.equal((app.match(/\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/g) || []).length, 1);
+  assert.match(css, /#sidebar\s*\{[\s\S]*z-index:\s*100/);
+  assert.match(css, /#scrim\s*\{[\s\S]*z-index:\s*90/);
+  assert.match(css, /#sidebarMenu,\s*#sidebarMenu \.nav-link,\s*#sidebarMenu \.nav-link \*/);
+  assert.match(css, /#sidebarMenu \.nav-link,\s*#sidebarMenu \.nav-link \*[\s\S]*pointer-events:\s*auto/);
+  assert.match(css, /@keyframes enter\s*\{[\s\S]*translate3d\(0, 7px, 0\)/);
+  assert.match(css, /@keyframes dashboard-card-arrive\s*\{[\s\S]*translate3d\(0, 13px, 0\)/);
 });
 
 test('2.6.4.5-alpha handles mobile menu taps in capture phase and closes after selection', () => {
@@ -874,8 +874,8 @@ test('2.6.4.5-alpha handles mobile menu taps in capture phase and closes after s
   assert.match(app, /\$\('#sidebarMenu'\)\.addEventListener\('click', onMenuClick, true\)/);
   assert.match(app, /closeSidebar\(destinationChanged\)/);
   assert.match(css, /#sidebarMenu \.nav-link\s*\{[\s\S]*touch-action:\s*manipulation/);
-  assert.match(css, /#sidebar\s*\{\s*z-index:\s*80/);
-  assert.match(css, /#scrim\s*\{\s*z-index:\s*70/);
+  assert.match(css, /#sidebar\s*\{[\s\S]*z-index:\s*100/);
+  assert.match(css, /#scrim\s*\{[\s\S]*z-index:\s*90/);
 });
 
 test('2.6.4.5-alpha opens and closes the drawer from one isolated hamburger click', () => {
